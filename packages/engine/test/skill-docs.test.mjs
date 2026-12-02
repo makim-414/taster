@@ -21,7 +21,9 @@ async function schemas(remote) {
   await client.connect(clientSide);
   try {
     const { tools } = await client.listTools();
-    return new Map(tools.map((t) => [t.name, Object.keys(t.inputSchema.properties || {}).sort()]));
+    // Tools only a widget calls (MCP Apps visibility "app") are not the agent's, so the skill does not list them.
+    const forAgent = tools.filter((t) => !(Array.isArray(t._meta?.ui?.visibility) && !t._meta.ui.visibility.includes('model')));
+    return new Map(forAgent.map((t) => [t.name, Object.keys(t.inputSchema.properties || {}).sort()]));
   } finally {
     await client.close();
   }

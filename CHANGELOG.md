@@ -8,6 +8,31 @@ All notable changes to Taster are recorded here. The format follows
 
 ### Added
 
+- Show the screen, point at the part, then ask: `show_sections` opens the page at 1440, boxes and numbers every
+  section (header, each band named by its first heading, footer), and writes a PNG with a callout per section (what it
+  does, what will change, thumbnails of the proposed registry parts) and the current section marked, in the system's
+  typeface (refused when it does not draw). On the swap route the diagnose findings stay outlined. In a host that draws
+  MCP Apps it is a section map with start here, change this, skip and pick another part per section.
+  `compare_section` writes one section before and after a swap, side by side. The skill's build and swap loop now
+  sends the picture before every proposal and asks one question.
+- Pickers in the chat (MCP Apps): in a host that draws MCP Apps (the Claude desktop app's Code tab, Claude.ai,
+  Claude Desktop chat), four tools answer with a widget the user clicks instead of describing colors and moods in
+  words. `pick_brand_color` (new) shows five or six brand color swatches around a site's color, a hex or a few words;
+  `pick_tone` shows the tone map with the real references on it; `design_system` and `tune_system` show the eight axes
+  as sliders, the brand, references and intent triangle, and registry parts redrawn live in the tokens, only once the
+  typeface has drawn; `browse_components` shows picture cards. A pick comes back as the user's next message. Clients
+  without MCP Apps get exactly the answer they got before. `packages/engine/scripts/check-mcp-apps.mjs` draws and
+  clicks every widget in a reference host in CI; `docs/mcp-apps-spike.md` records what renders where.
+- The typeface gate: no draft or preview in a default or system font. `design_system` takes `typeface` (a CSS font
+  stack) and `lang`, refuses a default or system face, one TYP-01 or TYP-02 flags, or Korean copy with no Hangul
+  face, and, when no typeface is settled (the brand site's own face or `typeface`), starts its answer with "Typeface
+  not settled". `preview_component` and `pick_tone` take `fontCss`, load it, check in the browser that the first
+  face of `--font` really drew, and say so before the picture. The skill's Brand step now ends with a settled
+  typeface.
+- The weighting triangle for the design system: `design_system` and `tune_system` take `weights` (brand,
+  references, builder intent, for example 50/30/20). Each axis becomes the weighted mean of the sources that measured
+  it, snapped to the nearest step and then balanced as before; `axisNotes` says each source's share and value. Left
+  out, the first source with a value wins, exactly as before, and the system JSON is unchanged.
 - `add` fits the components to an app that has its own Tailwind theme (a v4 `@theme` in its CSS, or a v3
   `tailwind.config`), so the app looks the same after it (`packages/engine/fit.mjs`). Before, the copy brought
   `tokens.css` and the v3 preset, which redefine names such an app has already (`--accent`, `--border`, `--radius`,

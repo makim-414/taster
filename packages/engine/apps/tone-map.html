@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="light dark">
+<title>Tone map</title>
+<style>/*BASE_CSS*/</style>
+<style>
+  :root { --dot: 10px; --dot-near: 26px; --spot: 18px; --spot-ring: 3px; --ref-thumb: 112px; }
+  .layout { display: grid; gap: var(--w-s4); grid-template-columns: minmax(240px, 420px) minmax(220px, 1fr); align-items: start; }
+  @media (max-width: 640px) { .layout { grid-template-columns: 1fr; } }
+  .mapwrap { display: grid; gap: var(--w-s1); }
+  .map { position: relative; width: 100%; aspect-ratio: 1; border: 1px solid var(--w-line); border-radius: var(--w-r); background: var(--w-bg2); cursor: crosshair; touch-action: none; overflow: hidden; }
+  .map .axis-x, .map .axis-y { position: absolute; background: var(--w-line); }
+  .map .axis-x { left: 0; right: 0; top: 50%; height: 1px; }
+  .map .axis-y { top: 0; bottom: 0; left: 50%; width: 1px; }
+  .ends { display: flex; justify-content: space-between; color: var(--w-muted); font-size: var(--w-t-sm); }
+  .ends.top { justify-content: center; }
+  .dot { position: absolute; width: var(--dot); height: var(--dot); margin: calc(var(--dot) / -2) 0 0 calc(var(--dot) / -2); border-radius: 50%; background: var(--w-muted); opacity: .55; pointer-events: none; }
+  .near { position: absolute; width: var(--dot-near); height: var(--dot-near); margin: calc(var(--dot-near) / -2) 0 0 calc(var(--dot-near) / -2); border-radius: 50%; background: var(--w-bg); border: 1px solid var(--w-ink); color: var(--w-ink); display: grid; place-items: center; font-size: var(--w-t-sm); font-weight: var(--w-w-semi); padding: 0; min-height: 0; }
+  .spot { position: absolute; width: var(--spot); height: var(--spot); margin: calc(var(--spot) / -2) 0 0 calc(var(--spot) / -2); border-radius: 50%; border: var(--spot-ring) solid var(--w-ink); background: transparent; pointer-events: none; }
+  .refs { display: grid; gap: var(--w-s3); }
+  .ref { display: grid; grid-template-columns: var(--ref-thumb) 1fr; gap: var(--w-s3); align-items: start; padding: var(--w-s2); }
+  .ref .thumb { aspect-ratio: 16 / 10; }
+  .ref strong { display: block; }
+  .axes { display: flex; flex-wrap: wrap; gap: var(--w-s1) var(--w-s3); margin-top: var(--w-s2); }
+</style>
+</head>
+<body class="w">
+  <h2>Tone map</h2>
+  <p class="lead" id="lead">Click where the look should sit, or pick the reference that is closest. The references set the direction; Taster does not copy them.</p>
+  <div class="layout">
+    <div class="mapwrap">
+      <div class="ends top"><span>Expressive</span></div>
+      <div class="map" id="map" role="application" aria-label="Tone map. Left is commerce, right is brand personality, top is expressive, bottom is minimal. Click to move the spot; arrow keys move it too." tabindex="0">
+        <div class="axis-x"></div><div class="axis-y"></div>
+      </div>
+      <div class="ends"><span>Commerce</span><span>Minimal</span><span>Brand personality</span></div>
+      <p class="small muted mono" id="where"></p>
+    </div>
+    <div class="refs" id="refs" aria-live="polite"></div>
+  </div>
+  <div class="axes small muted" id="axes"></div>
+  <div class="bar">
+    <button class="primary" id="use" disabled>Use this spot</button>
+    <a id="page" class="small" href="#" hidden>Open the tone page</a>
+  </div>
+  <p id="status" aria-live="polite"></p>
+<script>/*RUNTIME*/</script>
+<script>
+  var T = window.Taster;
+  var data = null;
+  var spot = null;
+  var moved = false;
+  var map = document.getElementById('map');
+  var pos = function (x, y) { return { left: (x * 100) + '%', top: ((1 - y) * 100) + '%' }; };
+  var round = function (n) { return Math.round(n * 100) / 100; };
+  var side = function (s) { return (s.x < 0.5 ? 'commerce' : 'brand personality') + ', ' + (s.y < 0.5 ? 'minimal' : 'expressive'); };
+
+  function nearest(s, n) {
+    return data.all.slice().sort(function (a, b) {
+      return Math.hypot(a.x - s.x, a.y - s.y) - Math.hypot(b.x - s.x, b.y - s.y);
+    }).slice(0, n);
+  }
+
+  function drawMap() {
+    map.querySelectorAll('.dot,.near,.spot').forEach(function (n) { n.remove(); });
+    data.all.forEach(function (r) { map.append(T.el('span', { class: 'dot', style: pos(r.x, r.y), title: r.name })); });
+    var near = moved ? nearest(spot, 4).map(function (r, i) { return Object.assign({ n: i + 1 }, r); }) : data.refs;
+    near.forEach(function (r) {
+      map.append(T.el('button', { class: 'near', style: pos(r.x, r.y), 'aria-label': r.n + '. ' + r.name, onclick: function (e) { e.stopPropagation(); pickRef(r); } }, String(r.n)));
+    });
+    map.append(T.el('span', { class: 'spot', style: pos(spot.x, spot.y) }));
+    document.getElementById('where').textContent = 'x ' + round(spot.x) + ', y ' + round(spot.y) + ' (' + side(spot) + ')';
+    drawRefs(near);
+  }
+
+  function drawRefs(list) {
+    var box = document.getElementById('refs');
+    box.replaceChildren.apply(box, list.map(function (r) {
+      var full = data.refs.find(function (x) { return x.id === r.id; }) || r;
+      var thumb = T.el('div', { class: 'thumb thumb-empty' }, full.still ? 'Loading the first screen' : 'Link only');
+      var card = T.el('div', { class: 'card ref' }, thumb,
+        T.el('div', null,
+          T.el('strong', null, r.n + '. ' + r.name),
+          full.note ? T.el('p', { class: 'small muted' }, full.note) : null,
+          T.el('div', { class: 'row', style: { 'margin-top': 'var(--w-s2)' } },
+            T.el('button', { onclick: function () { pickRef(r); } }, 'Closest to this'),
+            full.url ? T.el('a', { href: '#', class: 'small', onclick: function (e) { e.preventDefault(); T.openLink(full.url); } }, full.host || 'Open') : null)));
+      if (full.still) T.image('tone', r.id).then(function (src) {
+        if (!src) { thumb.textContent = 'Picture not available here'; return; }
+        thumb.replaceWith(T.el('img', { class: 'thumb', src: src, alt: 'First screen of ' + r.name }));
+      });
+      return card;
+    }));
+  }
+
+  function moveTo(x, y) {
+    spot = { x: Math.min(1, Math.max(0, x)), y: Math.min(1, Math.max(0, y)) };
+    moved = true;
+    document.getElementById('use').disabled = false;
+    drawMap();
+  }
+  map.addEventListener('click', function (e) {
+    var r = map.getBoundingClientRect();
+    moveTo((e.clientX - r.left) / r.width, 1 - (e.clientY - r.top) / r.height);
+  });
+  map.addEventListener('keydown', function (e) {
+    var d = { ArrowLeft: [-0.05, 0], ArrowRight: [0.05, 0], ArrowUp: [0, 0.05], ArrowDown: [0, -0.05] }[e.key];
+    if (!d) return;
+    e.preventDefault();
+    moveTo(spot.x + d[0], spot.y + d[1]);
+  });
+  function pickRef(r) {
+    T.send('Tone: the closest reference is ' + r.name + '. Call pick_tone with like: "' + r.id + '"' + (data.genre ? ' and genre: "' + data.genre + '"' : '') + '.').then(function (took) {
+      T.status(took.message ? 'Sent: closest is ' + r.name + '.' : 'Type in the chat: closest is ' + r.name + '.');
+    });
+  }
+  document.getElementById('use').addEventListener('click', function () {
+    var x = round(spot.x), y = round(spot.y);
+    T.send('Tone: move the spot to x ' + x + ', y ' + y + ' (' + side(spot) + '), picked on the tone map. Call pick_tone with x: ' + x + ', y: ' + y + (data.genre ? ', genre: "' + data.genre + '"' : '') + '.').then(function (took) {
+      T.status(took.message ? 'Sent: x ' + x + ', y ' + y + '.' : 'Type in the chat: tone x ' + x + ', y ' + y + '.');
+    });
+  });
+
+  T.connect('taster-tone-map', function (sc) {
+    if (!sc || !sc.all) { T.status('No tone data came with this result.'); return; }
+    data = sc;
+    spot = { x: sc.spot.x, y: sc.spot.y };
+    moved = false;
+    if (sc.quadrant) document.getElementById('lead').textContent = 'Now: ' + sc.quadrant + '. Click where the look should sit, or pick the reference that is closest. The references set the direction; Taster does not copy them.';
+    var axes = document.getElementById('axes');
+    axes.replaceChildren.apply(axes, (sc.steps || []).map(function (s) { return T.el('span', null, s.id + ' ' + s.step); }));
+    if (sc.page) {
+      var a = document.getElementById('page');
+      a.hidden = false;
+      a.onclick = function (e) { e.preventDefault(); T.openLink(sc.page); };
+    }
+    drawMap();
+  });
+</script>
+</body>
+</html>

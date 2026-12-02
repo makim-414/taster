@@ -11,6 +11,9 @@ genre fits (geek and developer, editorial and serif, illustration and play, prod
 utility and density). Then call `pick_tone` with that spot (`x` from commerce 0 to brand personality 1, `y`
 from minimal 0 to expressive 1, `genre`), or with `like` set to a reference they named.
 
+- In a host that draws MCP Apps, `pick_tone` answers with the tone map in the chat: every reference as a dot, the
+  nearest numbered with their first screens. The user clicks a spot ("Tone: move the spot to x ..., y ...") or a
+  reference ("Tone: the closest reference is ..."); call `pick_tone` as the message says. In other hosts, as below.
 - Show every reference picture with its number, name and praise link, the parts picture, and the tone page link. Say
   that the references set the direction and the parts picture is what Taster builds; it will not copy the references.
 - A reference that comes back as a link only answered with a bot check or a block page. Leave it at the link; never
@@ -20,13 +23,17 @@ from minimal 0 to expressive 1, `genre`), or with `like` set to a reference they
   their answer.
 - When they agree, carry the tokens into `preview_component` and the build, and keep `axes` next to the brand notes:
   it is the builder intent a design system takes.
+- Once the typeface is settled, pass it as `typeface` (and `fontCss`) so the parts picture is drawn in it. Before
+  that, the parts picture is in the Taster placeholder face and the answer says so: show the references, and say the
+  parts are not in their type yet.
 
 ## The loop
 
 1. **Ask for the job, not the look.** One line is enough: which block, and for what. Skip this when they already said.
 2. **Show options.** Call `browse_components` with their words as `query`, plus `surface` or `use` when you know them,
    `limit` 3 to 6, and their `brand` color if you have it. Show every picture with its number and name, and give the
-   board link. Do not paste code, JSON or a long comparison.
+   board link. Do not paste code, JSON or a long comparison. In a host that draws MCP Apps the pictures are cards in
+   the chat with a pick button; the pick arrives as "Component pick: 2, blocks/card".
 3. **Ask one question.** "Which number? Or tell me what is off about all of them." Then stop and wait. Do not write code
    in the same turn.
 4. **Read the answer and go again.**
@@ -34,8 +41,11 @@ from minimal 0 to expressive 1, `genre`), or with `like` set to a reference they
    - "Like 2 but calmer", "something with a photo": search again from what they said, leave out what they turned down,
      and say in one line what you changed.
    - Nothing fits: say so, and offer to build it from the closest pattern (`get_pattern`).
-5. **Try it in their brand.** Call `preview_component` with the pick and their color or the `tokens` from `brand_theme`.
-   At `width` 390 too if the phone matters. Show it and ask whether it is right.
+5. **Try it in their brand.** Call `preview_component` with the pick and their color or the `tokens` from `brand_theme`
+   or the design system, with the settled typeface in `--font` and the stylesheet that loads it in `fontCss`. At
+   `width` 390 too if the phone matters. Show it and ask whether it is right. When the answer says the typeface is not
+   set or did not load, do not show the picture as their brand: settle or load the face first
+   ([brand.md](brand.md#settle-the-typeface-before-anything-is-shown)).
 6. **Build.** `get_component` for the choice, then the swap or build route as usual, then diagnose.
 
 ## The web gallery

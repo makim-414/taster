@@ -8,7 +8,7 @@ Screens.
 
 ## 1. Absorb the brand and read the references
 
-Call `design_system { brand, references, axes?, surface?, scheme?, out }` (or
+Call `design_system { brand, references, axes?, weights?, typeface?, lang?, surface?, scheme?, out }` (or
 `node <clone>/packages/engine/cli.mjs --system <brand> --ref <page> --axis name=value --out <dir>`, `<clone>` as in
 [where the engine comes from](../SKILL.md#where-the-engine-comes-from)).
 
@@ -17,6 +17,14 @@ Call `design_system { brand, references, axes?, surface?, scheme?, out }` (or
 - `references`: pages whose tone the builder likes. They decide the axes. Ask for one or two; more than three
   usually average into nothing.
 - `axes`: what the builder already said ("denser", "flatter", "no animation"), as axis values.
+- `typeface` and `lang`: the typeface the Brand step settled, as a CSS font stack, and the copy's language. It goes
+  first in `--font` and is kept through every tune. A default or system font, a face TYP-01 or TYP-02 flags, or Korean
+  copy with no Hangul face is refused.
+
+The system step needs a settled typeface ([brand.md](brand.md#settle-the-typeface-before-anything-is-shown)): the
+brand site's own face, or `typeface`. Without one the answer starts with "Typeface not settled" and the system's
+`--font` is the Taster default as a placeholder; show no draft, mockup or preview, settle the face with the owner,
+and call `design_system` again.
 
 Each page is opened in a real browser at 1440 wide and measured (`<clone>/packages/engine/measure.js`). Every measurement is mapped to
 the axis step whose generated token is closest, so a page built from a system measures back to the same steps.
@@ -28,8 +36,25 @@ Where each axis comes from, first match wins:
 3. The brand site's own measurement.
 4. The taxonomy default.
 
-Then `balance` from `data/taxonomy/axes.mjs` holds every axis the builder set and moves the others the least needed to
-satisfy every constraint. `axisNotes` records, per axis, the value, the step name, what it means, where it came from
+### The weighting triangle
+
+The builder can instead say how much each source counts: a point inside a triangle whose corners are brand,
+references and builder intent, passed as `weights`, for example `{ "brand": 50, "references": 30, "intent": 20 }`
+(any non-negative numbers, scaled to sum to 1). Then, per axis:
+
+1. Every source with a weight above 0 that has a value for the axis takes part: the builder's value (`axes`), the
+   references' mean (unsnapped), the brand site's measurement.
+2. A source with no value for that axis drops out of it and the others are scaled up; when none is left, the axis
+   takes the taxonomy default.
+3. The axis is the weighted mean of what took part, snapped to the nearest step.
+
+Nothing is pinned by the blend, except an axis only the builder set: the builder's 20% is a share, not an override.
+`axisNotes` says, per axis, each source's share and value (`contributions`) and the mean before the snap; the
+system records `weights` and the builder's `intent`. Without `weights`, the first match above decides, exactly as
+before.
+
+Then `balance` from `data/taxonomy/axes.mjs` holds every axis the builder set (in first match) and moves the others the
+least needed to satisfy every constraint. `axisNotes` records, per axis, the value, the step name, what it means, where it came from
 with the evidence, and, when balance moved it, from which step and the principle of each constraint that forced it.
 
 ## 2. Propose the axes in plain words
@@ -51,6 +76,17 @@ balance moves the least needed elsewhere, and the summary says which axes moved 
 
 > roundness set to pillow (1) by the builder. elevation moved lifted (0.25) to raised (0.5): "Radius and depth
 > describe one material: the corner radius may not run more than two steps ahead of the shadows."
+
+To move the triangle, call `tune_system { system, weights }` (with `axes` too when the builder also moves an axis):
+every axis is blended again from what the system measured (`measured`) and what the builder set before, by the new
+weights, the axes moved in the same call are held, and balance moves the rest. The summary starts with the weights and
+lists the axes that changed step.
+
+In a host that draws MCP Apps, `design_system` and `tune_system` answer with the system widget: the eight axes as
+sliders with their step names, the triangle next to them, and Taster parts (button, card, input, badge, KPI) redrawn
+in the tokens as the builder moves anything, with what balance moved. The parts show only once the settled typeface
+has drawn in the widget; before that it says why. Its button sends "Design system: call tune_system ... with axes
+{...} and weights {...}": make exactly that call (with the system path, when there is one) and show the result.
 
 Show that line to the builder every time. Nothing sits between two steps, and no combination breaks a principle. If
 the builder pins two axes that no third axis can reconcile (pillow corners and heavy borders), the tool refuses and

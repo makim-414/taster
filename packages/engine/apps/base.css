@@ -1,0 +1,103 @@
+/* The chrome every Taster widget shares. It wears the host's own style variables (the spec's standardized names), so
+   the picker looks like part of the chat, with Taster's light and dark values as fallbacks. Every value below is a
+   token: --w-* are the widget's own, read through var() everywhere else. The chrome never reaches inside
+   .stage-area, where the system widget draws real registry parts in the system's own tokens. */
+:root {
+  --w-ink-fallback: #1f1e1d;
+  --w-muted-fallback: #5e5d59;
+  --w-line-fallback: #dedcd4;
+  --w-bg-fallback: #ffffff;
+  --w-bg2-fallback: #f5f4ef;
+  --w-focus-fallback: #2f5bff;
+  --w-ink: var(--color-text-primary, var(--w-ink-fallback));
+  --w-muted: var(--color-text-secondary, var(--w-muted-fallback));
+  --w-line: var(--color-border-primary, var(--w-line-fallback));
+  --w-bg: var(--color-background-primary, var(--w-bg-fallback));
+  --w-bg2: var(--color-background-secondary, var(--w-bg2-fallback));
+  --w-focus: var(--color-ring-primary, var(--w-focus-fallback));
+  --w-font: var(--font-sans, system-ui, -apple-system, sans-serif);
+  --w-mono: var(--font-mono, ui-monospace, monospace);
+  --w-r: var(--border-radius-md, 8px);
+  --w-r-sm: var(--border-radius-sm, 6px);
+  --w-s1: 4px;
+  --w-s2: 8px;
+  --w-s3: 12px;
+  --w-s4: 16px;
+  --w-s5: 24px;
+  --w-t-sm: 12px;
+  --w-t: 14px;
+  --w-t-lg: 16px;
+  --w-w-med: 500;
+  --w-w-semi: 600;
+  --w-hit: 36px;
+  --w-dur: 120ms;
+  color-scheme: light;
+}
+:root[data-host-theme='dark'] {
+  --w-ink-fallback: #f5f4ef;
+  --w-muted-fallback: #b7b5a9;
+  --w-line-fallback: #3e3d39;
+  --w-bg-fallback: #262624;
+  --w-bg2-fallback: #1f1e1d;
+  --w-focus-fallback: #8fa8ff;
+  color-scheme: dark;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root { --w-dur: 1ms; }
+}
+.w {
+  margin: 0;
+  padding: var(--w-s3);
+  font: var(--w-t)/1.45 var(--w-font);
+  color: var(--w-ink);
+  background: transparent;
+}
+.w * { box-sizing: border-box; }
+.w [hidden] { display: none !important; }
+:where(.w h2:not(.stage-area *)) { margin: 0 0 var(--w-s1); font-size: var(--w-t-lg); font-weight: var(--w-w-semi); line-height: 1.3; }
+:where(.w p:not(.stage-area *)) { margin: 0; }
+.w .lead { color: var(--w-muted); margin-bottom: var(--w-s3); }
+.w .muted { color: var(--w-muted); }
+.w .small { font-size: var(--w-t-sm); }
+.w .mono { font-family: var(--w-mono); font-variant-numeric: tabular-nums; }
+.w .row { display: flex; gap: var(--w-s2); align-items: center; flex-wrap: wrap; }
+.w .bar { display: flex; gap: var(--w-s3); align-items: center; flex-wrap: wrap; margin-top: var(--w-s4); }
+.w .grow { flex: 1 1 auto; min-width: 0; }
+.w button:not(.stage-area *), .w .btn {
+  font: inherit;
+  min-height: var(--w-hit);
+  padding: 0 var(--w-s4);
+  border-radius: var(--w-r);
+  border: 1px solid var(--w-line);
+  background: var(--w-bg);
+  color: var(--w-ink);
+  cursor: pointer;
+  transition: border-color var(--w-dur), background var(--w-dur);
+}
+.w button:not(.stage-area *):hover { border-color: var(--w-muted); }
+.w button.primary:not(.stage-area *) { background: var(--w-ink); color: var(--w-bg); border-color: var(--w-ink); font-weight: var(--w-w-med); }
+.w button:not(.stage-area *):disabled { opacity: .45; cursor: default; }
+.w button:not(.stage-area *):focus-visible, .w input:not(.stage-area *):focus-visible, .w [tabindex]:not(.stage-area *):focus-visible { outline: 2px solid var(--w-focus); outline-offset: 2px; }
+.w input[type='text']:not(.stage-area *) {
+  font: inherit;
+  min-height: var(--w-hit);
+  padding: 0 var(--w-s3);
+  border-radius: var(--w-r);
+  border: 1px solid var(--w-line);
+  background: var(--w-bg);
+  color: var(--w-ink);
+}
+.w .card {
+  border: 1px solid var(--w-line);
+  border-radius: var(--w-r);
+  background: var(--w-bg);
+  padding: var(--w-s3);
+}
+.w .pickable, .w button.pickable:not(.stage-area *) { cursor: pointer; text-align: left; padding: var(--w-s3); display: grid; gap: var(--w-s2); align-content: start; height: auto; }
+.w .pickable[aria-pressed='true'] { outline: 2px solid var(--w-ink); outline-offset: 2px; }
+.w .grid { display: grid; gap: var(--w-s3); grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); }
+.w .note { border-left: 0; padding: var(--w-s2) var(--w-s3); border-radius: var(--w-r); background: var(--w-bg2); color: var(--w-ink); }
+.w #status { color: var(--w-muted); font-size: var(--w-t-sm); }
+.w .thumb { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: var(--w-r-sm); background: var(--w-bg2); display: block; }
+.w .thumb-empty { display: grid; place-items: center; color: var(--w-muted); font-size: var(--w-t-sm); text-align: center; padding: var(--w-s2); }
+.w a:not(.stage-area *) { color: inherit; }

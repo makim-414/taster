@@ -94,19 +94,40 @@ Prefer its tools; they run the same detector in a real browser for you.
 - `diagnose { target, widths, screenshots, rules, detail }`: a summary per rule (its counts per width, up to 3 example selectors and its fix patterns) plus one outlined capture per width (1440 and 390 unless you pass `widths`; `screenshots: false` leaves the captures out). Every finding, with its selector, page rect and evidence, is saved to the `report.json` the answer names; `rules: ["AC-01"]` puts those rules' findings in the answer, and `detail: "full"` all of them, which on a real page runs past what one answer can hold. A report with `diagnosed: false`, or an answer that starts with `not diagnosed`, means a bot check, a block, error or sign-in page came back instead of the site: say it was not diagnosed and why, report no findings, and never try to get past it.
 - `get_findings { report, rule, width, offset, limit }`: the findings of one rule (or all) from that `report.json`, up to 100 per call, without opening the page again.
 - `brand_theme { target }`: the site's brand absorbed into token overrides and a ready `:root` block, with a note per choice.
-- `design_system { brand, references, axes, surface, scheme, out }`: brand plus references measured into one balanced design system, with a note per axis saying where it came from and what balance moved.
-- `tune_system { system, axes }`: the builder moves a weight; the others rebalance and the reply quotes the principle.
+- `pick_brand_color { hex, hint, target }`: five or six brand color candidates around the site's color, a hex, or the owner's words ("deep blue", "차분한 초록"), each with the text color that reads on it and whether it works as text on light and dark.
+- `design_system { brand, references, axes, weights, typeface, lang, surface, scheme, out }`: brand plus references measured into one balanced design system, with a note per axis saying where it came from and what balance moved. `weights` (brand, references, intent, e.g. 50/30/20) blends the three sources per axis instead of taking the first that has a value. `typeface` (a CSS font stack) and `lang` set the brand typeface; without a settled one the answer starts with "Typeface not settled" and no preview may be shown.
+- `tune_system { system, axes, weights }`: the builder moves an axis, or the point in the weighting triangle; the others rebalance and the reply quotes the principle.
 - `system_for_category { system, category }`: the axes that matter for one kind of part, with the tokens they drive.
 - `extract_content { target }`: the page's content in reading order (sections, actions, images, nav, footer, brand color and fonts), for Rebuild.
 - `suggest_swaps { ruleIds, sections }`: the fix patterns and registry components for each rule found. A page with no findings has no rule ids: pass `ruleIds: []` and `sections`, the page's sections in order by name or heading, for the parts that could replace each one (then show them with `browse_components { category }`). Never pass rule ids from an earlier report.
-- `pick_tone { x, y, like, genre, limit, shots, theme, brand }`: the tone map. The nearest real sites as pictures (opened on request, never written to disk, kept in server memory up to 30 minutes; block pages and cookie banners without a reject button left as links), the eight axes of that spot, its tokens and theme.css, and Taster parts wearing them. See [references/choose.md](references/choose.md).
-- `browse_components { query, category, family, surface, use, ids, limit, theme, brand }` and `preview_component { id, width, tokens, theme, brand }`: pictures and live links, so the user chooses by eye. See [references/choose.md](references/choose.md).
+- `pick_tone { x, y, like, genre, limit, shots, typeface, fontCss, theme, brand }`: the tone map. The nearest real sites as pictures (opened on request, never written to disk, kept in server memory up to 30 minutes; block pages and cookie banners without a reject button left as links), the eight axes of that spot, its tokens and theme.css, and Taster parts wearing them. See [references/choose.md](references/choose.md).
+- `browse_components { query, category, family, surface, use, ids, limit, theme, brand }` and `preview_component { id, width, tokens, fontCss, theme, brand }`: pictures and live links, so the user chooses by eye. `preview_component` checks that the typeface in `tokens` (`--font`) really drew, after loading `fontCss`, and says so before the picture. See [references/choose.md](references/choose.md).
 - `get_pattern { id }` and `get_component { id }`: the swap recipe and copyable code with its tokens.
 - `list_patterns { surface, use, category, family, rule }` and `taxonomy`: for Build.
 - `list_rules`, `explain_rule { id }`.
 - `plan_screens { target, route, system, byPart, out }`, `plan_next { plan }`, `plan_update { plan, event }`: the screen by screen loop in `taster.plan.json`.
 - `check_consistency { screens, system, widths, logoFont }`: drift between screens and values off the system, at 1440 and 390.
-- The hosted server (added by its URL, nothing installed) opens public http(s) addresses only. Its `diagnose` takes `target`, `rules` and `detail` and measures 1440 and 390, and its `preview_component` returns the default still with a live link in the brand. It has no `get_findings` (no report is saved; pass `rules` instead), `extract_content`, `design_system`, `tune_system`, `system_for_category`, `check_consistency`, `plan_screens`, `plan_next` or `plan_update`, since those open pages in a local browser or read and write local files; use the local server for them.
+- `show_sections { target, plan, screen, current, proposals, outlines, system, typeface, fontCss, out }`: the page at 1440 with every section boxed and numbered, a callout per section (what it does, what will change, the proposed parts as thumbnails) and the current one marked, written as a PNG in the system's typeface; its path comes back with the picture. Before every proposal in the build and swap loop.
+- `compare_section { before, after, section, afterSection, system, typeface, fontCss, out }`: one section before and after a swap, cropped and side by side, as a PNG.
+- The hosted server (added by its URL, nothing installed) opens public http(s) addresses only. Its `diagnose` takes `target`, `rules` and `detail` and measures 1440 and 390, and its `preview_component` returns the default still with a live link in the brand. It has no `get_findings` (no report is saved; pass `rules` instead), `extract_content`, `design_system`, `tune_system`, `system_for_category`, `check_consistency`, `plan_screens`, `plan_next`, `plan_update`, `show_sections` or `compare_section`, since those open pages in a local browser or read and write local files; use the local server for them.
+
+### Pickers in the chat (MCP Apps)
+
+In a host that draws MCP Apps (the Claude desktop app's Code tab, Claude.ai and Claude Desktop chat), four tools
+answer with a picker the user clicks right in the chat instead of describing colors and moods in words:
+`pick_brand_color` (swatches), `pick_tone` (the tone map with the real references on it), `design_system` and
+`tune_system` (the eight axes as sliders, the brand, references and intent triangle, and Taster parts redrawn live in
+the tokens, shown only once the typeface has drawn), `browse_components` (picture cards), and `show_sections` (the
+page with every section boxed, the current one marked, and start here, change this, skip, pick another part per
+section). Use them whenever the
+user is choosing: call the tool, say one line about what the picker shows, and wait. Do not repeat the swatches, maps
+or pictures in text.
+
+The pick comes back as the user's next message, and starts with what it is: `Brand color: #...`, `Tone: ...`,
+`Design system: call tune_system ...`, `Component pick: ...` or `Sections: ...`. Treat it as the user's answer and do what it says
+(the next call is named in it). The answer's `agent` text in `structuredContent` is the same answer in words, with the
+pictures left to the widget. A host without MCP Apps gets the text and pictures as before: show them and ask, as the
+references describe.
 
 Without the server, follow the steps below with any browser tool and `data/detect.js`, or run
 `node <clone>/packages/engine/cli.mjs <url>` from a clone ([Where the engine comes from](#where-the-engine-comes-from)).
@@ -132,7 +153,10 @@ Follow [references/swap.md](references/swap.md). For each finding, open the fix 
 
 Follow [references/brand.md](references/brand.md). Absorb the brand from the original with `brand_theme` (only from a
 site the user owns or is authorized to work on), or ask for it on a new site. Show the notes and confirm color,
-typeface and logo with the owner; the System step carries it into `theme.css`. Status dots for real outcomes use the
+typeface and logo with the owner; the System step carries it into `theme.css`. The Brand step must settle the typeface
+before System or any preview: a named face for Latin, plus a Hangul face when the copy is Korean, and nothing TYP-01 or
+TYP-02 flags (Inter, Geist, Space Grotesk and the rest) or a default or system font (Arial, system-ui). The Taster
+default, IBM Plex, is a placeholder until the owner chooses it. Status dots for real outcomes use the
 theme's `--success` and `--danger`, flat and still.
 
 ## System
@@ -154,6 +178,15 @@ screen: one at a time, as [references/screens.md](references/screens.md) describ
 ## Build
 
 Follow [references/build.md](references/build.md). Choose the surface, list the uses the screen must serve in order, make the design system with the builder, pick one pattern per use from the taxonomy, then compose on the system's tokens. Run Diagnose on your own result before you show it. Further screens go one at a time through [references/screens.md](references/screens.md).
+
+## Show the screen, point at the part, then ask
+
+Every proposal in the build and swap loop starts with a picture, never with a text table of sections. Call
+`show_sections` (with `plan`, or the page as `target`; `outlines: true` on the swap route so the diagnose findings show
+too, and `proposals` with what each section does, what will change and the registry ids you propose), send the PNG it
+wrote to the user (an image or a file they can open, in every host, the Code tab included), and only then ask one
+question about the current section. After each swap, send `compare_section` (that section before and after) with the
+check result. Both are set in the system's typeface and refused when it does not draw.
 
 ## Screens, one at a time
 
@@ -180,6 +213,7 @@ identity slot and stay as the original files.
 ## Always
 
 - Change the user's files with your Edit (or Write) tool, one file per edit, never with a shell heredoc, `sed`, `python` or a script: those ask the user for permission, and the live viewer's hook only sees Edit and Write. `add` prints the import line and the JSX for each component it copies; place them with two edits, the import, then the JSX.
+- No draft, mockup or preview in a default or system font, ever, not even a quick one in the chat. Settle the typeface in the Brand step first, load it in every preview (`fontCss`), and check that it drew; a `design_system` or `preview_component` answer that starts with a typeface warning means stop and settle it.
 - Tokens only for color, spacing, radius and type. Start from the registry's `tokens.css` (it comes with `get_component` and `add`) and the system's `theme.css`, or the user's existing tokens.
 - Sentence case labels. No all caps with wide letter spacing (navigation labels are the one exception).
 - Icons only where their slot needs one, from one set at one stroke weight. No emoji as icons or bullets, no long dashes in UI copy, no tinted pill badges, no thick colored left borders on cards, no purple gradient text, no glow on everything. The full list is the rules file; these are the ones people notice first.

@@ -35,7 +35,7 @@ test('hosted MCP answers initialize, lists only the hosted tools and runs them',
 
   const { tools } = await rpc('tools/list', {}, fake);
   const names = tools.map((t) => t.name).sort();
-  assert.deepEqual(names, ['browse_components', 'diagnose', 'explain_rule', 'get_component', 'get_pattern', 'list_patterns', 'list_rules', 'pick_tone', 'preview_component', 'suggest_swaps', 'taxonomy']);
+  assert.deepEqual(names, ['browse_components', 'diagnose', 'explain_rule', 'get_component', 'get_pattern', 'list_patterns', 'list_rules', 'pick_brand_color', 'pick_tone', 'preview_component', 'suggest_swaps', 'taxonomy', 'widget_image']);
   assert.ok(!names.includes('extract_content') && !names.includes('brand_theme'), 'local-file tools stay out of hosted mode');
   assert.ok(tools.find((t) => t.name === 'diagnose').description.endsWith(PAGE_DATA));
 

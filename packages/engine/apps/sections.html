@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="light dark">
+<title>Section map</title>
+<style>/*BASE_CSS*/</style>
+<style>
+  :root { --shot-max: 520px; --badge: 26px; --stroke: 3px; --stroke-now: 5px; --thumb: 132px; }
+  .layout { display: grid; gap: var(--w-s4); grid-template-columns: minmax(240px, var(--shot-max)) minmax(260px, 1fr); align-items: start; }
+  @media (max-width: 680px) { .layout { grid-template-columns: 1fr; } }
+  .shot { position: relative; border: 1px solid var(--w-line); border-radius: var(--w-r-sm); overflow: hidden; background: var(--w-bg2); }
+  .shot img { display: block; width: 100%; height: auto; }
+  .shot .empty { aspect-ratio: 16 / 10; display: grid; place-items: center; color: var(--w-muted); font-size: var(--w-t-sm); }
+  .w .shot button.box { position: absolute; border: var(--stroke) solid var(--w-ink); box-shadow: 0 0 0 2px var(--w-bg); background: transparent; padding: 0; min-height: 0; border-radius: 0; cursor: pointer; }
+  .w .shot button.box.now { border-width: var(--stroke-now); }
+  .w .shot .box .badge { position: absolute; left: 0; top: 0; min-width: var(--badge); height: var(--badge); display: grid; place-items: center; background: var(--w-ink); color: var(--w-bg); font-weight: var(--w-w-semi); font-size: var(--w-t-sm); }
+  .list { display: grid; gap: var(--w-s3); }
+  .sec { display: grid; gap: var(--w-s2); }
+  .sec.now { outline: 2px solid var(--w-ink); outline-offset: 2px; }
+  .sec h3 { margin: 0; font-size: var(--w-t-lg); font-weight: var(--w-w-semi); }
+  .sec .k { color: var(--w-muted); }
+  .thumbs { display: flex; gap: var(--w-s2); flex-wrap: wrap; }
+  .thumbs figure { margin: 0; width: var(--thumb); }
+  .thumbs .thumb { width: var(--thumb); }
+  .thumbs figcaption { font-size: var(--w-t-sm); color: var(--w-muted); font-family: var(--w-mono); }
+  .actions { display: flex; gap: var(--w-s2); flex-wrap: wrap; }
+  .change { display: none; gap: var(--w-s2); }
+  .change.open { display: flex; }
+</style>
+</head>
+<body class="w">
+  <h2 id="title">Sections</h2>
+  <p class="lead" id="lead">One section at a time. The marked one is next; click a box or a card to look at another.</p>
+  <div class="layout">
+    <div class="shot" id="shot"><div class="empty" id="empty">Loading the page</div></div>
+    <div class="list" id="list" aria-live="polite"></div>
+  </div>
+  <p id="status" aria-live="polite"></p>
+<script>/*RUNTIME*/</script>
+<script>
+  var T = window.Taster;
+  var data = null;
+  var label = function (s) { return s.n + '. ' + s.heading; };
+  function send(text) {
+    T.send('Sections: ' + text).then(function (took) {
+      T.status(took.message ? 'Sent to the chat.' : 'Type it in the chat: ' + text);
+    });
+  }
+  function focus(n) {
+    var card = document.getElementById('sec-' + n);
+    if (card) { card.scrollIntoView({ block: 'nearest' }); card.focus(); }
+  }
+  function drawShot() {
+    var shot = document.getElementById('shot');
+    var boxes = data.sections.map(function (s) {
+      var pct = function (v, of) { return (v / of * 100) + '%'; };
+      return T.el('button', {
+        class: 'box' + (s.n === data.current ? ' now' : ''),
+        'aria-label': 'Section ' + label(s),
+        style: { left: pct(s.rect.x, data.page.width), top: pct(s.rect.y, data.page.height), width: pct(s.rect.w, data.page.width), height: pct(s.rect.h, data.page.height) },
+        onclick: function () { focus(s.n); },
+      }, T.el('span', { class: 'badge' }, String(s.n)));
+    });
+    T.image('capture', data.capture).then(function (src) {
+      if (!src) { document.getElementById('empty').textContent = 'The page picture is not available here; it is saved at ' + data.file; return; }
+      var img = T.el('img', { src: src, alt: 'The page with its sections boxed and numbered' });
+      img.addEventListener('load', T.resize);
+      shot.replaceChildren.apply(shot, [img].concat(boxes));
+    });
+  }
+  function drawList() {
+    var list = document.getElementById('list');
+    list.replaceChildren.apply(list, data.sections.map(function (s) {
+      var input = T.el('input', { type: 'text', class: 'grow', placeholder: 'What should change here?', 'aria-label': 'What should change in ' + s.heading });
+      var change = T.el('div', { class: 'change' }, input, T.el('button', { onclick: function () {
+        var w = input.value.trim();
+        if (!w) { T.status('Say what should change first.'); return; }
+        send('change ' + label(s) + ': ' + w + '.');
+      } }, 'Send'));
+      var thumbs = T.el('div', { class: 'thumbs' });
+      s.components.forEach(function (id) {
+        var fig = T.el('figure', null, T.el('div', { class: 'thumb thumb-empty' }, 'Loading'), T.el('figcaption', null, id));
+        thumbs.append(fig);
+        T.image('preview', id, 'light').then(function (src) {
+          if (src) fig.firstChild.replaceWith(T.el('img', { class: 'thumb', src: src, alt: id }));
+          else fig.firstChild.textContent = 'No picture here';
+        });
+      });
+      return T.el('div', { class: 'card sec' + (s.n === data.current ? ' now' : ''), id: 'sec-' + s.n, tabindex: '-1' },
+        T.el('h3', null, label(s) + (s.n === data.current ? ', now' : '')),
+        T.el('p', null, T.el('span', { class: 'k' }, 'Does: '), s.does),
+        s.change ? T.el('p', null, T.el('span', { class: 'k' }, 'Change: '), s.change) : null,
+        s.components.length ? T.el('p', { class: 'k small' }, s.suggested ? 'Parts that could replace it' : 'Proposed parts') : null,
+        s.components.length ? thumbs : null,
+        T.el('div', { class: 'actions' },
+          T.el('button', { class: s.n === data.current ? 'primary' : null, onclick: function () { send('start here with ' + label(s) + ' (picked on the section map).'); } }, 'Start here'),
+          T.el('button', { onclick: function () { change.classList.toggle('open'); if (change.classList.contains('open')) input.focus(); T.resize(); } }, 'Change this'),
+          T.el('button', { onclick: function () { send('skip ' + label(s) + '; go to the next section.'); } }, 'Skip'),
+          T.el('button', { onclick: function () { send('pick another part for ' + label(s) + '. Show other parts for it with browse_components.'); } }, 'Pick another part')),
+        change);
+    }));
+  }
+  T.connect('taster-sections', function (sc) {
+    if (!sc || !sc.sections) { T.status('No sections came with this result.'); return; }
+    data = sc;
+    document.getElementById('title').textContent = (sc.screen ? 'Screen ' + sc.screen + ': ' : '') + sc.sections.length + ' sections' + (sc.current ? ', now on ' + sc.current : '');
+    drawShot();
+    drawList();
+    if (sc.current) focus(sc.current);
+  });
+</script>
+</body>
+</html>

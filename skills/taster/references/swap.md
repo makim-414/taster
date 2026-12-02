@@ -29,6 +29,16 @@ with the page's own sections in order (their headings or names, such as "Pricing
 the taxonomy category of each section and the registry parts for it. Then follow [choose.md](choose.md): show them
 with `browse_components { category }`, one section at a time, and wait for the pick.
 
+## For each section, show it first
+
+Swaps go one section at a time. Before the first one, and before each next one, call
+`show_sections { target, outlines: true, current, proposals }` on the page: the diagnose findings stay outlined on the
+capture, every section is boxed and numbered, and the callout says what will change there and which parts replace it.
+Send the PNG to the user, then ask one question about the current section ("Start with 2, the hero?"). In a host that
+draws MCP Apps the answer comes from the section map as "Sections: ...". After the swap, save the page before it
+(or keep the original URL) and send `compare_section { before, after, section }`: that section before and after,
+side by side, with the detector result.
+
 ## For each finding
 
 1. Look up the rule in `data/rules.json`, read `fix_patterns`.

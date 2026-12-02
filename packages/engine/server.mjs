@@ -23,7 +23,8 @@ import { basename, dirname, join } from 'node:path';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
 import { MAX_SHOT_BYTES, RESPONSIVE_WIDTHS, RULES, VIEWPORTS, compactJson, compactReport, diagnose, explainRule, extract, launch, viewportFor } from './diagnose.mjs';
-import { brandTheme } from './brand.mjs';
+import { brandTheme, checkTypeface } from './brand.mjs';
+import { fontLoaded, loadFontCss } from './fonts.mjs';
 import { WEB_URL, boardUrl, browseComponents, componentUrl, getComponent, getPattern, listPatterns, loadRegistry, loadTaxonomy, loadToneRefs, previewPath, stagePath, suggestForSections, suggestSwaps } from './catalog.mjs';
 import { usageFor } from './add.mjs';
 import { checkConsistency, formatConsistencyText } from './consistency.mjs';
@@ -31,9 +32,30 @@ import * as live from './live.mjs';
 import { applyStep, checkScreen, nextStep, planFromExtract, planPath, planRelative, readPlan, writePlan } from './plan.mjs';
 import * as sys from './system.mjs';
 import { pickTone, toneUrl } from './tone.mjs';
+import { registerWidgets, widgetMeta, withWidget } from './apps/apps.mjs';
+import { brandCandidates } from './colors.mjs';
+import { compareSection, showSections } from './sections.mjs';
+import { STEPS } from '../../data/taxonomy/axes.mjs';
 import { readFirstScreen } from './tone-capture.mjs';
 
 const json = (value) => ({ type: 'text', text: JSON.stringify(value, null, 2) });
+
+// No draft or preview is ever set in a default or system font. A design system without a settled typeface says so
+// first, before anything the agent could take as ready to show.
+export const TYPEFACE_GATE =
+  'Typeface not settled. Do not show any draft, mockup or preview yet, not even a quick one in the chat: it would render in a default or system font. Settle the typeface in the Brand step first (Latin, plus a Hangul face when the copy is Korean, nothing TYP-01 or TYP-02 flags), then call design_system again with typeface, or with a brand site whose own face is kept.';
+// What preview_component says before its picture about the typeface: none set, refused, or set but not drawn.
+export function previewFontLead(stack, font) {
+  if (!stack) return [{ type: 'text', text: `No typeface in tokens: this picture is in the Taster default (IBM Plex), a placeholder, not the brand. ${TYPEFACE_GATE}` }];
+  const check = checkTypeface(stack);
+  if (!check.ok) return [{ type: 'text', text: `The typeface in tokens is not a brand typeface: ${check.problems.map((p) => p.message).join(' ')} ${TYPEFACE_GATE}` }];
+  if (!font?.loaded) return [{ type: 'text', text: `${font?.family || check.first} did not load in the preview, so the picture shows a fallback font. Do not show it as the brand: pass fontCss (a stylesheet that loads the face) and preview again.` }];
+  return [{ type: 'text', text: `Typeface ${font.family} loaded and drawn.` }];
+}
+export function typefaceLead(status) {
+  if (status.settled) return [];
+  return [{ type: 'text', text: `${TYPEFACE_GATE} Why: ${status.problems.map((p) => p.message).join(' ')}` }];
+}
 const START_GUIDE = fileURLToPath(new URL('../../skills/taster/references/start.md', import.meta.url));
 const PRAISE_ON = { x: 'X', reddit: 'Reddit', hackernews: 'Hacker News' };
 const hostOf = (url) => new URL(url).host.replace(/^www\./, '');
@@ -44,6 +66,7 @@ const MISSING = {
   failed: 'the site did not open in time',
 };
 
+const STILL_TTL = 30 * 60 * 1000;
 const VERSION = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')).version;
 const HEX = /^#?[0-9a-fA-F]{6}$/;
 const readOnly = { readOnlyHint: true, idempotentHint: true };
@@ -201,18 +224,24 @@ export function captureContent(files, max = MAX_SHOT_BYTES) {
   return { content, kept };
 }
 
-// One registry component in the stage, wearing a look, as a JPEG. The browser is the caller's.
-async function renderStage(browser, id, look, width) {
+// One registry component in the stage, wearing a look, as a JPEG, and whether the look's typeface really drew: the first
+// face of --font, after the stylesheets in fontCss (http(s) URLs or local CSS files with @font-face) are loaded. A face
+// that did not load means the picture shows a fallback font, which a preview must never pass off as the brand. The
+// browser is the caller's.
+export async function renderStage(browser, id, look, width, { fontCss = [] } = {}) {
   const page = await browser.newPage({ viewport: { width, height: Math.round(width * 0.625) }, deviceScaleFactor: 1.5 });
   try {
     await page.goto(`${pathToFileURL(stagePath()).href}?only=${encodeURIComponent(id)}&look=${encodeURIComponent(JSON.stringify(look))}`);
     await page.waitForSelector(`[data-registry-id="${id}"]`, { timeout: 15000 });
+    await loadFontCss(page, fontCss);
     await page.waitForTimeout(1400);
-    return await page.screenshot({ type: 'jpeg', quality: 80 });
+    const font = await fontLoaded(page, look?.tokens?.['--font']);
+    return { image: await page.screenshot({ type: 'jpeg', quality: 80 }), font };
   } finally {
     await page.close();
   }
 }
+
 
 // First screens of the references, two at a time, each in its own context so no cookie or storage carries over.
 async function captureRefs(browser, refs) {
@@ -253,6 +282,21 @@ export function createServer({ remote } = {}) {
     const agent = { id: `mcp-${process.pid}-${randomBytes(3).toString('hex')}`, kind: 'mcp', label: basename(process.cwd()) };
     server.registerTool = (name, config, handler) => register(name, config, live.tracked(name, handler, () => ({ ...agent, client: server.server.getClientVersion()?.name ?? null })));
   }
+
+  // MCP Apps: the widget pages and their picture tool. Tone first screens live here, in memory, up to 30 minutes.
+  // widget() adds the widget's data for a client that draws MCP Apps; the hosted server is stateless and cannot know,
+  // so it always adds it (the text stays in content, and in structuredContent.agent).
+  const widget = (result, data, opts = {}) => withWidget(server, result, data, { ...opts, always: Boolean(remote) });
+  const toneStills = new Map();
+  // Page captures show_sections wrote, by a random id: widget_image reads only these files.
+  const captures = new Map();
+  registerWidgets(server, {
+    toneStill: (id) => {
+      const v = toneStills.get(id);
+      return v && Date.now() - v.at <= STILL_TTL ? v : null;
+    },
+    capture: (id) => captures.get(id) || null,
+  });
 
   // The opening question every session starts with. The text lives in the skill so both say the same thing.
   server.registerPrompt(
@@ -474,6 +518,48 @@ export function createServer({ remote } = {}) {
     brand: z.string().regex(HEX).optional().describe('brand color as hex, for the live links (and the render in preview_component)'),
   };
 
+  server.registerTool(
+    'pick_brand_color',
+    {
+      title: 'Pick the brand color',
+      description:
+        `Five or six brand color candidates to choose from by eye: around the brand site's own color (target), a hex the builder gave (hex), or a few words ("deep blue", "차분한 초록") (hint); with none of them, six distinct hues. Each comes with the text color that reads on it and whether it works as text on a light and a dark page. In a host that draws MCP Apps the user picks in a swatch widget and the pick arrives as their next message ("Brand color: #..."); elsewhere, list the swatches and ask which number. ${PAGE_DATA}`,
+      inputSchema: {
+        hex: z.string().regex(HEX).optional().describe('a color the builder already has, as hex'),
+        hint: z.string().max(120).optional().describe('the builder\'s words for the color, in any language'),
+        target: z.string().optional().describe(remote ? 'public http(s) URL of the brand site' : 'the brand site: URL or local HTML file'),
+      },
+      annotations: { readOnlyHint: true, openWorldHint: true },
+      _meta: widgetMeta('brand-color'),
+    },
+    guard(async ({ hex, hint, target }) => {
+      let siteColor = null;
+      if (target) {
+        if (remote && !remote.brand) throw new Error('This server reads no brand from a site; pass hex or hint.');
+        try {
+          const theme = remote ? await remote.brand(target) : brandTheme(await extract(target));
+          siteColor = theme?.source?.color || theme?.tokens?.['--brand'] || null;
+        } catch (err) {
+          const out = failed('brand_theme', err, { remote: Boolean(remote) });
+          return { ...out, content: out.content.map((c) => ({ ...c, text: c.text.replace(/^brand_theme failed/, 'pick_brand_color failed') })) };
+        }
+      }
+      const base = hex ? `#${hex.replace('#', '')}` : siteColor && HEX.test(siteColor) ? siteColor : null;
+      const set = brandCandidates({ hex: base, hint });
+      const source =
+        set.from === 'hex' ? (hex ? `Around ${set.base}, the color you gave.` : `Around ${set.base}, the brand color read from the site.`)
+          : set.from === 'hint' ? `From your words: ${hint}.`
+          : target ? 'The site shows no solid brand color, so six distinct hues to start from.'
+          : 'No color named yet, so six distinct hues to start from.';
+      const lines = set.candidates.map((c, i) => `${i + 1}. ${c.name} ${c.hex}: ${c.why}; text on it ${c.onText} (${c.onTextContrast}:1); as text ${c.textOnLight ? 'readable' : 'too light'} on a light page, ${c.textOnDark ? 'readable' : 'too dark'} on a dark page.`);
+      const content = [
+        { type: 'text', text: `${source} ${set.candidates.length} candidates:\n${lines.join('\n')}` },
+        { type: 'text', text: 'Ask which number is closest, or what to change (deeper, warmer, less saturated), and call pick_brand_color again with that hint. When they choose, the hex is the brand color: pass it as brand to browse_components and preview_component, and keep it for design_system.' },
+      ];
+      return widget({ content }, { kind: 'brand-color', from: set.from, source, candidates: set.candidates });
+    }),
+  );
+
   // The filters take the taxonomy's own ids, so a client sees the choices and an unknown id is refused up front.
   const tax = loadTaxonomy();
   const idsOf = (list) => list.map((x) => x.id);
@@ -494,6 +580,7 @@ export function createServer({ remote } = {}) {
         ...lookInput,
       },
       annotations: readOnly,
+      _meta: widgetMeta('components'),
     },
     guard(async ({ theme = 'dark', brand, limit = 6, ...filters }) => {
       const found = browseComponents({ ...filters, limit });
@@ -508,7 +595,13 @@ export function createServer({ remote } = {}) {
         content.push({ type: 'image', mimeType: 'image/jpeg', data: readFileSync(previewPath(c.id, theme)).toString('base64') });
       });
       content.push({ type: 'text', text: 'Ask the user which number they like, or what is off about all of them. For the brand on one, call preview_component. Do not write code until they choose.' });
-      return { content };
+      return widget({ content }, {
+        kind: 'components',
+        theme,
+        brand: brand || null,
+        board: boardUrl(found.map((c) => c.id), look),
+        candidates: found.map((c, i) => ({ n: i + 1, id: c.id, category: c.categoryName, summary: c.summary || '', fixes: c.fixes, live: componentUrl(c.id, look) })),
+      });
     }),
   );
 
@@ -522,12 +615,13 @@ export function createServer({ remote } = {}) {
       inputSchema: {
         id: z.string().describe('registry component id, such as blocks/button'),
         width: z.number().int().min(320).max(1600).optional().describe('frame width, default 900; use 390 to see the phone layout'),
-        tokens: z.record(z.string(), z.string()).optional().describe('token overrides, for example the tokens from brand_theme'),
+        tokens: z.record(z.string(), z.string()).optional().describe('token overrides, for example the tokens from brand_theme or design_system; --font is the settled typeface'),
+        fontCss: z.array(z.string()).max(4).optional().describe('stylesheets that load the typeface: https URLs (such as a Google Fonts css2 link) or local CSS files with @font-face'),
         ...lookInput,
       },
       annotations: { readOnlyHint: true },
     },
-    guard(async ({ id, width = 900, tokens, theme = 'dark', brand }) => {
+    guard(async ({ id, width = 900, tokens, fontCss = [], theme = 'dark', brand }) => {
       const [item] = browseComponents({ ids: [id] });
       // Only a plain hex reaches the live link, from brand or from the tokens brand_theme gave.
       const fromTokens = HEX.test(tokens?.['--brand'] || '') ? tokens['--brand'] : null;
@@ -545,11 +639,12 @@ export function createServer({ remote } = {}) {
       const all = { ...(tokens || {}), ...(hex ? { '--brand': hex } : {}) };
       const browser = await launch();
       try {
-        const shot = await renderStage(browser, item.id, { theme, tokens: all }, width);
+        const shot = await renderStage(browser, item.id, { theme, tokens: all }, width, { fontCss });
         return {
           content: [
             { type: 'text', text: `${item.id} at ${width} wide, ${theme}${hex ? `, brand ${hex}` : ''}. Live, to click and recolor: ${live}` },
-            { type: 'image', mimeType: 'image/jpeg', data: shot.toString('base64') },
+            ...previewFontLead(all['--font'], shot.font),
+            { type: 'image', mimeType: 'image/jpeg', data: shot.image.toString('base64') },
           ],
         };
       } finally {
@@ -574,11 +669,14 @@ export function createServer({ remote } = {}) {
         genre: z.enum(genreIds).optional().describe(tones.genres.map((g) => `${g.id}: ${g.summary}`).join(' ')),
         limit: z.number().int().min(1).max(6).optional().describe('how many references, default 4'),
         shots: z.boolean().optional().describe('open each reference now and return its first screen, default true'),
+        typeface: z.string().max(300).optional().describe('the settled brand typeface as a CSS font stack, so the part is drawn in it'),
+        fontCss: z.array(z.string()).max(4).optional().describe('stylesheets that load the typeface: https URLs or local CSS files with @font-face'),
         ...lookInput,
       },
       annotations: { readOnlyHint: true, openWorldHint: true },
+      _meta: widgetMeta('tone-map'),
     },
-    guard(async ({ x, y, like, genre, limit = 4, shots = true, theme = 'dark', brand }) => {
+    guard(async ({ x, y, like, genre, limit = 4, shots = true, typeface, fontCss = [], theme = 'dark', brand }) => {
       let spot = { x, y };
       if (like) {
         const ref = tones.refs.find((r) => r.id === like);
@@ -622,15 +720,31 @@ export function createServer({ remote } = {}) {
         } else {
           if (!existsSync(stagePath())) throw new Error('packages/registry/stage/index.html is missing. Run: npm --prefix packages/registry run build-stage');
           browser ||= await launch();
-          const shot = await renderStage(browser, part, { theme, tokens: tone.tokens }, 900);
+          const tokens = typeface ? { ...tone.tokens, '--font': typeface } : tone.tokens;
+          const shot = await renderStage(browser, part, { theme, tokens }, 900, { fontCss });
           content.push({ type: 'text', text: `What Taster builds at this spot: ${part} wearing these tokens, ${theme}. The references above only set the direction.` });
-          content.push({ type: 'image', mimeType: 'image/jpeg', data: shot.toString('base64') });
+          content.push(...previewFontLead(typeface, shot.font));
+          content.push({ type: 'image', mimeType: 'image/jpeg', data: shot.image.toString('base64') });
         }
       } finally {
         if (browser) await browser.close();
       }
       content.push({ type: 'text', text: 'Ask the user which reference is closest, or which way to move (more personality, more commercial, calmer, louder). Call pick_tone again with the new spot, or with like set to a reference. Once they agree, carry the tokens into preview_component and the build.' });
-      return { content };
+      // The first screens stay in this process for the widget, never on disk, and go after 30 minutes.
+      const now = Date.now();
+      for (const [id, shot] of Object.entries(pictures)) if (shot?.status === 'ok') toneStills.set(id, { mimeType: shot.mimeType, data: shot.data, at: now });
+      for (const [id, v] of toneStills) if (now - v.at > STILL_TTL) toneStills.delete(id);
+      return widget({ content }, {
+        kind: 'tone',
+        spot: tone.spot,
+        quadrant: tone.quadrant?.name || null,
+        genre: tone.genre?.id || null,
+        genres: tones.genres.map((g) => ({ id: g.id, name: g.name })),
+        page,
+        steps: tone.steps,
+        refs: tone.refs.map((r, i) => ({ n: i + 1, id: r.id, name: r.name, host: hostOf(r.url), url: r.url, x: r.x, y: r.y, note: r.note.en, praise: r.praise ? { on: PRAISE_ON[r.praise.on], url: r.praise.url, kind: r.praise.kind } : null, still: pictures[r.id]?.status === 'ok' })),
+        all: tones.refs.map((r) => ({ id: r.id, name: r.name, x: r.x, y: r.y, genre: r.genre || null })),
+      });
     }),
   );
 
@@ -718,6 +832,23 @@ export function createServer({ remote } = {}) {
     // Design system tools (packages/engine/system.mjs): brand and references in, balanced axes and every token out.
     const systemArg = z.union([z.string(), z.record(z.string(), z.any())]).describe('path to a taster.system.json, or the system object itself');
     const load = (s) => (typeof s === 'string' ? sys.readSystem(s) : s);
+    const SYSTEM_WAIT = 'Wait for the builder: when they move sliders or the triangle and press the button, their message names the axes and weights; call tune_system with exactly those (and the same system path when there is one).';
+    // What the system widget draws: the system, the step names per axis, which corners of the triangle have a
+    // measurement behind them, and whether the typeface is settled (no preview until it is).
+    const systemWidget = (system, { files = null, lang, summary = null } = {}) => ({
+      kind: 'system',
+      system,
+      path: files?.json || null,
+      summary,
+      snap: Object.fromEntries(Object.entries(STEPS).map(([a, steps]) => [a, { steps, names: steps.map((v) => sys.stepName(a, v)) }])),
+      sources: { brand: Boolean(system.measured?.brand), references: (system.measured?.references || []).length },
+      typeface: sys.typefaceStatus(system, { lang }),
+    });
+    const weightsInput = z
+      .object({ brand: z.number().min(0).optional(), references: z.number().min(0).optional(), intent: z.number().min(0).optional() })
+      .strict()
+      .optional()
+      .describe('the weighting triangle: how much the brand site, the references and the builder intent each count, e.g. { "brand": 50, "references": 30, "intent": 20 }; scaled to sum to 1. Left out: the first source with a value wins, as before');
     const run = (name, fn) => async (args) => {
       try {
         return { content: [json(await fn(args || {}))] };
@@ -730,39 +861,72 @@ export function createServer({ remote } = {}) {
       {
         title: 'Make the design system',
         description:
-          `Turn the brand's identity and the tone of references into one balanced design system before any screen is built. Reads the brand site (color, typeface, logo, light or dark) and measures each page in a real browser for the eight axes (radii, spacing and control heights, text contrast, type scale, hues, shadows, motion, borders). Axes come from builder intent first, then the references, then the brand site, then the taxonomy default; balance keeps every design constraint. Returns axes with step names, axisNotes saying where each came from and what balance moved (quoting the principle), every token the axes drive plus the brand tokens, and a theme.css block. With out, writes taster.system.json and theme.css there. ${PAGE_DATA}`,
+          `Turn the brand's identity and the tone of references into one balanced design system before any screen is built. Reads the brand site (color, typeface, logo, light or dark) and measures each page in a real browser for the eight axes (radii, spacing and control heights, text contrast, type scale, hues, shadows, motion, borders). Axes come from builder intent first, then the references, then the brand site, then the taxonomy default; with weights (the triangle: brand, references, intent, e.g. { "brand": 50, "references": 30, "intent": 20 }) each axis is instead the weighted mean of the sources that measured it, snapped to the nearest step. Balance then keeps every design constraint. The typeface comes from the brand site or from typeface; until one of them settles it, the answer says so first and no preview may be shown (the Taster default is a placeholder). Returns axes with step names, axisNotes saying where each came from and what balance moved (quoting the principle), every token the axes drive plus the brand tokens, and a theme.css block. With out, writes taster.system.json and theme.css there. ${PAGE_DATA}`,
         inputSchema: {
           brand: z.string().optional().describe('the brand site: URL or local HTML file'),
           references: z.array(z.string()).max(6).optional().describe('pages whose tone the builder likes'),
           axes: z.record(z.string(), z.number()).optional().describe('builder intent, e.g. { "density": 0.75 }; values on the taxonomy snap steps'),
+          weights: weightsInput,
+          typeface: z.string().max(300).optional().describe("the brand typeface as a CSS font stack, e.g. \"'Pretendard', 'Fraunces', serif\"; refused when it is a default or system font, a face TYP-01 or TYP-02 flags, or Korean copy with no Hangul face"),
+          lang: z.string().max(20).optional().describe('the language of the copy, e.g. ko; Korean needs a Hangul face in the typeface'),
           surface: z.string().optional().describe('surface id from the taxonomy, recorded for the screens'),
           scheme: z.enum(['dark', 'light']).optional(),
           out: z.string().optional().describe('directory to write taster.system.json and theme.css'),
         },
         annotations: { openWorldHint: true },
+        _meta: widgetMeta('system'),
       },
-      run('design_system', async ({ brand, references = [], axes, surface, scheme, out }) => {
-        const system = await sys.designSystem({ brand: brand || null, references, intent: { axes, surface, scheme } });
-        live.emit('system', { axes: system.axes, steps: system.steps, scheme: system.scheme, tokens: Object.keys(system.tokens || {}).length });
-        return out ? { files: sys.writeSystem(out, system), system } : system;
-      }),
+      async ({ brand, references = [], axes, weights, typeface, lang, surface, scheme, out }) => {
+        try {
+          const system = await sys.designSystem({ brand: brand || null, references, intent: { axes, surface, scheme, typeface, lang }, weights: weights ?? null });
+          live.emit('system', { axes: system.axes, steps: system.steps, scheme: system.scheme, tokens: Object.keys(system.tokens || {}).length });
+          const files = out ? sys.writeSystem(out, system) : null;
+          const result = files ? { files, system } : system;
+          const answer = { content: [...typefaceLead(sys.typefaceStatus(system, { lang })), json(result)] };
+          return widget(answer, systemWidget(system, { files, lang }), { wait: SYSTEM_WAIT });
+        } catch (err) {
+          return { isError: true, content: [{ type: 'text', text: `design_system failed: ${err.message}` }] };
+        }
+      },
     );
     server.registerTool(
       'tune_system',
       {
         title: 'Move a weight',
         description:
-          'The exchange with the builder: move one or more axes of a design system. The moved axes stay where the builder put them, the others move the least needed to keep every constraint, and the result says which moved and why (the constraint principle). Tokens and theme.css are regenerated. Given a path, the files are rewritten in place.',
-        inputSchema: { system: systemArg, axes: z.record(z.string(), z.number()).describe('e.g. { "roundness": 1 }') },
+          'The exchange with the builder: move one or more axes of a design system, or move the weights of the triangle (brand, references, intent). The moved axes stay where the builder put them, the others move the least needed to keep every constraint, and the result says which moved and why (the constraint principle). With weights, every axis is first blended again from what the system measured and what the builder set, by the new weights. Tokens and theme.css are regenerated. Given a path, the files are rewritten in place.',
+        inputSchema: { system: systemArg, axes: z.record(z.string(), z.number()).optional().describe('e.g. { "roundness": 1 }; required unless weights are given'), weights: weightsInput },
+        _meta: widgetMeta('system'),
       },
-      run('tune_system', async ({ system, axes }) => {
-        const before = load(system);
-        const next = sys.tuneSystem(before, axes);
+      async (args) => {
+        const tuned = await run('tune_system', async ({ system, axes = {}, weights }) => {
+          const before = load(system);
+          const next = sys.tuneSystem(before, axes, { weights: weights ?? null });
+          const entry = next.tuned[next.tuned.length - 1];
+          const summary = entry.summary;
+          live.emit('system.tuned', { changes: entry.changes, moved: entry.moved, summary, axes: next.axes, steps: next.steps, diff: tokenDiff(before.tokens, next.tokens) });
+          if (typeof system === 'string' && existsSync(system)) return { summary, files: sys.writeSystem(dirname(system), next), system: next };
+          return { summary, system: next };
+        })(args);
+        if (tuned.isError) return tuned;
+        const body = JSON.parse(tuned.content[0].text);
+        return widget(tuned, systemWidget(body.system, { files: body.files || null, summary: body.summary }), { wait: SYSTEM_WAIT });
+      },
+    );
+    // The system widget's live preview: the same tune, in memory only (no file is written), for the widget alone.
+    server.registerTool(
+      'system_preview',
+      {
+        title: 'Preview a tune (widget)',
+        description: 'Called by the design system widget, not by the agent: the axes, steps, tokens and balance summary a tune_system with these axes and weights would give, without writing anything.',
+        inputSchema: { system: z.record(z.string(), z.any()), axes: z.record(z.string(), z.number()).optional(), weights: weightsInput },
+        annotations: { readOnlyHint: true },
+        _meta: { ui: { visibility: ['app'] } },
+      },
+      run('system_preview', async ({ system, axes = {}, weights }) => {
+        const next = sys.tuneSystem(system, axes, { weights: weights ?? null });
         const entry = next.tuned[next.tuned.length - 1];
-        const summary = entry.summary;
-        live.emit('system.tuned', { changes: entry.changes, moved: entry.moved, summary, axes: next.axes, steps: next.steps, diff: tokenDiff(before.tokens, next.tokens) });
-        if (typeof system === 'string' && existsSync(system)) return { summary, files: sys.writeSystem(dirname(system), next), system: next };
-        return { summary, system: next };
+        return { axes: next.axes, steps: next.steps, tokens: next.tokens, summary: entry.summary, moved: entry.moved, weights: next.weights || null };
       }),
     );
     server.registerTool(
@@ -797,6 +961,114 @@ export function createServer({ remote } = {}) {
         const report = await checkConsistency(screens, { system: system ?? null, identity: logoFont ?? null, widths });
         live.emit('consistency', { ok: report.ok, screens: report.screens.length, widths: report.widths, drift: report.drift.length, offSystem: report.offSystem.length });
         return { content: [json(report), { type: 'text', text: formatConsistencyText(report) }] };
+      }),
+    );
+
+    // ---- show the screen, point at the part, then ask: the annotated picture of a proposal, and of a swap ----
+    const faceInput = {
+      system: z.string().optional().describe('taster.system.json whose settled typeface the labels are set in'),
+      typeface: z.string().max(300).optional().describe('the settled typeface as a CSS font stack, when there is no system file yet'),
+      fontCss: z.array(z.string()).max(4).optional().describe('stylesheets that load the typeface: https URLs or local CSS files with @font-face'),
+    };
+    // The system file next to a plan, when the plan names one or one sits in its folder.
+    const systemNear = (dir, plan) => {
+      const named = (Array.isArray(plan?.system) ? plan.system : [plan?.system]).filter(Boolean).find((f) => f.endsWith('.json'));
+      const file = named ? join(dir, named) : join(dir, 'taster.system.json');
+      return existsSync(file) ? file : null;
+    };
+    const SECTIONS_ASK = 'Send this picture to the user before you ask anything (as an image or a file they can open), so they see where the change goes. Then ask one question about the current section only: start here, change it, skip it, or pick another part. Wait for the answer.';
+    server.registerTool(
+      'show_sections',
+      {
+        title: 'Show the sections of a screen',
+        description:
+          `Before proposing a section, show where it is: open the page (target, or the plan's current screen: its source on the swap and rebuild routes, its built output on the build route) at 1440 wide, box and number every section (header, each band named by its first heading, footer), and write an annotated PNG with a callout per section (what it does, what will change, thumbnails of the registry parts proposed) and the current section marked. Labels are set in the system's typeface, and the picture is refused when that face does not draw. Returns the file path and the picture. In a host that draws MCP Apps it is a section map with start here, change this, skip and pick another part per section. ${SECTIONS_ASK} ${PAGE_DATA}`,
+        inputSchema: {
+          target: z.string().optional().describe('URL or local HTML file; left out, the plan\'s current screen'),
+          plan: z.string().optional().describe('taster.plan.json or its folder: the screen, the current part and the system come from it'),
+          screen: z.string().optional().describe('screen id in the plan, default the one in progress'),
+          current: z.union([z.number().int().min(1), z.string()]).optional().describe('the section this step is on, by number or heading; default the plan\'s current part'),
+          proposals: z
+            .array(z.object({ section: z.union([z.number().int().min(1), z.string()]), does: z.string().max(200).optional(), change: z.string().max(200).optional(), components: z.array(z.string()).max(2).optional() }))
+            .max(20)
+            .optional()
+            .describe('per section, by number or heading: what it does, what will change, and up to two registry component ids proposed for it'),
+          outlines: z.boolean().optional().describe('draw the diagnose findings on the page too (the swap route)'),
+          ...faceInput,
+          out: z.string().optional().describe('folder for the PNG; default a shots folder next to the plan, else a temporary folder'),
+        },
+        annotations: { openWorldHint: true },
+        _meta: widgetMeta('sections'),
+      },
+      guard(async ({ target, plan: planArg, screen: screenId, current, proposals = [], outlines = false, system, typeface, fontCss = [], out }) => {
+        let plan = null;
+        let dir = null;
+        let screen = null;
+        let part = null;
+        if (planArg) {
+          const file = planPath(planArg);
+          dir = dirname(file);
+          plan = readPlan(file);
+          screen = screenId ? plan.screens.find((s) => s.id === screenId) : plan.screens.find((s) => s.status !== 'checked');
+          if (!screen) throw new Error(screenId ? `No screen ${screenId} in the plan` : 'Every screen is checked; name one with screen.');
+          part = screen.status === 'approved' ? screen.parts.find((p) => p.status !== 'checked') || null : screen.parts.find((p) => p.status !== 'checked') || null;
+          if (!target) {
+            const built = screen.output && ['built', 'checked'].includes(screen.status) ? screen.output : null;
+            const from = plan.route === 'build' ? screen.output : built || screen.source;
+            if (!from) throw new Error(`Screen ${screen.id} has nothing to show yet on the build route: pass target (a wireframe or the build so far).`);
+            target = /^[a-z]+:\/\//i.test(from) ? from : join(dir, from);
+          }
+          system ||= typeface ? undefined : systemNear(dir, plan) || undefined;
+        }
+        if (!target) throw new Error('Pass target, or plan with a screen to show.');
+        const name = `sections-${(screen?.id || 'page').replace(/[^a-z0-9-]/gi, '-')}`;
+        const shot = await showSections(target, { system: system || null, typeface: typeface || null, fontCss, current: current ?? part?.purpose ?? null, proposals, outlines, out: out || (dir ? join(dir, 'shots') : null), name });
+        const id = randomBytes(6).toString('hex');
+        captures.set(id, shot.capture);
+        const lines = shot.sections.map((s) => `${s.n}. ${s.heading}${s.n === shot.current ? ' (now)' : ''}: ${s.does}${s.change ? `; change: ${s.change}` : ''}${s.components.length ? `; parts: ${s.components.join(', ')}${s.suggested ? ' (suggested)' : ''}` : ''}`);
+        const size = statSync(shot.file).size;
+        const content = [
+          { type: 'text', text: `Annotated picture: ${shot.file}\n${shot.sections.length} sections on ${target}${shot.current ? `, now on ${shot.current}` : ''}, labels in ${shot.font.family}:\n${lines.join('\n')}` },
+          size <= MAX_SHOT_BYTES ? { type: 'image', mimeType: 'image/png', data: readFileSync(shot.file).toString('base64') } : { type: 'text', text: `The picture is ${mb(size)} MB, over what one image can carry: send the file at its path.` },
+          { type: 'text', text: SECTIONS_ASK },
+        ];
+        return widget({ content }, {
+          kind: 'sections',
+          file: shot.file,
+          capture: id,
+          page: shot.page,
+          current: shot.current,
+          screen: screen?.id || null,
+          part: part?.id || null,
+          plan: planArg ? planPath(planArg) : null,
+          sections: shot.sections.map((s) => ({ n: s.n, kind: s.kind, heading: s.heading, rect: s.rect, does: s.does, change: s.change, components: s.components, suggested: Boolean(s.suggested) })),
+        }, { wait: 'Wait for their answer about the current section: it arrives as their next message, starting with "Sections:".' });
+      }),
+    );
+    server.registerTool(
+      'compare_section',
+      {
+        title: 'Show one section before and after',
+        description: `After a swap, show what changed where: one section of the page before and after, cropped and side by side, as a PNG in the system's typeface (refused when that face does not draw). section is its number or heading on the before page; on the after page the same heading, else afterSection. Send the picture to the user with the check result. ${PAGE_DATA}`,
+        inputSchema: {
+          before: z.string().describe('the page before the swap: URL or local HTML file (a saved copy of the original)'),
+          after: z.string().describe('the page after it'),
+          section: z.union([z.number().int().min(1), z.string()]).describe('the section on the before page, by number or heading'),
+          afterSection: z.union([z.number().int().min(1), z.string()]).optional().describe('the section on the after page, when its heading changed'),
+          ...faceInput,
+          out: z.string().optional().describe('folder for the PNG; default a temporary folder'),
+        },
+        annotations: { openWorldHint: true },
+      },
+      guard(async ({ before, after, section, afterSection, system, typeface, fontCss = [], out }) => {
+        const shot = await compareSection(before, after, { section, afterSection: afterSection ?? null, system: system || null, typeface: typeface || null, fontCss, out: out || null });
+        const size = statSync(shot.file).size;
+        return {
+          content: [
+            { type: 'text', text: `Before and after: ${shot.file}\nSection ${shot.before.section.n} (${shot.before.section.heading}) before, section ${shot.after.section.n} (${shot.after.section.heading}) after, labels in ${shot.font.family}. Send this picture to the user with the check result.` },
+            size <= MAX_SHOT_BYTES ? { type: 'image', mimeType: 'image/png', data: readFileSync(shot.file).toString('base64') } : { type: 'text', text: `The picture is ${mb(size)} MB: send the file at its path.` },
+          ],
+        };
       }),
     );
 

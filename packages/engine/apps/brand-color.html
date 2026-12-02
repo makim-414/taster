@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="light dark">
+<title>Pick the brand color</title>
+<style>/*BASE_CSS*/</style>
+<style>
+  :root { --sample-light: #ffffff; --sample-dark: #141414; }
+  .sw { display: grid; gap: var(--w-s2); }
+  .chip { height: 64px; border-radius: var(--w-r-sm); display: grid; place-items: center; font-weight: var(--w-w-semi); }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: var(--w-s1); }
+  .surface { border-radius: var(--w-r-sm); padding: var(--w-s1) var(--w-s2); font-size: var(--w-t-sm); font-weight: var(--w-w-med); border: 1px solid var(--w-line); }
+  .surface.light { background: var(--sample-light); }
+  .surface.dark { background: var(--sample-dark); }
+  .verdict { font-size: var(--w-t-sm); color: var(--w-muted); }
+</style>
+</head>
+<body class="w">
+  <h2>Pick the brand color</h2>
+  <p class="lead" id="lead">Choose the swatch that is closest. Each one shows a button in that color and the color as link text on a light and a dark page.</p>
+  <div class="grid" id="grid" role="group" aria-label="Brand color candidates"></div>
+  <div class="bar">
+    <button class="primary" id="use" disabled>Use this color</button>
+    <input type="text" id="other" class="grow" placeholder="None fits? Say what to change, e.g. deeper, less purple" aria-label="What to change">
+    <button id="again">Ask again</button>
+  </div>
+  <p id="status" aria-live="polite"></p>
+<script>/*RUNTIME*/</script>
+<script>
+  var T = window.Taster;
+  var chosen = null;
+  var data = null;
+  function draw(sc) {
+    data = sc;
+    var grid = document.getElementById('grid');
+    if (sc.source) document.getElementById('lead').textContent = sc.source + ' Choose the swatch that is closest.';
+    grid.replaceChildren.apply(grid, sc.candidates.map(function (c, i) {
+      var b = T.el('button', { class: 'card pickable sw', 'aria-pressed': 'false', 'aria-label': (i + 1) + '. ' + c.name + ' ' + c.hex },
+        T.el('span', { class: 'chip', style: { background: c.hex, color: c.onText } }, 'Get started'),
+        T.el('span', { class: 'pair' },
+          T.el('span', { class: 'surface light', style: { color: c.hex } }, 'Link on light'),
+          T.el('span', { class: 'surface dark', style: { color: c.hex } }, 'Link on dark')),
+        T.el('span', { class: 'row' }, T.el('strong', null, (i + 1) + '. ' + c.name), T.el('span', { class: 'mono muted small' }, c.hex)),
+        T.el('span', { class: 'verdict' }, c.why + '. ' + (c.textOnLight ? 'Readable as text on light' : 'Too light for text on light') + ', ' + (c.textOnDark ? 'readable on dark.' : 'too dark for text on dark.')));
+      b.addEventListener('click', function () {
+        chosen = c;
+        grid.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+        document.getElementById('use').disabled = false;
+        T.status(c.name + ' ' + c.hex + ' selected.');
+      });
+      return b;
+    }));
+  }
+  document.getElementById('use').addEventListener('click', function () {
+    if (!chosen) return;
+    var text = 'Brand color: ' + chosen.hex + ' (' + chosen.name + ', picked in the brand color widget). Use it as --brand; text on it is ' + chosen.onText + '.';
+    T.send(text).then(function (took) {
+      T.status(took.message ? 'Sent to the chat: ' + chosen.hex + '.' : took.context ? 'Saved for the agent; say "go on" in the chat.' : 'This chat did not take it. Type: brand color ' + chosen.hex);
+    });
+  });
+  document.getElementById('again').addEventListener('click', function () {
+    var words = document.getElementById('other').value.trim();
+    if (!words) { T.status('Say what to change first.'); return; }
+    T.send('Brand color: none of these fit. Try again with: ' + words + '. Call pick_brand_color with this hint.').then(function (took) {
+      T.status(took.message ? 'Asked again in the chat.' : 'Type it in the chat instead.');
+    });
+  });
+  T.connect('taster-brand-color', function (sc) {
+    if (sc && sc.candidates) draw(sc);
+    else T.status('No candidates came with this result.');
+  });
+</script>
+</body>
+</html>

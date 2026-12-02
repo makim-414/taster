@@ -35,6 +35,7 @@
     "packages/engine/package.json",
     "packages/engine/README.md",
     "packages/engine/viewer/",
+    "packages/engine/apps/",
     "data/rules/detect.js",
     "data/rules/rules.json",
     "data/rules/RULES.md",

@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="light dark">
+<title>Design system</title>
+<style>/*PARTS_CSS*/</style>
+<style>/*BASE_CSS*/</style>
+<style>
+  :root { --tri-size: 240px; --knob: 16px; --slider-label: 148px; }
+  .layout { display: grid; gap: var(--w-s4); grid-template-columns: minmax(260px, 1fr) var(--tri-size); align-items: start; }
+  @media (max-width: 640px) { .layout { grid-template-columns: 1fr; } }
+  .axes { display: grid; gap: var(--w-s2); }
+  .axis { display: grid; grid-template-columns: var(--slider-label) 1fr; gap: var(--w-s2); align-items: center; }
+  .axis label { font-weight: var(--w-w-med); }
+  .axis .step { display: block; font-weight: 400; color: var(--w-muted); font-size: var(--w-t-sm); }
+  .axis .step.moved { color: var(--w-ink); }
+  .axis input[type='range'] { width: 100%; accent-color: var(--w-ink); min-height: var(--w-hit); }
+  .tri { display: grid; gap: var(--w-s2); }
+  .tri svg { width: 100%; height: auto; display: block; touch-action: none; cursor: crosshair; }
+  .tri .edge { fill: var(--w-bg2); stroke: var(--w-line); stroke-width: 1; }
+  .tri .corner { fill: var(--w-ink); font: var(--w-w-med) var(--w-t-sm) var(--w-font); }
+  .tri .corner.off { fill: var(--w-muted); }
+  .tri .knob { fill: var(--w-bg); stroke: var(--w-ink); stroke-width: 3; }
+  .tri .off-layer { fill: var(--w-bg); opacity: .6; }
+  .preview { margin-top: var(--w-s4); border: 1px solid var(--w-line); border-radius: var(--w-r); overflow: hidden; }
+  .preview .stage-area { background: var(--bg); color: var(--text); font-family: var(--font); font-size: var(--t-body); line-height: var(--lh-normal); padding: var(--w-s4); display: grid; gap: var(--w-s4); grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); align-items: start; }
+  .preview .stage-area > * { min-width: 0; }
+  .preview .caption { padding: var(--w-s2) var(--w-s3); border-top: 1px solid var(--w-line); background: var(--w-bg); }
+  .gate { padding: var(--w-s4); background: var(--w-bg2); }
+  .summary { margin-top: var(--w-s2); display: grid; gap: var(--w-s1); }
+</style>
+</head>
+<body class="w">
+  <h2>Design system</h2>
+  <p class="lead" id="lead">Move an axis or the point in the triangle. Balance moves the rest; the preview is Taster parts in these tokens.</p>
+  <div class="layout">
+    <div class="axes" id="axes"></div>
+    <div class="tri">
+      <label class="row small"><input type="checkbox" id="useTri"> Blend by weight</label>
+      <svg id="tri" viewBox="0 0 240 220" role="slider" tabindex="0" aria-label="Weighting triangle: brand, references, intent" aria-valuetext="">
+        <polygon class="edge" points="120,24 20,196 220,196"></polygon>
+        <text class="corner" id="cBrand" x="120" y="14" text-anchor="middle">Brand</text>
+        <text class="corner" id="cRefs" x="20" y="214" text-anchor="start">References</text>
+        <text class="corner" id="cIntent" x="220" y="214" text-anchor="end">Intent</text>
+        <circle class="knob" id="knob" cx="120" cy="139" r="8"></circle>
+      </svg>
+      <p class="small mono" id="weights"></p>
+    </div>
+  </div>
+  <div class="summary small" id="summary" aria-live="polite"></div>
+  <div class="preview" id="preview">
+    <div class="gate" id="gate" hidden></div>
+    <div class="stage-area" id="stage"></div>
+    <div class="caption small muted" id="caption"></div>
+  </div>
+  <div class="bar">
+    <button class="primary" id="use" disabled>Use these settings</button>
+    <button id="reset">Back to the proposal</button>
+  </div>
+  <p id="status" aria-live="polite"></p>
+<script>/*RUNTIME*/</script>
+<script>
+  var PARTS = /*PARTS_JSON*/;
+  var T = window.Taster;
+  var data = null;           // the structuredContent: system, snap, sources, typeface, path
+  var base = null;           // the system as proposed
+  var axes = {};             // slider positions, as axis values
+  var touched = {};          // axes the builder moved here
+  var weights = null;        // null: first match; else { brand, references, intent } summing to 1
+  var weightsTouched = false;
+  var fontOk = false;
+  var SCOPES = ':root,:root[data-theme],.theme-dark,.theme-light';
+  var A = [120, 24], B = [20, 196], C = [220, 196];   // brand, references, intent
+
+  function applyTokens(tokens, scheme) {
+    var style = document.getElementById('system-look');
+    if (!style) { style = T.el('style', { id: 'system-look' }); document.head.appendChild(style); }
+    var lines = Object.keys(tokens || {}).filter(function (k) { return /^--[\w-]+$/.test(k) && /^[^{};<>]*$/.test(String(tokens[k])); })
+      .map(function (k) { return k + ':' + tokens[k]; });
+    style.textContent = lines.length ? SCOPES + '{' + lines.join(';') + '}' : '';
+    document.documentElement.setAttribute('data-theme', scheme === 'light' ? 'light' : 'dark');
+  }
+
+  function drawAxes() {
+    var box = document.getElementById('axes');
+    box.replaceChildren.apply(box, Object.keys(data.snap).map(function (a) {
+      var snap = data.snap[a];
+      var i = snap.steps.indexOf(axes[a]);
+      var step = T.el('span', { class: 'step' + (data.moved && data.moved[a] ? ' moved' : '') }, snap.names[i] + (data.moved && data.moved[a] ? ', moved by balance' : ''));
+      var input = T.el('input', { type: 'range', min: 0, max: snap.steps.length - 1, step: 1, value: i, id: 'ax-' + a, 'aria-valuetext': snap.names[i] });
+      input.addEventListener('input', function () {
+        axes[a] = snap.steps[Number(input.value)];
+        touched[a] = axes[a];
+        input.setAttribute('aria-valuetext', snap.names[Number(input.value)]);
+        step.textContent = snap.names[Number(input.value)];
+        changed();
+      });
+      return T.el('div', { class: 'axis' }, T.el('label', { for: 'ax-' + a }, a, step), input);
+    }));
+  }
+
+  // Barycentric weights of a point in the triangle, clamped inside it.
+  function weightsAt(x, y) {
+    var det = (B[1] - C[1]) * (A[0] - C[0]) + (C[0] - B[0]) * (A[1] - C[1]);
+    var wa = ((B[1] - C[1]) * (x - C[0]) + (C[0] - B[0]) * (y - C[1])) / det;
+    var wb = ((C[1] - A[1]) * (x - C[0]) + (A[0] - C[0]) * (y - C[1])) / det;
+    var w = [Math.max(0, wa), Math.max(0, wb), Math.max(0, 1 - wa - wb)];
+    if (!data.sources.brand) w[0] = 0;
+    if (!data.sources.references) w[1] = 0;
+    var sum = w[0] + w[1] + w[2] || 1;
+    var r = function (v) { return Math.round((v / sum) * 20) / 20; };
+    var out = { brand: r(w[0]), references: r(w[1]), intent: 0 };
+    out.intent = Math.max(0, Math.round((1 - out.brand - out.references) * 100) / 100);
+    return out;
+  }
+  function pointOf(w) {
+    return [A[0] * w.brand + B[0] * w.references + C[0] * w.intent, A[1] * w.brand + B[1] * w.references + C[1] * w.intent];
+  }
+  function drawTri() {
+    var on = Boolean(weights);
+    document.getElementById('useTri').checked = on;
+    document.getElementById('tri').style.opacity = on ? '1' : '.45';
+    document.getElementById('cBrand').setAttribute('class', 'corner' + (data.sources.brand ? '' : ' off'));
+    document.getElementById('cRefs').setAttribute('class', 'corner' + (data.sources.references ? '' : ' off'));
+    var w = weights || { brand: 1 / 3, references: 1 / 3, intent: 1 / 3 };
+    var p = pointOf(w);
+    var knob = document.getElementById('knob');
+    knob.setAttribute('cx', p[0]);
+    knob.setAttribute('cy', p[1]);
+    var label = on ? 'Brand ' + Math.round(w.brand * 100) + ', references ' + Math.round(w.references * 100) + ', intent ' + Math.round(w.intent * 100) : 'Off: each axis takes the first source that measured it (intent, references, brand).';
+    document.getElementById('weights').textContent = label;
+    document.getElementById('tri').setAttribute('aria-valuetext', label);
+  }
+  var tri = document.getElementById('tri');
+  function triPoint(e) {
+    var r = tri.getBoundingClientRect();
+    return [((e.clientX - r.left) / r.width) * 240, ((e.clientY - r.top) / r.height) * 220];
+  }
+  var dragging = false;
+  tri.addEventListener('pointerdown', function (e) { dragging = true; tri.setPointerCapture(e.pointerId); moveKnob(e); });
+  tri.addEventListener('pointermove', function (e) { if (dragging) moveKnob(e); });
+  tri.addEventListener('pointerup', function () { dragging = false; });
+  function moveKnob(e) {
+    var p = triPoint(e);
+    weights = weightsAt(p[0], p[1]);
+    weightsTouched = true;
+    drawTri();
+    changed();
+  }
+  tri.addEventListener('keydown', function (e) {
+    var w = weights || { brand: 1 / 3, references: 1 / 3, intent: 1 / 3 };
+    var p = pointOf(w);
+    var d = { ArrowLeft: [-10, 0], ArrowRight: [10, 0], ArrowUp: [0, -10], ArrowDown: [0, 10] }[e.key];
+    if (!d) return;
+    e.preventDefault();
+    weights = weightsAt(p[0] + d[0], p[1] + d[1]);
+    weightsTouched = true;
+    drawTri();
+    changed();
+  });
+  document.getElementById('useTri').addEventListener('change', function (e) {
+    weights = e.target.checked ? (base.weights || weightsAt(120, 139)) : null;
+    weightsTouched = true;
+    drawTri();
+    changed();
+  });
+
+  var timer = null;
+  var seq = 0;
+  function changed() {
+    document.getElementById('use').disabled = !(Object.keys(touched).length || weightsTouched);
+    clearTimeout(timer);
+    timer = setTimeout(preview, 250);
+  }
+  function preview() {
+    var mine = ++seq;
+    if (!Object.keys(touched).length && !weights) {
+      showResult({ axes: base.axes, tokens: base.tokens, summary: ['the system as proposed'], moved: {} });
+      return;
+    }
+    T.call('system_preview', { system: base, axes: touched, weights: weights || undefined })
+      .then(function (r) {
+        if (mine !== seq) return;
+        showResult(JSON.parse(r.content[0].text));
+      })
+      .catch(function (err) {
+        if (mine !== seq) return;
+        var refused = /cannot all hold|not valid|Invalid/.test(err.message);
+        T.status(refused ? err.message : 'The live preview is not available in this chat; your settings still go to the agent.');
+      });
+  }
+  function showResult(r) {
+    data.moved = r.moved || {};
+    Object.keys(r.axes).forEach(function (a) { if (!(a in touched)) axes[a] = r.axes[a]; });
+    drawAxes();
+    applyTokens(r.tokens, base.scheme);
+    var box = document.getElementById('summary');
+    box.replaceChildren.apply(box, (r.summary || []).map(function (l) { return T.el('div', { class: 'muted' }, l); }));
+    T.status('');
+  }
+
+  function drawParts() {
+    var stage = document.getElementById('stage');
+    var holder = document.createElement('template');
+    holder.innerHTML = PARTS.ids.map(function (id) { return PARTS.parts[id]; }).join('');
+    stage.replaceChildren(holder.content);
+  }
+
+  // No preview in a default or system font: the parts show only once the settled typeface has drawn here.
+  function gate() {
+    var g = document.getElementById('gate');
+    var stage = document.getElementById('stage');
+    var caption = document.getElementById('caption');
+    var tf = data.typeface || {};
+    if (!tf.settled) {
+      g.hidden = false;
+      stage.hidden = true;
+      caption.hidden = true;
+      g.textContent = 'No preview yet: the typeface is not settled (' + ((tf.problems || [])[0] || {}).message + ') Settle it in the Brand step; the parts are never shown in a default or system font.';
+      T.resize();
+      return;
+    }
+    T.fontReady(tf.stack).then(function (f) {
+      fontOk = f.loaded;
+      g.hidden = f.loaded;
+      stage.hidden = !f.loaded;
+      caption.hidden = !f.loaded;
+      if (f.loaded) caption.textContent = 'Taster parts in this system, set in ' + f.family + '.';
+      else g.textContent = 'No preview: ' + f.family + ' did not load in this chat, so the parts would show a fallback font. The settings still work; ask the agent for preview_component with the font stylesheet.';
+      T.resize();
+    });
+  }
+
+  document.getElementById('use').addEventListener('click', function () {
+    var parts = [];
+    if (Object.keys(touched).length) parts.push('axes ' + JSON.stringify(touched));
+    if (weightsTouched) parts.push(weights ? 'weights ' + JSON.stringify({ brand: Math.round(weights.brand * 100), references: Math.round(weights.references * 100), intent: Math.round(weights.intent * 100) }) : 'no weights (first match)');
+    var where = data.path ? ' on the system at ' + data.path : '';
+    T.send('Design system: call tune_system' + where + ' with ' + parts.join(' and ') + ' (set in the design system widget).').then(function (took) {
+      T.status(took.message ? 'Sent to the chat.' : 'Type in the chat: tune the system with ' + parts.join(' and ') + '.');
+    });
+  });
+  document.getElementById('reset').addEventListener('click', function () {
+    touched = {};
+    weights = base.weights || null;
+    weightsTouched = false;
+    axes = Object.assign({}, base.axes);
+    drawTri();
+    changed();
+  });
+
+  T.connect('taster-system', function (sc) {
+    if (!sc || !sc.system) { T.status('No system came with this result.'); return; }
+    data = sc;
+    base = sc.system;
+    axes = Object.assign({}, base.axes);
+    touched = {};
+    weights = base.weights || null;
+    weightsTouched = false;
+    data.moved = {};
+    Object.keys(base.axisNotes || {}).forEach(function (a) { if (base.axisNotes[a].moved) data.moved[a] = true; });
+    drawParts();
+    drawAxes();
+    drawTri();
+    applyTokens(base.tokens, base.scheme);
+    if (sc.summary) {
+      var box = document.getElementById('summary');
+      box.replaceChildren.apply(box, sc.summary.map(function (l) { return T.el('div', { class: 'muted' }, l); }));
+    }
+    gate();
+  });
+</script>
+</body>
+</html>

@@ -385,3 +385,6 @@ export function contentParity(before, after) {
   return { expected: expected.length, kept: expected.length - missing.length, missing };
 }
 
+
+// For sections.mjs: open a page and wait for its layout, the way diagnose does.
+export const openPage = open;

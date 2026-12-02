@@ -23,6 +23,7 @@ const nextConfig = {
       '../../packages/engine/*.mjs',
       '../../packages/engine/*.js',
       '../../packages/engine/package.json',
+      '../../packages/engine/apps/**',
       '../../packages/engine/node_modules/**',
       '../../data/rules/detect.js',
       '../../data/rules/rules.json',

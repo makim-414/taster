@@ -47,9 +47,16 @@ each purpose with the builder, and drop screens they do not want.
 Call `plan_next { plan }` and do exactly the one thing it returns. Then record what happened with
 `plan_update { plan, event }`, and call `plan_next` again.
 
-1. **Propose.** Show the builder the screen (or part): what it is for, the uses it serves in order, the pattern and
-   registry components for each use, the content it keeps, and for a long page the parts you will build one at a
-   time. Name components the earlier screens already use wherever the job is the same. Record
+1. **Propose, with the picture first.** Call `show_sections { plan, current, proposals }` (or `target` when the screen
+   has nothing built yet: a wireframe or the build so far). It writes a PNG of the page with every section boxed and
+   numbered, a callout per section (what it does, what will change, the registry parts you propose as thumbnails)
+   and the current section marked, in the system's typeface. Send that picture to the builder before you say
+   anything else about the step, then ask one question about the current section only ("Start with 2, the hero?").
+   In a host that draws MCP Apps the same picture is a section map with start here, change this, skip and pick
+   another part per section; the answer arrives as a message starting with "Sections:". The proposal itself
+   still names what the screen is for, the uses it serves in order, the pattern and components for each use, the
+   content it keeps, and for a long page the parts you will build one at a time. Name components the earlier screens
+   already use wherever the job is the same. Never send a text table of sections in place of the picture. Record
    `{ type: "propose", screen, parts? }` and stop.
 2. **Wait.** Do not build anything. An explicit yes in their language ("yes", "go", "looks right") is approval;
    silence, a question or "maybe" is not. Record `{ type: "approve", screen, note: "<their words>" }`; the plan
@@ -63,7 +70,8 @@ Call `plan_next { plan }` and do exactly the one thing it returns. Then record w
    checked until both are zero, or until every finding left is an accepted exception (below). Fix what it lists and check again. After three failed checks on the same finding,
    stop and tell the builder what is in the way.
 5. **Show.** Show the builder the checked screen next to its original (or next to the screens before it), with the
-   two counts and any accepted exceptions. Then `plan_next` again.
+   two counts and any accepted exceptions: for a part, `compare_section { before, after, section }` writes that
+   section before and after, side by side, as a PNG to send. Then `plan_next` again.
 
 The plan enforces the order: no build before approval, no next part before this part is checked, no next screen
 before this screen is checked. An out of order step is refused with the reason.
@@ -98,6 +106,9 @@ The logo wordmark in its own face is not an exception to accept: declare it as t
 identity exemptions below).
 
 ## Part by part
+
+Each part's proposal starts the same way: `show_sections` with `current` on that part, so the builder sees where on
+the page it is before saying yes.
 
 For a long page, propose the screen with its parts (`{ type: "propose", screen, parts: ["Hero", "How it works",
 "Pricing"] }`, or `plan_screens { byPart: true }` to start from the page's sections). After the builder approves the

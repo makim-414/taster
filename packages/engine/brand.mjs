@@ -16,6 +16,34 @@ const KOREAN_FONT_RE = new RegExp(DETECT.match(/var KOREAN_FONT_RE = \/(.+)\/i;/
 export const TASTER_FONT = "'IBM Plex Sans', 'IBM Plex Sans KR', -apple-system, system-ui, sans-serif";
 const HANGUL_FALLBACK = "'IBM Plex Sans KR'";
 
+// Generic families and the faces an operating system draws when a page names none of its own.
+const SYSTEM_FAMILIES = new Set(['-apple-system', 'blinkmacsystemfont', 'system-ui', 'ui-sans-serif', 'ui-serif', 'ui-monospace', 'ui-rounded', 'sans-serif', 'serif', 'monospace', 'cursive', 'fantasy', 'emoji', 'math', 'fangsong']);
+const familiesOf = (stack) => String(stack || '').split(',').map((f) => f.trim().replace(/^["']|["']$/g, '')).filter(Boolean);
+
+/**
+ * Whether a font stack is a settled brand typeface: its first face is a named face (not a generic family, not a stock
+ * face a system draws), not one TYP-01 or TYP-02 flags, every face is a plain name, and, for Korean copy, a Hangul face
+ * is in the stack. A draft or a preview is never set in a default or system font, so every preview path asks this first.
+ * @param {string} stack CSS font-family list, e.g. "'Pretendard', 'Inter Tight', sans-serif"
+ * @param {{ lang?: string }} [options] lang: the copy's language; "ko..." needs a Hangul face
+ * @returns {{ ok: boolean, stack: string, first: string | null, families: string[], hangul: boolean, problems: { code: string, message: string }[] }}
+ */
+export function checkTypeface(stack, { lang } = {}) {
+  const families = familiesOf(stack);
+  const first = families[0] || null;
+  const problems = [];
+  const lower = (first || '').toLowerCase();
+  if (!first) problems.push({ code: 'none', message: 'No typeface is set.' });
+  else if (SYSTEM_FAMILIES.has(lower) || DEFAULT_FONTS.has(lower)) problems.push({ code: 'system', message: `${first} is a default or system font, not a brand typeface.` });
+  else if (lower === 'inter') problems.push({ code: 'TYP-01', message: 'Inter is the face generated pages default to (TYP-01).' });
+  else if (FAVORITE_FONTS.has(lower)) problems.push({ code: 'TYP-02', message: `${first} is one of the usual substitute faces (TYP-02).` });
+  const unsafe = families.filter((f) => !cleanFamily(f));
+  if (unsafe.length) problems.push({ code: 'unsafe', message: 'A face name must be plain: letters, digits, spaces, dot, underscore, hyphen.' });
+  const hangul = families.some((f) => KOREAN_FONT_RE.test(f));
+  if (/^ko/i.test(lang || '') && !hangul) problems.push({ code: 'hangul', message: 'The copy is Korean and the stack has no Hangul face (Pretendard, IBM Plex Sans KR, Noto Sans KR and the like).' });
+  return { ok: problems.length === 0, stack: families.map((f) => (SYSTEM_FAMILIES.has(f.toLowerCase()) ? f : quoted(f))).join(', '), first, families, hangul, problems };
+}
+
 // ---- color math: sRGB hex to OKLCH and back (Bjorn Ottosson's OKLab) ----
 const toLinear = (c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
 const fromLinear = (c) => (c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055);

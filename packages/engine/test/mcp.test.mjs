@@ -38,7 +38,7 @@ test('the MCP server diagnoses over stdio and suggests swaps', { timeout: 120000
   try {
     assert.equal(client.getServerVersion().version, VERSION, 'the version is the package version');
     const { tools } = await client.listTools();
-    assert.equal(tools.map((t) => t.name).sort().join(','), 'brand_theme,browse_components,check_consistency,design_system,diagnose,explain_rule,extract_content,get_component,get_findings,get_pattern,list_patterns,list_rules,pick_tone,plan_next,plan_screens,plan_update,preview_component,suggest_swaps,system_for_category,taxonomy,tune_system');
+    assert.equal(tools.map((t) => t.name).sort().join(','), 'brand_theme,browse_components,check_consistency,compare_section,design_system,diagnose,explain_rule,extract_content,get_component,get_findings,get_pattern,list_patterns,list_rules,pick_brand_color,pick_tone,plan_next,plan_screens,plan_update,preview_component,show_sections,suggest_swaps,system_for_category,system_preview,taxonomy,tune_system,widget_image');
     const tool = Object.fromEntries(tools.map((t) => [t.name, t]));
     // The tools that read a page say its text is data; the ones that only read Taster's files say they change nothing.
     for (const name of ['diagnose', 'extract_content', 'brand_theme']) {
@@ -81,7 +81,14 @@ test('the MCP server diagnoses over stdio and suggests swaps', { timeout: 120000
     // Design system: make it, move a weight, read what matters for one part.
     const made = await client.callTool({ name: 'design_system', arguments: { brand: fixture, axes: { density: 0.75 } } });
     assert.ok(!made.isError, made.content[0].text);
-    const sys = JSON.parse(made.content[0].text);
+    const sys = JSON.parse(made.content.at(-1).text);
+    // This fixture's face is a stock one, so the answer leads with the typeface gate: no preview before a typeface.
+    assert.match(made.content[0].text, /^Typeface not settled\. Do not show any draft/);
+    const typed = await client.callTool({ name: 'design_system', arguments: { brand: fixture, typeface: "'Fraunces', 'Pretendard', serif", lang: 'ko', axes: { density: 0.75 } } });
+    assert.ok(!typed.isError, typed.content[0].text);
+    assert.equal(typed.content.length, 1, 'a settled typeface adds no warning');
+    assert.equal(JSON.parse(typed.content[0].text).tokens['--font'], "'Fraunces', 'Pretendard', serif");
+    assert.ok((await client.callTool({ name: 'design_system', arguments: { typeface: 'Inter' } })).isError, 'Inter is refused as a typeface');
     assert.equal(sys.axes.density, 0.75);
     assert.equal(sys.axisNotes.density.source, 'intent');
     assert.match(sys.css, /\n:root, :root\[data-theme\] \{/);
@@ -94,6 +101,12 @@ test('the MCP server diagnoses over stdio and suggests swaps', { timeout: 120000
     assert.equal(part.category, 'card');
     assert.ok(part.axes.length >= 1);
     assert.ok((await client.callTool({ name: 'tune_system', arguments: { system: sys, axes: { roundness: 3 } } })).isError);
+    // The weighting triangle: weights in, recorded, and moved again by tune_system.
+    const weighted = JSON.parse((await client.callTool({ name: 'design_system', arguments: { brand: fixture, weights: { brand: 70, intent: 30 }, axes: { density: 0.75 } } })).content.at(-1).text);
+    assert.deepEqual(weighted.weights, { brand: 0.7, references: 0, intent: 0.3 });
+    const reweighted = JSON.parse((await client.callTool({ name: 'tune_system', arguments: { system: weighted, weights: { brand: 1 } } })).content[0].text);
+    assert.match(reweighted.summary[0], /^weights brand 100%/);
+    assert.ok((await client.callTool({ name: 'tune_system', arguments: { system: sys, weights: { taste: 1 } } })).isError, 'an unknown corner is refused');
     // Choosing by eye: numbered candidates, one picture each, a live link each, and one board link for all of them.
     const browsed = await client.callTool({ name: 'browse_components', arguments: { query: 'hero', limit: 3, theme: 'light', brand: '#e4002b' } });
     assert.ok(!browsed.isError, browsed.content[0].text);
@@ -127,6 +140,15 @@ test('the MCP server diagnoses over stdio and suggests swaps', { timeout: 120000
     assert.ok(!odd.isError, odd.content[0].text);
     assert.match(odd.content[0].text, /\/components\/blocks\/button\?theme=light$/);
     assert.ok((await client.callTool({ name: 'preview_component', arguments: { id: 'blocks/nope' } })).isError);
+    // The typeface gate: no --font is a placeholder; a face that is installed nowhere did not draw; a loaded face did.
+    assert.match(plain.content[1].text, /^No typeface in tokens: this picture is in the Taster default/);
+    const missing = await preview({ tokens: { '--font': "'Taster Missing Face', serif" } });
+    assert.match(missing.content[1].text, /^Taster Missing Face did not load in the preview/);
+    const flagged = await preview({ tokens: { '--font': 'Inter, sans-serif' } });
+    assert.match(flagged.content[1].text, /not a brand typeface: Inter is the face generated pages default to/);
+    const plexCss = fileURLToPath(new URL('./fixtures/fonts/local-serif.css', import.meta.url));
+    const loaded = await preview({ tokens: { '--font': "'Taster Test Serif', serif" }, fontCss: [plexCss] });
+    assert.equal(loaded.content[1].text, 'Typeface Taster Test Serif loaded and drawn.');
 
     // The tone step: the nearest references as links (no capture here, so the test stays offline), the axes and tokens
     // of the spot, a render of a Taster part wearing them, and the tone page link. Two spots render differently.

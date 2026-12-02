@@ -51,11 +51,35 @@ sign-in page makes `brand_theme` fail with "not diagnosed"; say so, and never tr
 Then confirm with the owner in one message: the brand color, the typeface decision, and the logo file. Never redraw
 a logo or set it in a font; if the site only has a text logo, ask for the file.
 
+## Settle the typeface before anything is shown
+
+No draft, mockup or preview is ever set in a default or system font, not even a quick one in the chat: the owner
+judges a look by its type, and a host's default face tells them nothing about the brand. So this step ends with a
+settled typeface, and System and every preview wait for it:
+
+- Latin: a named face. Not a default or system font (Arial, Helvetica, Times, system-ui), and nothing TYP-01 or
+  TYP-02 flags (Inter, Geist, Space Grotesk, DM Sans and the rest of their list).
+- Korean copy: a Hangul face in the same stack (Pretendard, IBM Plex Sans KR, Noto Sans KR and the like).
+- Where it comes from: the brand site's own face when `brand_theme` kept it (its note says "Keeping the site's own
+  typeface"), or the face the owner names, passed to `design_system` as `typeface` with `lang`. The Taster default,
+  IBM Plex, is a placeholder: use it only when the owner chooses it, and then pass it as `typeface`.
+- How it is loaded: the stylesheet that serves the face (a Google Fonts `css2` link, or a local CSS with
+  `@font-face`), passed to `preview_component` as `fontCss`. The preview checks that the first face of `--font`
+  really drew and says so before the picture; if it says the face did not load, the picture is in a fallback font,
+  so do not show it as the brand.
+
+`design_system` refuses a `typeface` that breaks these, and when none is settled its answer starts with "Typeface not
+settled": stop there and settle it with the owner before showing anything.
+
 ## New site: ask for it
 
-With the opening questions, ask for the brand color (a hex value), the typeface they use, and the logo file. If
+With the opening questions, ask for the brand color (a hex value), the typeface they use, and the logo file. When
+they have no hex, or say it in words ("a deep blue", "차분한 초록"), call `pick_brand_color { hint }` (or `{ hex }` to
+see variations of one they have, `{ target }` around the site's own color): in a host that draws MCP Apps they click a
+swatch and the pick arrives as "Brand color: #..."; elsewhere show the list and ask which number. If
 they have any existing page (an old site, a store page, a deck exported to HTML), run `brand_theme` on it and start
-from that. If they have nothing, keep the Taster defaults and say so.
+from that. If they have no typeface, offer two or three named faces that fit the tone (with a Hangul face for Korean
+copy) and let them choose before anything is shown; keep the other Taster defaults and say so.
 
 ## How the theme is used
 

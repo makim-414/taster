@@ -54,6 +54,13 @@ the original files, never redrawn. Most feature cards end up with no icon.
 Each slot lists five `variations` with `use_when` and `shows`. Pick the one whose `use_when` matches the spot and
 follow its `shows`; `examples/icon-slots/index.html` in the repository renders all 25.
 
+## 4c. Show where each section goes
+
+Before you build a section, and when you propose the next one, call `show_sections` on what there is so far (a
+wireframe page with one block per use, or the build in progress) with `current` on the section and `proposals` with
+the pattern and the registry ids for it. Send the PNG it writes, then ask one question about that section. Never
+propose with a text table of sections alone.
+
 ## 5. Check before you show
 
 Run Diagnose on the result at 1440 and 390, ICO rules included. Show the user the screen together with the clean detector report.

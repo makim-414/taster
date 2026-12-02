@@ -1,0 +1,5 @@
+/* A face the preview can load in any CI: an alias for a serif the machine already has. */
+@font-face {
+  font-family: 'Taster Test Serif';
+  src: local('Times New Roman'), local('Times'), local('DejaVu Serif'), local('Liberation Serif'), local('FreeSerif'), local('Noto Serif');
+}

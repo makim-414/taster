@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="light dark">
+<title>Pick a component</title>
+<style>/*BASE_CSS*/</style>
+<style>
+  :root { --card-min: 220px; }
+  .w .grid { grid-template-columns: repeat(auto-fill, minmax(var(--card-min), 1fr)); }
+  .cand { display: grid; gap: var(--w-s2); align-content: start; }
+  .cand .meta { display: grid; gap: var(--w-s1); }
+  .cand .id { font-family: var(--w-mono); font-size: var(--w-t-sm); color: var(--w-muted); }
+</style>
+</head>
+<body class="w">
+  <h2>Pick a component</h2>
+  <p class="lead" id="lead">Click the one that fits. Each opens live too, where it runs for real.</p>
+  <div class="grid" id="grid" role="group" aria-label="Candidate components"></div>
+  <div class="bar">
+    <button class="primary" id="use" disabled>Use this one</button>
+    <input type="text" id="other" class="grow" placeholder="None fits? Say what is off, e.g. calmer, with a photo" aria-label="What is off">
+    <button id="again">Show others</button>
+    <a href="#" id="board" class="small" hidden>All side by side</a>
+  </div>
+  <p id="status" aria-live="polite"></p>
+<script>/*RUNTIME*/</script>
+<script>
+  var T = window.Taster;
+  var data = null;
+  var chosen = null;
+  function draw(sc) {
+    data = sc;
+    var grid = document.getElementById('grid');
+    grid.replaceChildren.apply(grid, sc.candidates.map(function (c) {
+      var thumb = T.el('div', { class: 'thumb thumb-empty' }, 'Loading the picture');
+      var card = T.el('button', { class: 'card pickable cand', 'aria-pressed': 'false', 'aria-label': c.n + '. ' + c.id },
+        thumb,
+        T.el('span', { class: 'meta' },
+          T.el('strong', null, c.n + '. ' + c.category),
+          T.el('span', { class: 'id' }, c.id),
+          c.summary ? T.el('span', { class: 'small muted' }, c.summary) : null));
+      card.addEventListener('click', function () {
+        chosen = c;
+        grid.querySelectorAll('.cand').forEach(function (x) { x.setAttribute('aria-pressed', String(x === card)); });
+        document.getElementById('use').disabled = false;
+        T.status(c.n + '. ' + c.id + ' selected.');
+      });
+      var wrap = T.el('div', { class: 'cand' }, card,
+        T.el('a', { href: '#', class: 'small', onclick: function (e) { e.preventDefault(); T.openLink(c.live); } }, 'Open live'));
+      T.image('preview', c.id, sc.theme).then(function (src) {
+        if (!src) { thumb.textContent = 'Picture not available here; open it live'; return; }
+        thumb.replaceWith(T.el('img', { class: 'thumb', src: src, alt: c.id + ', ' + (c.summary || c.category) }));
+      });
+      return wrap;
+    }));
+    if (sc.board) {
+      var b = document.getElementById('board');
+      b.hidden = false;
+      b.onclick = function (e) { e.preventDefault(); T.openLink(sc.board); };
+    }
+  }
+  document.getElementById('use').addEventListener('click', function () {
+    if (!chosen) return;
+    T.send('Component pick: ' + chosen.n + ', ' + chosen.id + ' (picked in the component widget). Next: preview_component for it in the brand, then get_component.').then(function (took) {
+      T.status(took.message ? 'Sent: ' + chosen.id + '.' : 'Type in the chat: number ' + chosen.n + '.');
+    });
+  });
+  document.getElementById('again').addEventListener('click', function () {
+    var words = document.getElementById('other').value.trim();
+    if (!words) { T.status('Say what is off first.'); return; }
+    T.send('Component pick: none of these. Show others: ' + words + '. Call browse_components again, leaving out ' + data.candidates.map(function (c) { return c.id; }).join(', ') + '.').then(function (took) {
+      T.status(took.message ? 'Asked again in the chat.' : 'Type it in the chat instead.');
+    });
+  });
+  T.connect('taster-components', function (sc) {
+    if (sc && sc.candidates) draw(sc);
+    else T.status('No candidates came with this result.');
+  });
+</script>
+</body>
+</html>
