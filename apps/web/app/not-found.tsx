@@ -11,7 +11,7 @@ export default function NotFound() {
     <main className="page">
       <header className="masthead">
         <p className="wordmark">
-          <Link href="/">Taster</Link>
+          <Link href="/" aria-label="Taster 홈">Taster</Link>
         </p>
         <p className="tagline">AI 가 만든 웹 화면의 흔적을 잽니다</p>
       </header>

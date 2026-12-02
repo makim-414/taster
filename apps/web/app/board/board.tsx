@@ -60,7 +60,7 @@ export function Board({ items }: { items: Item[] }) {
   return (
     <div className="page gallery-page board-page">
       <header className="masthead">
-        <p className="wordmark"><Link href="/">Taster</Link></p>
+        <p className="wordmark"><Link href="/" aria-label="Taster 홈">Taster</Link></p>
         <nav className="site-nav" aria-label="사이트">
           <Link href="/">진단</Link>
           <Link href="/components">부품</Link>

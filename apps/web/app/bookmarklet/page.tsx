@@ -29,7 +29,7 @@ export default function Page() {
     <main className="page">
       <header className="masthead">
         <p className="wordmark">
-          <a href="/">Taster</a>
+          <a href="/" aria-label="Taster 홈">Taster</a>
         </p>
         <p className="tagline">보고 있는 페이지에서 바로 잽니다</p>
       </header>

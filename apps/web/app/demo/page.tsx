@@ -37,7 +37,7 @@ export default function Page() {
     <main className="page">
       <header className="masthead">
         <p className="wordmark">
-          <a href="/">Taster</a>
+          <a href="/" aria-label="Taster 홈">Taster</a>
         </p>
         <p className="tagline">진단하고, 다시 짓고, 토큰으로 맞춥니다</p>
       </header>

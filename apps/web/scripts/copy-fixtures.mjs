@@ -64,3 +64,11 @@ const afterCopy = afterSource
   .join('\n');
 writeFileSync(new URL('after.html', stageDir), afterCopy);
 console.log('examples/rebuild copied to public/examples/rebuild for /demo');
+
+// The home page's before and after example: examples/metricly/, a made-up analytics product. before.html is a clean
+// Claude Code session's page from a one-line prompt, after.html the same words and numbers rebuilt to the rules. Both are
+// self-contained (fonts.css and site.css next to them, fonts under the SIL OFL in fonts/), so they are copied as they are
+// to public/examples/metricly/, where the home page frames after.html. Generated, not committed.
+const metricly = new URL('../../../examples/metricly/', import.meta.url);
+cpSync(metricly, new URL('../public/examples/metricly/', import.meta.url), { recursive: true });
+console.log('examples/metricly copied to public/examples/metricly for the home page');

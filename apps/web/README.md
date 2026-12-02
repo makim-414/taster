@@ -2,11 +2,21 @@
 
 The hosted Taster: paste a public URL and see which rules it hits on captures at desktop and phone width, browse the
 components running live in your brand, compare them side by side on the board, place a look on the tone map, get the
-bookmarklet, and connect an agent to the hosted MCP server. The pages are in Korean for now.
+bookmarklet, and connect an agent to the hosted MCP server. The home page is in English and Korean; the other pages
+are in Korean for now.
 Live at https://taster-six.vercel.app (no custom domain for now; set `NEXT_PUBLIC_SITE_URL` when one is added).
 
 - `app/page.tsx`, `app/diagnose.tsx`: one address field, then the result: rules hit with id, name and count
   per width, the 1440 and 390 captures with findings outlined, the fix patterns per rule, and the install line.
+- `app/home.tsx`, `app/home.css`, `lib/home-data.ts`: the rest of the home page. The film (`public/media/promo.mp4`,
+  plays on its own only without a reduced motion preference), the measured rules in one moving line, the steps from a
+  finding to a fix on Metricly with registry components running live in the gallery's stage frame, Metricly before and
+  after (`examples/metricly/`, pictures by `node scripts/compare/render.mjs --example metricly`), a closer look at
+  seven components, and a wall of made-up pages built to the rules (`node scripts/made-with/render.mjs` draws them and
+  refuses a page that hits a rule). Rule names, swaps and components come from the repository at build time.
+- `app/lang.tsx`: the home page is in English and Korean. English is the default and what the server renders, Korean
+  is picked when the browser's first language is Korean, and the EN | KO toggle overrides both and is kept in
+  `localStorage` (`taster-lang`); `?lang=en` or `?lang=ko` sets it for one visit. The other pages are in Korean for now.
 - `app/api/diagnose/route.ts`: POST `{ url }`. Runs `packages/engine/diagnose.mjs` (`detectOnce`, `summarize`, which run
   `data/rules/detect.js`) in a server Chromium (`@sparticuz/chromium` on Vercel, local Chrome otherwise). There is no
   second detector here.
@@ -75,7 +85,8 @@ outside the repository, so a recording of a private page never lands in a commit
 - The rate limits keep client IP addresses in instance memory (`lib/limits.ts`), gone when the instance restarts.
 - The tone map's reference screens are kept in memory for up to 30 minutes and given to every visitor who asks for the
   same sites, never written to disk.
-- The gallery keeps the visitor's settings in their browser, under the `localStorage` key `taster-studio`.
+- The gallery keeps the visitor's settings in their browser, under the `localStorage` key `taster-studio`, and the home
+  page the chosen language, under `taster-lang`.
 - Vercel keeps its own request logs under its policy.
 
 The home page says the same in Korean, in its footer.

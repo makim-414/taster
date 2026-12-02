@@ -8,6 +8,10 @@ All notable changes to Taster are recorded here. The format follows
 
 ### Added
 
+- The hosted site's home page shows more of Taster around the address field: a twelve second film, the measured rules
+  in one moving line, the steps from a finding to a fix on Metricly with registry components running live, Metricly
+  before and with Taster, seven components up close and a wall of made-up pages built to the rules. It is in English
+  and Korean, with an EN | KO toggle; English is the default and Korean follows a Korean browser.
 - `add` fits the components to an app that has its own Tailwind theme (a v4 `@theme` in its CSS, or a v3
   `tailwind.config`), so the app looks the same after it (`packages/engine/fit.mjs`). Before, the copy brought
   `tokens.css` and the v3 preset, which redefine names such an app has already (`--accent`, `--border`, `--radius`,
@@ -80,6 +84,10 @@ All notable changes to Taster are recorded here. The format follows
 
 ### Changed
 
+- The hosted site's before and after example is now Metricly (`examples/metricly/`), a made-up analytics product:
+  the page a clean Claude Code session made from a one-line prompt, where Taster finds 16 rules, next to the same words
+  and numbers rebuilt, with 0 findings at 1440 and 390. `scripts/compare/render.mjs --example metricly` draws the pair;
+  the Acme Ledger pictures stay for the README and the moving demo.
 - /demo: the two crews look like the two pages. Diagnose agents run in loud colors, each its own hue turned off the
   danger color; rebuild agents keep to quiet tones (paper, silver and a blue turned off the ink, in turn), each edged in
   the other end of the scale so it reads on a dark page or a light one; the system cursor wears the blue. Each label
