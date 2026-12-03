@@ -8,6 +8,12 @@ All notable changes to Taster are recorded here. The format follows
 
 ### Added
 
+- The Codex plugin runs the live viewer's edit hook too. `.codex-plugin/plugin.json` names `hooks/hooks.json`, the
+  matcher includes `apply_patch`, and `taster live edit` reads Codex's hook input: the files an `apply_patch` adds,
+  updates or moves to, from the patch in `tool_input.command`, under a cursor of the `codex` client. Before, a Codex
+  edit carried no `file_path` and was dropped. The READMEs and the guide give the Codex install commands and say to
+  trust the hook once in `/hooks`.
+
 - `add` fits the components to an app that has its own Tailwind theme (a v4 `@theme` in its CSS, or a v3
   `tailwind.config`), so the app looks the same after it (`packages/engine/fit.mjs`). Before, the copy brought
   `tokens.css` and the v3 preset, which redefine names such an app has already (`--accent`, `--border`, `--radius`,

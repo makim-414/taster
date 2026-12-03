@@ -20,7 +20,15 @@ In Claude Code:
 /plugin install taster@taster
 ```
 
-One install brings four parts. Codex reads the same plugin from `.codex-plugin/`.
+In Codex:
+
+```bash
+codex plugin marketplace add makim-414/taster
+codex plugin add taster@taster
+```
+
+One install brings four parts, the same in both. Codex reads the plugin from `.codex-plugin/` and asks you to trust
+its hook once in `/hooks`.
 
 | Part | What it does |
 |---|---|

@@ -20,6 +20,18 @@ claude plugin marketplace add makim-414/taster
 claude plugin install taster@taster
 ```
 
+<a id="codex-plugin"></a>**Codex plugin: the same four parts.** Codex reads the same marketplace and installs the
+skill, the MCP server and the hook from `.codex-plugin/plugin.json`:
+
+```bash
+codex plugin marketplace add makim-414/taster
+codex plugin add taster@taster
+```
+
+Or type `/plugins` in Codex and pick Taster. Codex does not run a plugin's hook until you trust it: open `/hooks` once
+and trust the `taster` PostToolUse hook, or the live viewer does not see Codex's edits (everything else works without
+it). Codex runs the hook after `apply_patch` and the engine reads the files from the patch.
+
 The server's first start installs the engine's dependencies, which can take longer than Claude Code waits for a server
 to connect; if `taster` shows as failed in `/mcp`, reconnect it there once the install is done. `.claude-plugin/`,
 `.codex-plugin/` and `.mcp.json` at the root of this repository are the plugin's own files, read when Claude Code or
@@ -273,8 +285,9 @@ a token tune or a plan check, the hub opens a local page (a file or a localhost 
 the marks whose rules are gone turn resolved. With the plugin, `node packages/engine/start.mjs watch` in the installed
 copy does the same.
 
-The page also changes edit by edit while an agent works on the source. The plugin adds a Claude Code hook that runs
-after each Edit, Write or MultiEdit and tells the hub which file changed (other agents run
+The page also changes edit by edit while an agent works on the source. The plugin adds a hook that runs after each
+Edit, Write or MultiEdit in Claude Code, and after each `apply_patch` in Codex (once trusted in `/hooks`), and tells the
+hub which file changed (other agents run
 `node packages/engine/taster.mjs live edit --file <path> --client <name>` themselves, and `add` reports its files). The
 hub then loads the local page again once the dev server has reloaded, compares its elements with the load before, and
 sends the regions that changed. The editing agent's cursor flies to each region, draws its box with its size, and only

@@ -203,7 +203,9 @@ node packages/engine/start.mjs watch             # the same from a plugin instal
 - **Per edit.** `taster live edit` (`edit.mjs`) posts an `edit` event (`file` relative to the agent's folder, `tool`).
   The plugin's `hooks/hooks.json` runs it on Claude Code's PostToolUse for Edit, Write, MultiEdit and NotebookEdit with
   the hook JSON on stdin (`tool_input.file_path`, `cwd`, `session_id`, and `agent_id` and `agent_type` in a subagent,
-  hashed into the agent id); other agents pass `--file`, `--tool`, `--agent` and `--client`; `add` reports the files it
+  hashed into the agent id), and on Codex's PostToolUse for `apply_patch` (`.codex-plugin/plugin.json` names the same
+  file; the files come from the `*** Add File`, `*** Update File` and `*** Move to` lines of `tool_input.command`, the
+  client is `codex`); other agents pass `--file`, `--tool`, `--agent` and `--client`; `add` reports the files it
   wrote. With no hub in the discovery file it exits 0 before reading stdin (about 25ms over Node's own start), and it
   always exits 0. On `edit` the hub waits 400ms for more, loads the stage again with `detectOnce({ stageShot, domShot })`
   and compares the element list (`domdiff.mjs`: path, rect, and a hash of own text and visible computed styles) with the

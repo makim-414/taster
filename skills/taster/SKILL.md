@@ -52,8 +52,9 @@ This folder holds the rules, the patterns, the taxonomy, the component list and 
 (`data/detect.js`, next to this SKILL.md). Diagnosis in a real browser, brand, the design system, the screen plan
 and the component code come from the engine, in one of two ways:
 
-- The Claude Code plugin (`/plugin marketplace add makim-414/taster`, then `/plugin install taster@taster`): this
-  skill and the local MCP server together.
+- The plugin, in Claude Code (`/plugin marketplace add makim-414/taster`, then `/plugin install taster@taster`) or
+  in Codex (`codex plugin marketplace add makim-414/taster`, then `codex plugin add taster@taster`): this skill and
+  the local MCP server together.
 - A clone of the repository, for the command line, source lint and the local MCP server in any client. With the
   plugin, or when this skill sits inside a clone, the clone is already there: the folder two levels above this one,
   which holds `packages/engine/`. Otherwise:
@@ -80,9 +81,10 @@ Every tool you call through the local MCP server then shows on that page as it h
 for you on each finding, swap, component and token change. Nothing changes in how you call the tools, and nothing is
 sent while it is not running.
 
-With the plugin, your own edits show too: a hook tells the viewer which file each Edit or Write changed, the viewer
-loads the page again after the dev server reloads, and your cursor shows the regions that changed, one edit at a time.
-Without the plugin (Codex, an editor), run `node <clone>/packages/engine/taster.mjs live edit --file <path> --client
+With the plugin, your own edits show too: a hook tells the viewer which file each Edit or Write (in Codex, each
+`apply_patch`) changed, the viewer loads the page again after the dev server reloads, and your cursor shows the
+regions that changed, one edit at a time. In Codex the hook runs only once the user trusts it in `/hooks`; if the
+viewer does not follow your edits, tell them so. Without the plugin (an editor, a script), run `node <clone>/packages/engine/taster.mjs live edit --file <path> --client
 <your name>` after each edit to a page's source. The regions come from comparing the page before and after, not from
 the edit itself, so edit one section per step when the user is watching.
 

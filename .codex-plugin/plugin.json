@@ -17,6 +17,7 @@
     "anti-slop"
   ],
   "skills": "./skills/",
+  "hooks": "./hooks/hooks.json",
   "mcpServers": {
     "taster": {
       "command": "node",

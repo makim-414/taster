@@ -20,7 +20,15 @@ Claude Code 에서:
 /plugin install taster@taster
 ```
 
-한 번 설치하면 네 가지가 들어옵니다. Codex 는 같은 플러그인을 `.codex-plugin/` 에서 읽습니다.
+Codex 에서:
+
+```bash
+codex plugin marketplace add makim-414/taster
+codex plugin add taster@taster
+```
+
+한 번 설치하면 네 가지가 들어오고, 둘 다 같습니다. Codex 는 플러그인을 `.codex-plugin/` 에서 읽고, 훅은 `/hooks` 에서
+한 번 신뢰해야 돕니다.
 
 | 부품 | 하는 일 |
 |---|---|

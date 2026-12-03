@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { editFromHook, liveCommand, relFile } from '../edit.mjs';
+import { editFromHook, liveCommand, patchFiles, relFile } from '../edit.mjs';
 
 // `taster live edit`: what an agent's PostToolUse hook runs after each edit. With no hub it must cost nothing and
 // never fail; with one it posts one `edit` event with a relative path and the agent.
@@ -77,6 +77,33 @@ test('editFromHook reads a PostToolUse input: the file, the tool and one agent p
   assert.equal(editFromHook(null), null);
 });
 
+const PATCH = ['*** Begin Patch', '*** Add File: src/new.html', '+<p>hi</p>', '*** Update File: src/hero.html', '@@', '-a', '+b', '*** Update File: src/old.css', '*** Move to: src/site.css', '@@', '-x', '+y', '*** Delete File: src/gone.html', '*** Update File: src/hero.html', '*** End Patch'].join('\n');
+
+test('patchFiles names the files an apply_patch adds, updates or moves to, once each, and not the ones it deletes', () => {
+  assert.deepEqual(patchFiles(PATCH), ['src/new.html', 'src/hero.html', 'src/site.css']);
+  assert.deepEqual(patchFiles(['apply_patch', PATCH]), ['src/new.html', 'src/hero.html', 'src/site.css'], 'the argv form');
+  assert.deepEqual(patchFiles(PATCH.replace(/\n/g, '\r\n')), ['src/new.html', 'src/hero.html', 'src/site.css']);
+  assert.deepEqual(patchFiles('ls -la'), []);
+  assert.deepEqual(patchFiles(undefined), []);
+});
+
+test('editFromHook reads a Codex apply_patch input: every file it touched, as the codex client', () => {
+  const input = { session_id: 'thread-1', turn_id: 't1', cwd: join(dir, 'site'), hook_event_name: 'PostToolUse', model: 'gpt', tool_name: 'apply_patch', tool_use_id: 'call_1', tool_input: { command: PATCH }, tool_response: 'Success.' };
+  const e = editFromHook(input);
+  assert.equal(e.file, 'src/new.html');
+  assert.deepEqual(e.files, ['src/new.html', 'src/hero.html', 'src/site.css']);
+  assert.equal(e.tool, 'apply_patch');
+  assert.equal(e.agent.kind, 'hook');
+  assert.equal(e.agent.client, 'codex');
+  assert.equal(e.agent.label, 'site');
+  assert.match(e.agent.id, /^cx-[0-9a-f]{12}$/);
+  assert.ok(!e.agent.id.includes('thread-1'), 'the session id is not sent as it is');
+  assert.equal(editFromHook({ ...input, tool_input: { command: [join(dir, 'site', 'x'), 'not a patch'] } }), null);
+  const one = editFromHook({ ...input, tool_input: { command: '*** Begin Patch\n*** Update File: /abs/elsewhere/a.tsx\n*** End Patch' } });
+  assert.equal(one.file, 'a.tsx', 'a path outside the folder goes out as its name only');
+  assert.equal(one.files, undefined);
+});
+
 test('with no hub the hook command exits 0 at once and does not read stdin', async () => {
   const env = { TASTER_LIVE_FILE: join(dir, 'none.json') };
   let read = false;
@@ -118,10 +145,18 @@ test('with a hub the hook command posts one edit event, and bad input still exit
     for (const input of ['not json', '{}', JSON.stringify({ tool_name: 'Edit', tool_input: {} })]) assert.equal((await run(['live', 'edit'], { input, env })).code, 0);
     assert.equal(hub.got.length, 1, 'nothing is posted for input without a file');
 
+    // Codex runs the same hook after apply_patch, with the patch on stdin.
+    const codexInput = JSON.stringify({ session_id: 'thread-1', cwd: join(dir, 'site'), hook_event_name: 'PostToolUse', tool_name: 'apply_patch', tool_input: { command: PATCH } });
+    assert.equal((await run(['live', 'edit'], { input: codexInput, env })).code, 0);
+    assert.equal(hub.got.length, 2);
+    assert.deepEqual(hub.got[1].data, { file: 'src/new.html', tool: 'apply_patch', files: ['src/new.html', 'src/hero.html', 'src/site.css'] });
+    assert.equal(hub.got[1].agent.client, 'codex');
+    assert.equal(hub.got[1].agent.kind, 'hook');
+
     // Other agents name the file themselves.
     const m = await run(['live', 'edit', '--file', 'src/cards.html', '--tool', 'apply_patch', '--agent', 'builder', '--client', 'codex'], { env });
     assert.equal(m.code, 0);
-    const c = hub.got[1];
+    const c = hub.got[2];
     assert.deepEqual(c.data, { file: 'src/cards.html', tool: 'apply_patch' });
     assert.equal(c.agent.client, 'codex');
     assert.equal(c.agent.label, 'builder');
@@ -150,11 +185,15 @@ test('add reports the files it wrote as one edit, the fitted taster.css and icon
   }
 });
 
-test('the plugin hook runs the command on Edit, Write and MultiEdit', async () => {
+test('the plugin hook runs the command on Edit, Write and MultiEdit, and on apply_patch in Codex', async () => {
   const { readFileSync } = await import('node:fs');
   const hooks = JSON.parse(readFileSync(new URL('../../../hooks/hooks.json', import.meta.url), 'utf8'));
   const [entry] = hooks.hooks.PostToolUse;
-  for (const tool of ['Edit', 'Write', 'MultiEdit']) assert.ok(new RegExp(`^(${entry.matcher})$`).test(tool), tool);
+  for (const tool of ['Edit', 'Write', 'MultiEdit', 'apply_patch']) assert.ok(new RegExp(`^(${entry.matcher})$`).test(tool), tool);
+  assert.ok(!new RegExp(`^(${entry.matcher})$`).test('Bash'));
+  // Codex reads the same file: the manifest points at it, and it sets CLAUDE_PLUGIN_ROOT for plugin hooks.
+  const cx = JSON.parse(readFileSync(new URL('../../../.codex-plugin/plugin.json', import.meta.url), 'utf8'));
+  assert.equal(cx.hooks, './hooks/hooks.json');
   assert.equal(entry.hooks[0].type, 'command');
   assert.match(entry.hooks[0].command, /^node "\$\{CLAUDE_PLUGIN_ROOT\}\/packages\/engine\/taster\.mjs" live edit$/);
   assert.ok(entry.hooks[0].timeout <= 10);

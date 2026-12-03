@@ -1,9 +1,9 @@
 {
-  "description": "Tells a running taster watch which file an edit changed, so the live viewer shows the page change edit by edit. Does nothing when no taster watch runs.",
+  "description": "Tells a running taster watch which file an edit changed, so the live viewer shows the page change edit by edit. Claude Code runs it after Edit, Write, MultiEdit and NotebookEdit, Codex after apply_patch. Does nothing when no taster watch runs.",
   "hooks": {
     "PostToolUse": [
       {
-        "matcher": "Edit|Write|MultiEdit|NotebookEdit",
+        "matcher": "Edit|Write|MultiEdit|NotebookEdit|apply_patch",
         "hooks": [
           {
             "type": "command",

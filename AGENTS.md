@@ -16,7 +16,8 @@ This is the short guide for coding agents and contributors; [CONTRIBUTING.md](CO
 - `skills/taster/`: the skill; its `data/` folder is generated
 - `.claude-plugin/`, `.codex-plugin/`, `.mcp.json`: the plugin's own files, read when a user installs Taster as a
   Claude Code or Codex plugin. `.mcp.json` starts the engine from the installed copy through `${CLAUDE_PLUGIN_ROOT}`,
-  which Claude Code sets only for an installed plugin. They are not a development setup for this repository; to run
+  which Claude Code sets only for an installed plugin; Codex starts it from `.codex-plugin/plugin.json` instead. Both
+  run the one `hooks/hooks.json` (Codex sets `CLAUDE_PLUGIN_ROOT` for plugin hooks too, and matches `apply_patch`). They are not a development setup for this repository; to run
   the engine while you work on it, use the commands in [CONTRIBUTING.md](CONTRIBUTING.md).
 - `examples/`: a worked rebuild and the icon slot variations, each with its own check
 - `scripts/`: build-docs, validate, gates and the metadata checks

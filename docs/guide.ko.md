@@ -20,6 +20,18 @@ claude plugin marketplace add makim-414/taster
 claude plugin install taster@taster
 ```
 
+<a id="codex-플러그인"></a>**Codex 플러그인: 같은 네 가지.** Codex 도 같은 마켓플레이스를 읽고,
+`.codex-plugin/plugin.json` 에 적힌 스킬, MCP 서버, 훅을 설치합니다.
+
+```bash
+codex plugin marketplace add makim-414/taster
+codex plugin add taster@taster
+```
+
+Codex 안에서 `/plugins` 를 열고 Taster 를 골라도 됩니다. Codex 는 플러그인 훅을 신뢰하기 전에는 돌리지 않습니다.
+`/hooks` 를 한 번 열어 `taster` PostToolUse 훅을 신뢰하세요. 그러지 않으면 라이브 뷰어가 Codex 의 수정을 보지
+못합니다(나머지는 그대로 됩니다). Codex 는 `apply_patch` 뒤에 훅을 부르고, 엔진은 패치에서 파일을 읽습니다.
+
 서버를 처음 켤 때 엔진 의존성을 설치하는데, Claude Code 가 서버 연결을 기다리는 시간보다 길어질 수 있습니다.
 `/mcp` 에서 `taster` 가 실패로 보이면 설치가 끝난 뒤 그 화면에서 다시 연결하세요. 이 리포 맨 위의 `.claude-plugin/`,
 `.codex-plugin/`, `.mcp.json` 은 Claude Code 와 Codex 가 플러그인을 설치할 때 읽는 플러그인 자체의 파일이고, 기여자용
@@ -266,8 +278,9 @@ node packages/engine/taster.mjs watch     # http://127.0.0.1:47474/#k=<키> 를 
 열고, 규칙이 사라진 표시는 해결로 바뀝니다. 플러그인으로 설치했다면 설치된 사본의 `node packages/engine/start.mjs watch`
 가 같은 일을 합니다.
 
-에이전트가 소스를 고치는 동안에는 페이지가 수정 하나마다 바뀝니다. 플러그인은 Claude Code 훅을 하나 더하는데, Edit,
-Write, MultiEdit 가 끝날 때마다 어느 파일이 바뀌었는지 허브에 알립니다(다른 에이전트는
+에이전트가 소스를 고치는 동안에는 페이지가 수정 하나마다 바뀝니다. 플러그인은 훅을 하나 더하는데, Claude Code 에서는
+Edit, Write, MultiEdit 가, Codex 에서는 `apply_patch` 가 끝날 때마다(`/hooks` 에서 신뢰한 뒤) 어느 파일이 바뀌었는지
+허브에 알립니다(다른 에이전트는
 `node packages/engine/taster.mjs live edit --file <경로> --client <이름>` 을 직접 부르고, `add` 는 쓴 파일을 알립니다).
 허브는 개발 서버가 다시 읽어 들인 뒤 로컬 페이지를 다시 열어 요소를 직전 것과 비교하고, 바뀐 영역을 보냅니다. 고친
 에이전트의 커서가 영역마다 날아가 크기와 함께 상자를 그리고, 그 영역만 새 사진으로 바뀝니다. 사라진 발견은 그 자리에서
