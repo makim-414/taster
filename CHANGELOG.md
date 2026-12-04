@@ -60,6 +60,19 @@ All notable changes to Taster are recorded here. The format follows
   section lamp in CSS and light slats in one WebGL1 shader), `blocks/password-field` (strength bar and checklist on
   `sensitive-input`), `blocks/location-expand` (a place card that opens into a map), `marketing/index-testimonial`
   and `marketing/topo-hero`.
+- 10 components for dashboards, planning and first-run screens, for 162 in the registry, written new after the
+  owner's 21st.dev bookmarks with no code taken: `blocks/mini-bars` (a small column chart with a tooltip that reads
+  by keyboard too), `blocks/activity-card` (a period total over its bars), `blocks/benchmark-card` (your value
+  ranked against competitors and a benchmark tick), `blocks/linked-stat` (a KPI tile with an area trend and a link
+  to its report), `blocks/gauge` (a half ring of ticks with threshold marks, `role="meter"`), `blocks/widget-grid`
+  (dashboard panels reordered by the grip with a pointer or the keyboard, announced in a live region),
+  `blocks/contribution-heatmap` (a year of daily counts with streaks, a ramp legend and one tab stop),
+  `chat/plan-steps` (an assistant's plan with the tool calls of the running step), `blocks/roadmap-timeline`
+  (periods on one line from md, a vertical timeline below it) and `blocks/setup-checklist` (a get-started card with a
+  segmented bar and the next task open). `blocks/kpi` exports its delta as `StatDeltaText` for the cards that
+  compose it. The patterns they serve list them: kpi-stat-tile, ranked-bar-chart, line-area-chart, gauge-and-meter,
+  dashboard-zones, relationship-charts (its first component), live-step-list, vertical-event-timeline,
+  onboarding-wizard and stage-dot-progress.
 - The site has a `/demo` page: the worked rebuild in `examples/rebuild/` rebuilt by a swarm of agents. A diagnose crew
   flies out at once to what the detector finds on the original (at 1300 and 390 wide), outlines each element and pins
   its rules while the count climbs to 18. A rebuild crew of 6 to 24 agents then builds the rebuilt page layer by layer

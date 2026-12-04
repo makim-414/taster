@@ -72,6 +72,7 @@ import {
   DEFAULT_PASSWORD_RULES,
 } from '../../src'
 import { AppSections } from './sections-app'
+import { DataSections } from './sections-data'
 import { ONLY } from './stage'
 
 
@@ -1040,6 +1041,7 @@ export function Sections() {
 
 
       <AppSections />
+      <DataSections />
       <ContentFooters />
     </>
   )

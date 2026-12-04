@@ -5,8 +5,8 @@ category: chart-kpi
 uses: [show-relationships, show-composition]
 surfaces: [dashboard]
 replaces: [AC-13, COL-06]
-components: []
-inspiration: []
+components: [blocks/contribution-heatmap]
+inspiration: [https://21st.dev/@kedhareswer/components/contribution-skyline]
 status: draft
 ---
 
@@ -78,6 +78,8 @@ function level(v: number | null, max: number) {
 ```
 
 For the scatter, set every dot to `var(--chart-3)` and the subject to `var(--accent)` with `r="5"` versus `r="3"`.
+
+For daily counts over a year, `ContributionHeatmap` (`blocks/contribution-heatmap`) draws the calendar grid with the ramp legend, the totals and a tooltip that also reads by keyboard, and keeps the most recent weeks when the box is narrow.
 
 ## Tokens
 

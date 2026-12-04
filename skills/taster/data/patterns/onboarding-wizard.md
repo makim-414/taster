@@ -5,8 +5,8 @@ category: timeline-stepper
 uses: [guide-through-steps, capture-contact]
 surfaces: [auth-onboarding]
 replaces: []
-components: [blocks/input, blocks/button, blocks/stepper, blocks/wizard]
-inspiration: []
+components: [blocks/input, blocks/button, blocks/stepper, blocks/wizard, blocks/setup-checklist]
+inspiration: [https://21st.dev/@amanshakya307/components/onboard-card]
 status: stable
 ---
 
@@ -72,6 +72,8 @@ function WorkspaceStep({ value, onChange, onBack, onNext }) {
   )
 }
 ```
+
+When the setup steps can be done in any order and later, a checklist card on the home screen is the lighter form: `SetupChecklist` (`blocks/setup-checklist`) shows the count over a segmented bar and opens the next task with its one action.
 
 ## Tokens
 
