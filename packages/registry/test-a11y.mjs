@@ -96,6 +96,20 @@ for (const markup of bars) {
 }
 expect(/aria-labelledby="([^"]+)"/.test(bars[0]) && bars[0].includes(`id="${bars[0].match(/aria-labelledby="([^"]+)"/)[1]}"`), 'blocks/progress: label is not the bar name')
 
+// The charts that are one tab stop carry their name and their values in a description; the gauge is a named meter.
+const gauge = html(h(R.Gauge, { label: 'Score', value: 86 }))
+const gaugeLabel = (gauge.match(/role="meter"[^>]*aria-labelledby="([^"]+)"/) || [])[1]
+expect(gaugeLabel && new RegExp(`id="${gaugeLabel}"[^>]*>Score<`).test(gauge), 'blocks/gauge: the meter is not named by its label')
+expect(/aria-valuetext="86 of 100"/.test(gauge), 'blocks/gauge: no value text on the meter')
+const mini = html(h(R.MiniBars, { label: 'Builds', data: [{ label: 'Mon', value: 3 }, { label: 'Tue', value: 5 }] }))
+expect(/role="group" tabindex="0" aria-label="Builds"/.test(mini), 'blocks/mini-bars: the chart is not a named tab stop')
+expect(/Mon 3, Tue 5/.test(mini), 'blocks/mini-bars: the values are not in the description')
+const heat = html(h(R.ContributionHeatmap, { label: 'Deploys', days: [{ date: '2026-03-02', count: 2 }, { date: '2026-03-03', count: 0 }] }))
+expect(/role="group" tabindex="0" aria-label="Deploys"/.test(heat), 'blocks/contribution-heatmap: the grid is not a named tab stop')
+expect((heat.match(/tabindex="0"/g) || []).length === 1, 'blocks/contribution-heatmap: more than one tab stop')
+const plan = html(h(R.PlanSteps, { steps: [{ id: 'a', title: 'Read', status: 'done' }, { id: 'b', title: 'Write', status: 'running' }] }))
+expect(srOnly(plan).some((s) => s.includes('done')) && /aria-current="step"/.test(plan), 'chat/plan-steps: step states are not in words, or the running step is not current')
+
 const skeleton = html(h(R.Skeleton, { className: 'h-3' }))
 expect(/motion-safe:animate-pulse/.test(skeleton) && !/(^|[\s"])animate-pulse/.test(skeleton), 'blocks/skeleton: the pulse runs under reduced motion')
 

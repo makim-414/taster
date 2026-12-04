@@ -1854,6 +1854,124 @@
       "deps": [],
       "license": "MIT",
       "credit": null
+    },
+    {
+      "id": "blocks/mini-bars",
+      "file": "src/blocks/mini-bars.tsx",
+      "category": "chart-kpi",
+      "patterns": [
+        "kpi-stat-tile"
+      ],
+      "deps": [],
+      "license": "MIT",
+      "credit": "Written for this registry; idea from Mini Chart by jatin-yadav05 on 21st.dev, https://21st.dev/@jatin-yadav05/components/mini-chart, license not confirmed (no code taken)"
+    },
+    {
+      "id": "blocks/activity-card",
+      "file": "src/blocks/activity-card.tsx",
+      "category": "chart-kpi",
+      "patterns": [
+        "kpi-stat-tile"
+      ],
+      "deps": [
+        "blocks/kpi",
+        "blocks/mini-bars"
+      ],
+      "license": "MIT",
+      "credit": "Written for this registry; idea from Stats Card by kavikatiyar on 21st.dev, https://21st.dev/@kavikatiyar/components/stats-card, license not confirmed (no code taken)"
+    },
+    {
+      "id": "blocks/benchmark-card",
+      "file": "src/blocks/benchmark-card.tsx",
+      "category": "chart-kpi",
+      "patterns": [
+        "ranked-bar-chart"
+      ],
+      "deps": [],
+      "license": "MIT",
+      "credit": "Written for this registry; idea from Performance Benchmark Card by kavikatiyar on 21st.dev, https://21st.dev/@kavikatiyar/components/performance-benchmark-card, license not confirmed (no code taken)"
+    },
+    {
+      "id": "blocks/linked-stat",
+      "file": "src/blocks/linked-stat.tsx",
+      "category": "chart-kpi",
+      "patterns": [
+        "dashboard-zones",
+        "kpi-stat-tile",
+        "line-area-chart"
+      ],
+      "deps": [
+        "blocks/kpi"
+      ],
+      "license": "MIT",
+      "credit": "Written for this registry; idea from Stats cards with links by ephraimduncan on 21st.dev, https://21st.dev/@ephraimduncan/components/stats-cards-with-links, license not confirmed (no code taken)"
+    },
+    {
+      "id": "blocks/gauge",
+      "file": "src/blocks/gauge.tsx",
+      "category": "chart-kpi",
+      "patterns": [
+        "gauge-and-meter"
+      ],
+      "deps": [],
+      "license": "MIT",
+      "credit": "Written for this registry; idea from Gauge by designali-in on 21st.dev, https://21st.dev/@designali-in/components/gauge-1, license not confirmed (no code taken)"
+    },
+    {
+      "id": "blocks/widget-grid",
+      "file": "src/blocks/widget-grid.tsx",
+      "category": "layout-shell",
+      "patterns": [
+        "dashboard-zones"
+      ],
+      "deps": [],
+      "license": "MIT",
+      "credit": "Written for this registry; idea from Draggable Widget Grid by carolinaraulino on 21st.dev, https://21st.dev/@carolinaraulino/components/draggable-widget-grid, license not confirmed (no code taken)"
+    },
+    {
+      "id": "blocks/contribution-heatmap",
+      "file": "src/blocks/contribution-heatmap.tsx",
+      "category": "chart-kpi",
+      "patterns": [
+        "relationship-charts"
+      ],
+      "deps": [],
+      "license": "MIT",
+      "credit": "Written for this registry; idea from Contribution 3D Heatmap by kedhareswer on 21st.dev, https://21st.dev/@kedhareswer/components/contribution-skyline, license not confirmed (no code taken)"
+    },
+    {
+      "id": "chat/plan-steps",
+      "file": "src/chat/plan-steps.tsx",
+      "category": "chat-ai",
+      "patterns": [
+        "live-step-list"
+      ],
+      "deps": [],
+      "license": "MIT",
+      "credit": "Written for this registry; idea from AI Planning by arunjdass on 21st.dev, https://21st.dev/@arunjdass/components/ai-planning, license not confirmed (no code taken)"
+    },
+    {
+      "id": "blocks/roadmap-timeline",
+      "file": "src/blocks/roadmap-timeline.tsx",
+      "category": "timeline-stepper",
+      "patterns": [
+        "vertical-event-timeline"
+      ],
+      "deps": [],
+      "license": "MIT",
+      "credit": "Written for this registry; idea from Product Timeline by hyperiux on 21st.dev, https://21st.dev/@hyperiux/components/timeline, license not confirmed (no code taken)"
+    },
+    {
+      "id": "blocks/setup-checklist",
+      "file": "src/blocks/setup-checklist.tsx",
+      "category": "timeline-stepper",
+      "patterns": [
+        "onboarding-wizard",
+        "stage-dot-progress"
+      ],
+      "deps": [],
+      "license": "MIT",
+      "credit": "Written for this registry; idea from Onboard Card by amanshakya307 on 21st.dev, https://21st.dev/@amanshakya307/components/onboard-card, license not confirmed (no code taken)"
     }
   ]
 }
