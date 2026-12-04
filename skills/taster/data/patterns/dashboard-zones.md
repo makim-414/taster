@@ -5,8 +5,8 @@ category: layout-shell
 uses: [organize-the-page, show-one-number]
 surfaces: [dashboard, app]
 replaces: [AC-14, COL-06, LAY-05]
-components: [blocks/card, blocks/kpi]
-inspiration: []
+components: [blocks/card, blocks/kpi, blocks/linked-stat, blocks/widget-grid]
+inspiration: [https://21st.dev/@carolinaraulino/components/draggable-widget-grid]
 status: stable
 ---
 
@@ -84,6 +84,8 @@ import { Card, CardHeader, CardTitle, CardContent } from './blocks/card'
   <Card><CardHeader><CardTitle>Orders by channel</CardTitle></CardHeader><CardContent>{/* bar chart */}</CardContent></Card>
 </div>
 ```
+
+For the KPI row with a link to each report, use `LinkedStat` (`blocks/linked-stat`). When people may put the panels in their own order, `WidgetGrid` (`blocks/widget-grid`) keeps one surface and one panel header and moves panels by the grip, with the pointer or the keyboard.
 
 ## Tokens
 

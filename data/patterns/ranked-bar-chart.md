@@ -5,8 +5,8 @@ category: chart-kpi
 uses: [compare-values]
 surfaces: [dashboard, landing]
 replaces: [AC-13]
-components: [blocks/bar, blocks/compare]
-inspiration: []
+components: [blocks/bar, blocks/compare, blocks/benchmark-card]
+inspiration: [https://21st.dev/@kavikatiyar/components/performance-benchmark-card]
 status: stable
 ---
 
@@ -71,6 +71,8 @@ To emphasize one series, override a single rect:
 ```
 
 `BarChart` already picks `fill-chart-2` to `fill-chart-5` by rank, so the swap is usually: delete the color array, pass plain `{ label, value }` rows.
+
+For one measure of yours against named competitors and a benchmark, `BenchmarkCard` (`blocks/benchmark-card`) ranks the rows best first, draws your bar in the accent and the benchmark as a tick across the bars.
 
 ## Tokens
 
