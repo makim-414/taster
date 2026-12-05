@@ -4,7 +4,7 @@ name: Photo-led hero
 category: hero
 uses: [introduce-the-product]
 surfaces: [landing, commerce, editorial]
-replaces: [AC-19, BG-01, COL-03, LAY-01]
+replaces: [AC-19, BG-01, CMP-13, COL-03, LAY-01]
 components: [blocks/button, marketing/photo-hero, blocks/banner-hero, marketing/topo-hero]
 inspiration: [https://21st.dev/@felipemenezes098/components/hero-04, https://21st.dev/@ravikatiyar162/components/modern-hero-section, https://21st.dev/@sensewood8/components/responsive-hero-banner, https://21st.dev/@shivendra9795kumar/components/halide-topo-hero]
 status: draft
@@ -44,6 +44,7 @@ Layers from back to front: photo, scrim (a linear gradient from transparent at 4
 - Do not darken the whole page to near black and add a neon accent that glows (COL-03).
 - Do not center a title and two buttons on top of the photo with a pill above (LAY-01).
 - Do not run a five-slide auto carousel. One hero, one photo.
+- Do not lay a small card of facts over the photo (CMP-13). The facts go in the text block or in a plain row under the hero.
 - Do not use a colored scrim. A purple or teal tint on the photo is the same gradient problem moved.
 
 ## Swap recipe

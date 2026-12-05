@@ -351,5 +351,9 @@ window.__tasterRules = {
  "CPY-03": {
   "name": "Machine codes on screen",
   "severity": "low"
+ },
+ "CMP-13": {
+  "name": "Small fact card floating over the hero photo",
+  "severity": "medium"
  }
 };
