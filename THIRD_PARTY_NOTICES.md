@@ -12,6 +12,9 @@ keep their own license files in `node_modules` and are not repeated here.
 | The /demo agents' cursor arrow, cursor curves and bezier solver | `apps/web/app/demo/stageshow.ts` | Stageshow, below |
 | Noto Sans KR, latin slice | `apps/web/app/fonts/` | SIL Open Font License 1.1, [`apps/web/app/fonts/OFL.txt`](apps/web/app/fonts/OFL.txt) |
 | The home page comparison pictures | `apps/web/public/compare/` | Taster's own example, below |
+| The Metricly example's dashboard charts and motion | `examples/metricly/after.html` | Finance Bento, below |
+| Newsreader and IBM Plex Sans, latin subsets | `examples/metricly/fonts/` | SIL Open Font License 1.1, [`examples/metricly/fonts/OFL-Newsreader.txt`](examples/metricly/fonts/OFL-Newsreader.txt) and [`examples/metricly/fonts/OFL-IBM-Plex-Sans.txt`](examples/metricly/fonts/OFL-IBM-Plex-Sans.txt) |
+| The README's Before and After pictures | `.github/assets/metricly-before.jpg`, `.github/assets/metricly-after.jpg` | Taster's own example, below |
 | Code of conduct | `.github/CODE_OF_CONDUCT.md` | Adapted from the Contributor Covenant 2.1, credited in the file |
 
 ## Motiq
@@ -86,6 +89,43 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
+## Finance Bento
+
+Source: Finance Bento by vasnev.art (Roman Vasnev), https://21st.dev/@romanvasnev/components/finance-bento, listed on
+21st.dev under the MIT License.
+License: MIT.
+
+Used for: the overview dashboard in `examples/metricly/after.html`, credited again in an HTML comment above the panel.
+Kept: the way the charts are drawn in plain DOM and SVG (a stacked stream, a mirrored waveform, a sparkline, rows of
+ticks, smoothed paths) and the staggered entrance motion with its easing. Changed: ported from a React component to plain
+SVG, CSS and script, mapped to the example's own numbers, and restyled to the rules: no gradient cards, glow, glass,
+dot matrix number, uppercase captions or Geist faces, white cells on hairlines, grey data tones and the brand color
+only as small points. No photo or avatar from the listing is used.
+
+```text
+MIT License
+
+Copyright (c) Roman Vasnev (vasnev.art)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
 ## The home page comparison pictures
 
 `apps/web/public/compare/before.jpg`, `after.jpg` and their 780px wide copies are renders of Taster's own example,
@@ -94,3 +134,11 @@ Acme Ledger, the product on them, is made up: the pictures show no real site and
 trademark. They are part of this repository and covered by its MIT license. The emoji in `before.jpg` are drawn
 with Noto Color Emoji (SIL Open Font License 1.1), loaded only while rendering; the font is not part of this
 repository.
+
+## The Metricly pictures
+
+`.github/assets/metricly-before.jpg` and `metricly-after.jpg` are the first screens, 1440 wide, of
+`examples/metricly/before.html` (with Taster's outlines) and `examples/metricly/after.html`. Metricly is made up: the
+pictures show no real site and no third party name, logo or trademark. The before page was written by a Claude Code
+session from a one-line prompt (`examples/metricly/README.md`); both pages and the pictures are part of this
+repository and covered by its MIT license.

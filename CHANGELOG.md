@@ -91,9 +91,17 @@ All notable changes to Taster are recorded here. The format follows
   CMP-11 (dark only) where every stylesheet is readable, as on `/demo`, which now ends at 17 rules to 0 at 1300 wide.
   `check-rebuild-example.mjs` checks both modes: 0 findings at 1440 and 390, and 0 drift and 0 off-system values.
   `diagnose()` and `checkConsistency()` in the engine take a `colorScheme` option for that.
+- `examples/metricly/`: a landing page a clean Claude Code session wrote from a one-line prompt, unedited, and the
+  same words and numbers rebuilt with Taster. The engine finds 16 of the measured rules on the first and 0 on the
+  rebuild at 1440 and 390 wide; the folder's README gives the prompt, the session and the command. The rebuild's
+  dashboard is adapted from Finance Bento by vasnev.art (MIT, credited in `THIRD_PARTY_NOTICES.md`), and its two
+  faces, Newsreader and IBM Plex Sans, come with their OFL texts.
 
 ### Changed
 
+- The READMEs open on a new 12 second clip: six one-line prompts, six one-shot landing pages, and the Metricly page
+  next to its rebuild. The Before and After pictures under "What it does" are now Metricly from `examples/metricly/`.
+  `examples/rebuild/` and its check stay as they are.
 - The hosted site's address is out of the READMEs, the guide, the skill and the extension until the project has its own
   domain. The hosted MCP server and the bookmarklet are no longer documented for now; the extension, the plugin and a
   clone cover the same checks. The site itself and the code defaults that point at it are unchanged.
