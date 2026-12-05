@@ -43,7 +43,7 @@ Layers from back to front: photo, scrim (a linear gradient from transparent at 4
 - Do not put an aurora blob or a mesh gradient behind the photo to "add depth" (BG-01).
 - Do not darken the whole page to near black and add a neon accent that glows (COL-03).
 - Do not center a title and two buttons on top of the photo with a pill above (LAY-01).
-- Do not run a five-slide auto carousel. One hero, one photo.
+- Do not add a five-slide auto carousel to a new page. One hero, one photo. A rebuild is different: when the original's hero is a carousel, every slide is the owner's content and stays (the Rebuild route, step 4).
 - Do not lay a small card of facts over the photo (CMP-13). The facts go in the text block or in a plain row under the hero.
 - Do not use a colored scrim. A purple or teal tint on the photo is the same gradient problem moved.
 

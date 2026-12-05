@@ -8,6 +8,20 @@ All notable changes to Taster are recorded here. The format follows
 
 ### Added
 
+- `extract_content` reads carousels: each section lists the sliders in it (slider library classes such as swiper,
+  slick, owl, bxslider, flexslider, splide, glide and keen-slider, ARIA carousels, slider ids and classes, and three or
+  more pictures stacked in one place) with the slide count and every slide's picture and words, the hidden slides
+  included and the loop copies left out. Before, only the slide on screen was read, and a rebuilt five slide hero came
+  back as one still picture with the other four photos and their words gone.
+- `taster <original> --compare <rebuild>` says what a rebuild dropped: the headings, actions and nav items, and the
+  slides of every carousel ("4 of 5 slides dropped from the carousel in the first section"), and exits 1 when anything
+  is missing. On the rebuild route `plan_update`'s check compares the screen with its source and refuses it while
+  slides are missing (`content:slides`), unless the builder accepted it.
+- CMP-13 finds a small card of short facts (opening hours, a founding year, a count) laid over the hero photo, the
+  floating info card generated heroes add to a picture.
+- The Rebuild guide keeps every carousel slide as content, keeps a carousel a carousel unless the owner says
+  otherwise, and follows the original's sections and pictures instead of inventing a new hero.
+
 - `add` fits the components to an app that has its own Tailwind theme (a v4 `@theme` in its CSS, or a v3
   `tailwind.config`), so the app looks the same after it (`packages/engine/fit.mjs`). Before, the copy brought
   `tokens.css` and the v3 preset, which redefine names such an app has already (`--accent`, `--border`, `--radius`,
