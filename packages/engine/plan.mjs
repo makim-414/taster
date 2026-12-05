@@ -14,6 +14,9 @@
 //   ]
 // }
 //
+// On the rebuild route a check also reads the screen's source and its output and counts the carousel slides the
+// output dropped (content:slides): a carousel collapsed into one still picture loses the owner's other slides.
+//
 // accepted lists the named exceptions the builder approved on a screen: findings that need a change outside the
 // builder's control (markup on a stylesheet-only route). A check passes when every remaining finding is one of them.
 // They stay in the plan and in every nextStep, never hidden.
@@ -23,7 +26,7 @@ import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { checkConsistency } from './consistency.mjs';
-import { diagnose } from './diagnose.mjs';
+import { carouselParity, contentParity, diagnose, extract } from './diagnose.mjs';
 
 export const PLAN_VERSION = 1;
 export const PLAN_FILE = 'taster.plan.json';
@@ -33,7 +36,7 @@ export const EVENTS = ['propose', 'revise', 'approve', 'build', 'check', 'accept
 
 // A finding as an accepted exception names it: a detector rule id (AC-03), or a consistency finding as
 // drift:<role>:<property> or off-system:<role>:<property> (off-system:link:font-family).
-export const FINDING_KEY = /^([A-Z]{2,4}-\d{2}|(drift|off-system):[a-z0-9]+:[a-z-]+)$/;
+export const FINDING_KEY = /^([A-Z]{2,4}-\d{2}|(drift|off-system):[a-z0-9]+:[a-z-]+|content:slides)$/;
 const ACCEPT_STATUSES = ['proposed', 'approved', 'built'];
 
 const ASSET = /\.(pdf|png|jpe?g|gif|webp|svg|zip|mp4|mov|mp3|json|xml|txt|css|js)$/i;
@@ -168,7 +171,7 @@ export function validatePlan(plan) {
         s.accepted.forEach((a, k) => {
           const aat = `${at}.accepted[${k}]`;
           if (!a || typeof a !== 'object') return errs.push(`${aat} is not an object`);
-          if (typeof a.rule !== 'string' || !FINDING_KEY.test(a.rule)) errs.push(`${aat}: rule must be a detector rule id or drift:<role>:<property> / off-system:<role>:<property>`);
+          if (typeof a.rule !== 'string' || !FINDING_KEY.test(a.rule)) errs.push(`${aat}: rule must be a detector rule id, drift:<role>:<property> / off-system:<role>:<property> or content:slides`);
           else if (rules.has(a.rule)) errs.push(`${aat}: rule ${a.rule} repeats`);
           rules.add(a.rule);
           if (typeof a.reason !== 'string' || !a.reason.trim()) errs.push(`${aat}: reason is required`);
@@ -231,7 +234,7 @@ export function nextStep(plan) {
     ? ` Accepted exceptions on this screen, approved by the builder: ${acceptedLine(mine)}. The check passes when every remaining finding is one of these; any other finding still has to be fixed.`
     : ' A finding that needs a change outside the builder\'s control (markup on a stylesheet-only route) can be accepted only with their OK: plan_update { type: "accept", screen, rule, reason, by: "<their words>" }.';
   const checkSay = (what) =>
-    `Check ${what}: diagnose it at 1440 and 390 (zero measured findings), then check_consistency against ${checkedIds.length ? `the checked screens (${checkedIds.join(', ')})` : 'no other screen yet'}${plan.system ? ' and the system' : ''} (zero drift, zero off-system values). Record it with plan_update { type: "check" }; fix and check again until both are zero.${acceptSay}`;
+    `Check ${what}: diagnose it at 1440 and 390 (zero measured findings), then check_consistency against ${checkedIds.length ? `the checked screens (${checkedIds.join(', ')})` : 'no other screen yet'}${plan.system ? ' and the system' : ''} (zero drift, zero off-system values)${plan.route === 'rebuild' ? ', and every carousel slide of the original still there (every slide\'s picture and words)' : ''}. Record it with plan_update { type: "check" }; fix and check again until both are zero.${acceptSay}`;
   if (screen.status === 'planned') {
     return { ...base, action: 'propose', screen: screen.id, part: null, say: `Propose ${name} to the builder: what it is for, the uses it serves in order, the pattern and components for each, and${screen.parts.length ? ' the parts you will build one at a time' : ' whether to build it whole or part by part'}. Show it, record plan_update { type: "propose" }, and stop until they answer.` };
   }
@@ -328,8 +331,10 @@ export function applyStep(plan, event) {
     case 'check': {
       need('built');
       for (const k of ['findings', 'drift']) if (!Number.isInteger(e[k]) || e[k] < 0) throw new Error(`${label}: check needs ${k} as a count (run diagnose and check_consistency, or let plan_update run them)`);
-      const dirty = `${label} is not clean: ${e.findings} detector findings, ${e.drift} consistency findings`;
-      if (e.findings || e.drift) {
+      if (e.lost !== undefined && (!Number.isInteger(e.lost) || e.lost < 0)) throw new Error(`${label}: lost is the count of carousel slides the rebuild dropped`);
+      const lost = e.lost || 0;
+      const dirty = `${label} is not clean: ${e.findings} detector findings, ${e.drift} consistency findings${lost ? `, ${lost} carousel slides of the original dropped` : ''}`;
+      if (e.findings || e.drift || lost) {
         const accepted = (screen.accepted || []).map((a) => a.rule);
         const remaining = Array.isArray(e.remaining) ? [...new Set(e.remaining.map(String))] : [];
         if (!remaining.length) {
@@ -340,7 +345,7 @@ export function applyStep(plan, event) {
           throw new Error(`${dirty} (${remaining.join(', ')}); not accepted: ${open.join(', ')}. Fix them and check again, or, when one needs a change outside the builder's control, ask the builder and record { type: "accept", screen: "${screen.id}", rule, reason, by: "<their words>" }`);
         }
         unit.status = 'checked';
-        addNote(unit, `checked: ${e.findings} findings, ${e.drift} drift, every one an accepted exception (${remaining.join(', ')})${e.note ? `; ${e.note}` : ''}`);
+        addNote(unit, `checked: ${e.findings} findings, ${e.drift} drift${lost ? `, ${lost} slides dropped` : ''}, every one an accepted exception (${remaining.join(', ')})${e.note ? `; ${e.note}` : ''}`);
       } else {
         unit.status = 'checked';
         addNote(unit, `checked: 0 findings, 0 drift${e.note ? `; ${e.note}` : ''}`);
@@ -354,7 +359,7 @@ export function applyStep(plan, event) {
     case 'accept': {
       if (!ACCEPT_STATUSES.includes(screen.status)) throw new Error(`${label} is ${screen.status}; "accept" needs it ${ACCEPT_STATUSES.slice(0, -1).join(', ')} or ${ACCEPT_STATUSES.at(-1)}`);
       const rule = String(e.rule || '').trim();
-      if (!FINDING_KEY.test(rule)) throw new Error(`${label}: rule must be a detector rule id (AC-03) or drift:<role>:<property> / off-system:<role>:<property>, got "${rule}"`);
+      if (!FINDING_KEY.test(rule)) throw new Error(`${label}: rule must be a detector rule id (AC-03), drift:<role>:<property> / off-system:<role>:<property> or content:slides, got "${rule}"`);
       if (!e.reason || !String(e.reason).trim()) throw new Error(`${label}: accept needs a reason: why the finding cannot be fixed here (for example, it needs a markup change)`);
       if (!e.by || !String(e.by).trim()) throw new Error(`${label}: accept needs the builder's own words in by, so the exception is on record as theirs`);
       screen.accepted = screen.accepted || [];
@@ -388,8 +393,9 @@ export function writePlan(path, plan) {
 
 const located = (target, baseDir) => (/^(https?|file):/i.test(target) || isAbsolute(target) || !baseDir ? target : join(baseDir, target));
 
-// Runs the check for the screen in progress: diagnose its output at both widths, and compare it with the screens
-// already checked and with the plan's system. Returns the counts applyStep needs plus both reports.
+// Runs the check for the screen in progress: diagnose its output at both widths, compare it with the screens
+// already checked and with the plan's system, and on the rebuild route compare its content with its source. Returns
+// the counts applyStep needs plus the reports.
 export async function checkScreen(plan, screenId, { baseDir = null } = {}) {
   validatePlan(plan);
   const screen = plan.screens.find((s) => s.id === screenId);
@@ -411,8 +417,22 @@ export async function checkScreen(plan, screenId, { baseDir = null } = {}) {
     consistency.findings = consistency.drift.length + consistency.offSystem.length;
     consistency.ok = consistency.findings === 0;
   }
+  // The rebuild keeps the original's content: headings and actions (reported), and every carousel slide (counted).
+  // A source that cannot be read (a block page, a dead address) is reported and does not count against the screen.
+  let content = null;
+  if (plan.route === 'rebuild' && screen.source && screen.output) {
+    try {
+      const before = await extract(located(screen.source, baseDir));
+      const after = await extract(located(screen.output, baseDir));
+      content = { parity: contentParity(before, after), carousels: carouselParity(before, after) };
+    } catch (err) {
+      content = { error: `the source was not compared: ${err.message}` };
+    }
+  }
+  const lost = content?.carousels?.dropped || 0;
   // Each finding left, named the way an accepted exception names it.
   const remaining = [
+    ...(lost ? ['content:slides'] : []),
     ...report.rules.map((r) => r.ruleId),
     ...(consistency ? consistency.drift.map((d) => `drift:${d.role}:${d.property}`) : []),
     ...(consistency ? consistency.offSystem.map((f) => `off-system:${f.role}:${f.property}`) : []),
@@ -422,9 +442,11 @@ export async function checkScreen(plan, screenId, { baseDir = null } = {}) {
     screen: screen.id,
     findings: report.rulesHit,
     drift: consistency ? consistency.findings : 0,
+    lost,
     remaining,
     unaccepted: remaining.filter((k) => !accepted.includes(k)),
     diagnose: { url: report.url, widths: report.widths, rulesHit: report.rulesHit, rules: report.rules.map((r) => ({ ruleId: r.ruleId, name: r.name, counts: r.counts })) },
     consistency,
+    content,
   };
 }
