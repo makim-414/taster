@@ -12,7 +12,7 @@ Full-width bands that make up a marketing or editorial page, each answering one 
 - [Curved image stream hero](curved-image-stream-hero.md) fixes BG-01, LAY-02
 - [Hero headline lockup](hero-headline-lockup.md) fixes AC-01, CMP-01, TYP-04, TYP-05
 - [In-hero form flow](in-hero-form-flow.md) fixes AC-12, CMP-10
-- [Photo-led hero](photo-led-hero.md) fixes AC-19, BG-01, COL-03, LAY-01
+- [Photo-led hero](photo-led-hero.md) fixes AC-19, BG-01, CMP-13, COL-03, LAY-01
 - [Scroll-driven product hero](scroll-driven-product-hero.md) fixes BG-01, MOT-01
 
 ### Feature and content section

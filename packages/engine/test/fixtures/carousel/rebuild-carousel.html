@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Harbor Bearings</title>
+<style>
+  body { margin: 0; font: 16px/1.5 Georgia, serif; color: #1a1a1a; background: #fff; }
+  header { display: flex; justify-content: space-between; padding: 16px 24px; }
+  .track { display: grid; grid-auto-flow: column; grid-auto-columns: 100%; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0; padding: 0; list-style: none; }
+  .track li { scroll-snap-align: start; }
+  .track figure { margin: 0; }
+  .track img { width: 100%; height: 420px; object-fit: cover; display: block; }
+  .track figcaption { padding: 16px 24px; font-size: 24px; }
+  main section { padding: 48px 24px; }
+</style>
+</head>
+<body>
+<header><a href="/" class="logo">Harbor Bearings</a><nav><a href="/products">Products</a> <a href="/contact">Contact</a></nav></header>
+<section aria-roledescription="carousel" aria-label="Highlights">
+  <ul class="track">
+    <li role="group" aria-roledescription="slide" aria-label="1 of 5"><figure><img src="assets/slide-1.svg" alt="Bearings on a workbench" width="1600" height="600"><figcaption>Bearings for every line since 1988</figcaption></figure></li>
+    <li role="group" aria-roledescription="slide" aria-label="2 of 5"><figure><img src="assets/slide-2.svg" alt="A robot arm holding a roller bearing" width="1600" height="600"><figcaption>Parts for automated plants</figcaption></figure></li>
+    <li role="group" aria-roledescription="slide" aria-label="3 of 5"><figure><img src="assets/slide-3.svg" alt="Calipers on a drawing" width="1600" height="600"><figcaption>Measured before it ships</figcaption></figure></li>
+    <li role="group" aria-roledescription="slide" aria-label="4 of 5"><figure><img src="assets/slide-4.svg" alt="A dealer's shelf" width="1600" height="600"><figcaption>Official dealer for six makers</figcaption></figure></li>
+    <li role="group" aria-roledescription="slide" aria-label="5 of 5"><figure><img src="assets/slide-5.svg" alt="Bearings of every size" width="1600" height="600"><figcaption>Every size in stock</figcaption></figure></li>
+  </ul>
+</section>
+<main>
+  <section><h2>What we carry</h2><p>Ball, roller and linear bearings from stock, cut to order when needed.</p><a href="/products">See the range</a></section>
+  <section><h2>Visit the warehouse</h2><p>Open weekdays from eight to six.</p></section>
+</main>
+<footer><a href="/contact">Contact</a></footer>
+</body>
+</html>

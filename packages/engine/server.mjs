@@ -845,7 +845,7 @@ export function createServer({ remote } = {}) {
       {
         title: 'Record a step',
         description:
-          'Move the screen (or part) in progress one step and save the plan: propose (planned to proposed; may set purpose and parts), revise (the builder asked for changes, back to planned), approve (needs note with the builder\'s own words), build (approved to built; output is the built file or URL), check (built to checked), accept (records a named exception the builder approved on the screen: rule is a detector rule id such as AC-03, or drift:<role>:<property> / off-system:<role>:<property>; needs reason, and by with the builder\'s own words). A check without counts runs diagnose on the output and check_consistency against the checked screens and the system itself, and refuses unless every remaining finding is an accepted exception (with none accepted, unless both are zero). Accepted exceptions stay in the plan and in every next step. Out of order steps are refused with the reason.',
+          'Move the screen (or part) in progress one step and save the plan: propose (planned to proposed; may set purpose and parts), revise (the builder asked for changes, back to planned), approve (needs note with the builder\'s own words), build (approved to built; output is the built file or URL), check (built to checked), accept (records a named exception the builder approved on the screen: rule is a detector rule id such as AC-03, drift:<role>:<property> / off-system:<role>:<property>, or content:slides; needs reason, and by with the builder\'s own words). A check without counts runs diagnose on the output and check_consistency against the checked screens and the system itself (on the rebuild route it also compares the output with its source and counts the carousel slides it dropped), and refuses unless every remaining finding is an accepted exception (with none accepted, unless both are zero). Accepted exceptions stay in the plan and in every next step. Out of order steps are refused with the reason.',
         inputSchema: {
           plan: z.string().describe('path to taster.plan.json or its folder'),
           event: z.object({
@@ -858,8 +858,9 @@ export function createServer({ remote } = {}) {
             output: z.string().optional(),
             findings: z.number().int().min(0).optional(),
             drift: z.number().int().min(0).optional(),
+            lost: z.number().int().min(0).optional().describe('check with counts: carousel slides of the original the rebuild dropped'),
             remaining: z.array(z.string()).optional().describe('check with counts: the findings left, named as accept names them'),
-            rule: z.string().optional().describe('accept: AC-03, drift:<role>:<property> or off-system:<role>:<property>'),
+            rule: z.string().optional().describe('accept: AC-03, drift:<role>:<property>, off-system:<role>:<property> or content:slides'),
             reason: z.string().optional().describe('accept: why it cannot be fixed here, for example it needs a markup change'),
             by: z.string().optional().describe("accept: the builder's own words approving the exception"),
           }),
@@ -871,11 +872,12 @@ export function createServer({ remote } = {}) {
         let check = null;
         if (event.type === 'check' && (event.findings === undefined || event.drift === undefined)) {
           check = await checkScreen(plan, event.screen, { baseDir: dirname(file) });
-          if ((check.findings || check.drift) && check.unaccepted.length) {
-            const refused = `Not clean: ${check.findings} detector findings, ${check.drift} consistency findings. Not accepted: ${check.unaccepted.join(', ')}. Fix them and check again; when one needs a change outside the builder's control, ask the builder and record { type: "accept", screen, rule, reason, by: "<their words>" }.`;
+          if ((check.findings || check.drift || check.lost) && check.unaccepted.length) {
+            const slides = check.lost ? `, ${check.lost} carousel slides of the original dropped (${check.content.carousels.findings.map((f) => f.message).join('; ')})` : '';
+            const refused = `Not clean: ${check.findings} detector findings, ${check.drift} consistency findings${slides}. Not accepted: ${check.unaccepted.join(', ')}. Fix them and check again; when one needs a change outside the builder's control, ask the builder and record { type: "accept", screen, rule, reason, by: "<their words>" }.`;
             return { isError: true, content: [json({ refused, check })] };
           }
-          event = { ...event, findings: check.findings, drift: check.drift, remaining: check.remaining };
+          event = { ...event, findings: check.findings, drift: check.drift, lost: check.lost, remaining: check.remaining };
         }
         const next = applyStep(plan, event);
         writePlan(file, next);

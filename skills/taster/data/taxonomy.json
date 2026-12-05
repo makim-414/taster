@@ -3820,6 +3820,13 @@
       ],
       "axis": null
     },
+    "CMP-13": {
+      "categories": [
+        "card",
+        "hero"
+      ],
+      "axis": null
+    },
     "BG-01": {
       "categories": [
         "layout-shell",

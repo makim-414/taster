@@ -2,7 +2,7 @@
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, isAbsolute, join } from 'node:path';
 import { parseArgs } from 'node:util';
-import { RESPONSIVE_WIDTHS, RULES, VIEWPORTS, diagnose, explainRule, extract, formatText, viewportFor } from './diagnose.mjs';
+import { RESPONSIVE_WIDTHS, RULES, VIEWPORTS, carouselParity, contentParity, diagnose, explainRule, extract, formatParity, formatText, viewportFor } from './diagnose.mjs';
 import { brandTheme } from './brand.mjs';
 import * as live from './live.mjs';
 import { checkConsistency, formatConsistencyText } from './consistency.mjs';
@@ -11,6 +11,7 @@ import { PLAN_FILE, nextStep, planFromExtract, planRelative, writePlan } from '.
 const HELP = `Usage
   taster <url-or-file>... [--out <dir>] [--json] [--widths 1440,390] [--sarif <file>] [--summary <file>] [--fail-on <level>]
   taster <url-or-file> --extract [--out <dir>]
+  taster <original> --compare <rebuild> [--json]
   taster <url-or-file> --brand [--json] [--out <dir>]
   taster --system [brand url or file] [--ref <url or file> ...] [--axis name=value ...] [--surface id] [--scheme dark|light] --out <dir> [--json]
   taster --tune <dir>/taster.system.json name=value ... [--json]
@@ -43,6 +44,9 @@ Options
                     one image allows comes as annotated-<width>-2.jpg and on, 2000px each
   --json            print the report as JSON
   --extract         print the page content (sections, actions, images, brand) for a rebuild
+  --compare <file>  read the original and the rebuild and say what the rebuild dropped: headings, actions and nav
+                    items, and the slides of every carousel (a carousel turned into one still picture drops the
+                    rest); exit 1 when anything is missing
   --brand           read the site's brand (color, typeface, logo) and print a token theme fitted to it
   --consistency     render each screen at 1440 and 390 and report drift between screens and values off the
                     --system (theme CSS or { tokens } JSON, repeatable: tokens.css then theme.css)
@@ -184,6 +188,7 @@ async function main() {
       rules: { type: 'boolean' },
       explain: { type: 'string' },
       extract: { type: 'boolean' },
+      compare: { type: 'string' },
       brand: { type: 'boolean' },
       consistency: { type: 'boolean' },
       system: { type: 'string', multiple: true },
@@ -239,6 +244,14 @@ async function main() {
     const file = writePlan(values.out, plan);
     console.log(values.json ? JSON.stringify(plan, null, 2) : `${file}\n${plan.screens.map((s) => `  ${s.id}  ${s.source}  ${s.purpose}${s.parts.length ? ` (${s.parts.length} parts)` : ''}`).join('\n')}\nnext: ${nextStep(plan).say}`);
     return 0;
+  }
+  if (values.compare) {
+    if (positionals.length !== 1) throw new Error('--compare needs one original: taster <original> --compare <rebuild>');
+    const [before, after] = [await extract(positionals[0]), await extract(values.compare)];
+    const parity = contentParity(before, after);
+    const carousels = carouselParity(before, after);
+    console.log(values.json ? JSON.stringify({ original: before.url, rebuild: after.url, content: parity, carousels }, null, 2) : formatParity(parity, carousels));
+    return parity.missing.length || carousels.dropped ? 1 : 0;
   }
   const many = positionals.length > 1;
   if (!positionals.length || (many && (values.brand || values.extract || values.out))) {

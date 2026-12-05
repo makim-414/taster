@@ -379,9 +379,74 @@ export function contentParity(before, after) {
     ...c.sections.flatMap((s) => [s.heading?.text, ...s.subheadings.map((h) => h.text), ...s.actions.map((a) => a.text), ...(s.links || []).map((l) => l.text)]),
     ...c.nav.map((n) => n.text),
   ].filter(Boolean);
-  const haystack = norm([...items(after), ...after.sections.flatMap((s) => [...s.text, ...s.lists.flat(), ...s.quotes])].join(' '));
+  const haystack = norm([...items(after), ...after.sections.flatMap((s) => [...s.text, ...s.lists.flat(), ...s.quotes, ...(s.carousels || []).flatMap((k) => k.slides.map((sl) => sl.text))])].join(' '));
   const expected = [...new Set(items(before))];
   const missing = expected.filter((t) => !haystack.includes(norm(t)));
   return { expected: expected.length, kept: expected.length - missing.length, missing };
+}
+
+// Every slide of every carousel in the original, and how many of them the rebuild still shows. A carousel collapsed
+// into one still picture drops the other slides' photos and words, the owner's content, so each carousel that lost
+// slides is a finding.
+//
+// A slide is kept when its picture's file name (without folder, query or extension, so a local copy or a WebP of it
+// counts) shows up anywhere in the rebuild, or, for a slide without a picture, when its words do. A rebuild often
+// renames the files it copies, so the count of slides in the rebuild's own carousel in the same section counts too,
+// and with no carousel there one picture in that section stands for one slide (the still hero that replaced it).
+export function carouselParity(before, after) {
+  const norm = (s) => String(s || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+  const stem = (src) => {
+    try {
+      const file = decodeURIComponent(new URL(src, 'http://x/').pathname.split('/').pop() || '');
+      return file.replace(/\.[a-z0-9]{2,5}$/i, '').toLowerCase();
+    } catch {
+      return '';
+    }
+  };
+  const carousels = (c) => (c.sections || []).flatMap((s, i) => (s.carousels || []).map((k) => ({ ...k, section: i, heading: s.heading?.text || null })));
+  const afterSections = after.sections || [];
+  const afterStems = new Set(
+    afterSections.flatMap((s) => [...(s.images || []).map((im) => im.src), ...(s.carousels || []).flatMap((k) => k.slides.map((sl) => sl.image))]).filter(Boolean).map(stem).filter(Boolean),
+  );
+  const afterWords = norm(afterSections.flatMap((s) => [s.heading?.text, ...(s.text || []), ...(s.subheadings || []).map((h) => h.text), ...(s.carousels || []).flatMap((k) => k.slides.map((sl) => sl.text))]).join(' '));
+  // The rebuild's section for an original one: the same heading, else (for the part before the first heading, where
+  // a hero carousel usually sits) the rebuild's first section.
+  const sectionFor = (k) => {
+    if (k.heading) return afterSections.find((s) => norm(s.heading?.text) === norm(k.heading)) || null;
+    return afterSections[0] || null;
+  };
+  const findings = [];
+  const list = carousels(before);
+  for (const k of list) {
+    const kept = k.slides.filter((sl) => (sl.image ? afterStems.has(stem(sl.image)) : sl.text && afterWords.includes(norm(sl.text))));
+    const there = sectionFor(k);
+    const own = there ? Math.max(0, ...(there.carousels || []).map((c) => c.count)) : 0;
+    const still = there && !own && (there.images || []).length ? 1 : 0;
+    const count = Math.min(k.count, Math.max(kept.length, own, still));
+    if (count >= k.count) continue;
+    const lost = k.slides.filter((sl) => !kept.includes(sl));
+    const where = k.heading ? `the section "${k.heading}"` : 'the first section';
+    const files = lost.map((sl) => (sl.image ? sl.image.split('/').pop() : `"${Array.from(sl.text).slice(0, 40).join('')}"`));
+    findings.push({
+      section: k.heading,
+      kind: k.kind,
+      expected: k.count,
+      kept: count,
+      dropped: k.count - count,
+      images: lost.map((sl) => sl.image).filter(Boolean),
+      text: lost.map((sl) => sl.text).filter(Boolean),
+      message: `${k.count - count} of ${k.count} slides dropped from the carousel in ${where} (${k.kind}); slides whose picture or words are not in the rebuild by name: ${files.join(', ')}`,
+    });
+  }
+  return { carousels: list.length, slides: list.reduce((n, k) => n + k.count, 0), dropped: findings.reduce((n, f) => n + f.dropped, 0), findings };
+}
+
+// The two content checks a rebuild answers to, as text: headings, actions and nav kept, and carousel slides kept.
+export function formatParity(parity, carousels) {
+  const out = [`content: ${parity.kept} of ${parity.expected} headings, actions and nav items kept`];
+  for (const m of parity.missing) out.push(`  missing: "${m}"`);
+  out.push(`carousels: ${carousels.carousels} in the original, ${carousels.slides} slides, ${carousels.dropped} dropped`);
+  for (const f of carousels.findings) out.push(`  ${f.message}`);
+  return out.join('\n');
 }
 

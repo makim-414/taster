@@ -4095,6 +4095,38 @@
       ],
       "observation": "Seen in our own dashboards when a status code leaked into a label.",
       "refs": []
+    },
+    {
+      "id": "CMP-13",
+      "name": "Small fact card floating over the hero photo",
+      "what": "A small card laid over the hero picture in the first screen, holding a few short facts: a founding year, a count, opening hours.",
+      "why": "Generated heroes add the same floating card to almost every photo. It covers part of the picture, repeats facts the page states again below, and turns the photo into a backdrop for a widget.",
+      "detect": {
+        "level": "heuristic",
+        "signal": "A box with its own surface (a fill, a blur, a border or a shadow) inside the hero of the first screen, at most 55% of the hero's width with at least half of it on the hero picture (an image or a cover background), holding three to twenty short lines, at most one link and no h1, h2 or form.",
+        "selectors": [
+          "*"
+        ],
+        "css": {
+          "width_share_max": 0.55,
+          "overlap_min": 0.5,
+          "lines": [
+            3,
+            20
+          ]
+        }
+      },
+      "fix": "Let the photo stand alone. Put the facts in the text beside or below the picture, or in a plain row under the hero, and keep the original site's own hero layout when rebuilding one.",
+      "fix_patterns": [
+        "photo-led-hero"
+      ],
+      "severity": "medium",
+      "korean": false,
+      "basis": [
+        "taster-observation"
+      ],
+      "observation": "Written for rebuilt sites where most heroes came back with the same small card of facts laid over the photo, which the original sites did not have.",
+      "refs": []
     }
   ]
 }

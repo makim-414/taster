@@ -2232,6 +2232,62 @@
       });
     };
 
+    // A small card laid over the hero photo with a few short facts in it (opening hours, a founding year, a count):
+    // the floating info card a generated hero adds to a picture. The picture is an image or a cover background in the
+    // first screen; the card sits inside the hero, has a surface of its own (a fill, a blur, a border or a shadow), is
+    // at most 55% of the hero's width with at least half of it on the picture, and holds three to twenty short lines,
+    // at most one link and no h1, h2 or form.
+    R['CMP-13'] = function () {
+      var HERO = 'section,header,[class*="hero" i],[id*="hero" i],[class*="visual" i]';
+      var heroes = I.filter(function (it) {
+        if (it.r.t >= vh * 0.6 || it.r.b <= 0 || it.r.w < Math.max(vw * 0.35, 280) || it.r.h < Math.max(240, vh * 0.3) || it.r.h > vh * 1.6) return false;
+        if (/^(img|video|picture|canvas)$/.test(it.tag)) return true;
+        // A photo set as a background covers its box; a tiled texture does not count.
+        return /url\(/.test(it.cs.backgroundImage) && (/no-repeat/.test(it.cs.backgroundRepeat) || /cover|contain|%/.test(it.cs.backgroundSize));
+      });
+      if (!heroes.length) return;
+      var taken = [];
+      I.forEach(function (it) {
+        if (it.r.w < 120 || it.r.h < 60 || it.r.t >= vh) return;
+        if (taken.some(function (t) { return t.contains(it.el); })) return;
+        if (it.el.closest('[role="dialog"],dialog,nav,[role="navigation"],[role="menu"],[role="tooltip"],' + CONSENT_SEL)) return;
+        if (it.el.querySelector('h1,h2,input,select,textarea,form')) return;
+        var surface = bgOf(it).a >= 0.5 || (it.cs.backdropFilter && it.cs.backdropFilter !== 'none') || minBorder(it.cs) > 0 || it.cs.boxShadow !== 'none';
+        if (!surface) return;
+        var share = 1;
+        var hero = heroes.filter(function (h) {
+          if (h.el === it.el || it.el.contains(h.el) || it.r.h > h.r.h * 0.8) return false;
+          // The hero block: the widest box around the picture, six levels up at most, that names itself a hero, a
+          // section or a header. The card sits in it, or near the picture.
+          var block = null;
+          for (var b = h.el, lv = 0; b && b !== document.body && b.tagName !== 'MAIN' && lv < 6; b = b.parentElement, lv++) {
+            if (b.matches(HERO) && (!block || b.getBoundingClientRect().width >= block.getBoundingClientRect().width)) block = b;
+          }
+          var host = !!(block && block.contains(it.el));
+          for (var a = h.el, up = 0; !host && a && a !== document.body && up < 4; a = a.parentElement, up++) if (a.contains(it.el)) host = true;
+          if (!host) return false;
+          var ref = Math.min(vw, Math.max(h.r.w, block ? block.getBoundingClientRect().width : 0));
+          share = it.r.w / ref;
+          if (share > 0.55) return false;
+          var w = Math.max(0, Math.min(it.r.rt, h.r.rt) - Math.max(it.r.l, h.r.l));
+          var ht = Math.max(0, Math.min(it.r.b, h.r.b) - Math.max(it.r.t, h.r.t));
+          return w * ht >= it.r.w * it.r.h * 0.5;
+        })[0];
+        if (!hero) return;
+        if (it.el.querySelectorAll('a,button,[role="button"]').length > 1) return;
+        // Its lines: the text of each element inside it. Facts are short; a paragraph is not a fact card.
+        var lines = new Map();
+        TN.forEach(function (t) {
+          if (it.el.contains(t.el)) lines.set(t.el, ((lines.get(t.el) || '') + ' ' + t.text).replace(/\s+/g, ' ').trim());
+        });
+        var texts = Array.from(lines.values()).filter(Boolean);
+        var total = texts.join(' ').length;
+        if (texts.length < 3 || texts.length > 20 || total > 360 || texts.some(function (t) { return t.length > 80; })) return;
+        taken.push(it.el);
+        add('CMP-13', it.el, { widthShare: rn(share, 2), lines: texts.length, position: it.cs.position, over: sel(hero.el) });
+      });
+    };
+
     // Content in the first screen still invisible after the page settled: a scroll reveal that never fired.
     R['MOT-09'] = function () {
       var seen = new Set();
@@ -2298,7 +2354,7 @@
       'LAY-06', 'CMP-01', 'CMP-02', 'CMP-03', 'CMP-04', 'CMP-05', 'CMP-06', 'CMP-07', 'CMP-09', 'CMP-10', 'CMP-11',
       'BG-01', 'ICO-01', 'ICO-02', 'ICO-03', 'ICO-04', 'MOT-01', 'MOT-02', 'MOT-03', 'MOT-04', 'MOT-05', 'MOT-06', 'MOT-07', 'MOT-08', 'MOT-09', 'CPY-01', 'KO-01', 'KO-02', 'KO-03', 'KO-04', 'KO-05', 'KO-06', 'KO-07',
       'KO-08', 'KO-09', 'KO-10', 'KO-11',
-      'RSP-01', 'RSP-02', 'RSP-03', 'RSP-04', 'RSP-05', 'RSP-06', 'RSP-07', 'COL-08', 'CPY-02', 'CPY-03', 'CMP-12', 'LAY-07', 'KO-12', 'KO-13'
+      'RSP-01', 'RSP-02', 'RSP-03', 'RSP-04', 'RSP-05', 'RSP-06', 'RSP-07', 'COL-08', 'CPY-02', 'CPY-03', 'CMP-12', 'LAY-07', 'KO-12', 'KO-13', 'CMP-13'
     ];
     var want = options.rules;
     if (want) {
