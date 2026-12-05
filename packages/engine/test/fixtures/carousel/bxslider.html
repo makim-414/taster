@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Loop slider</title>
+<style>
+  body { margin: 0; font: 16px/1.5 Georgia, serif; color: #1a1a1a; background: #fff; }
+  .bx-viewport { width: 100%; overflow: hidden; height: 360px; position: relative; }
+  #visual { width: 900%; position: relative; left: -100%; margin: 0; padding: 0; list-style: none; display: flex; }
+  #visual li { width: 11.1111%; }
+  #visual img { width: 100%; height: 360px; object-fit: cover; display: block; }
+  .fader { position: relative; height: 200px; }
+  .fader > div { position: absolute; inset: 0; background-size: cover; opacity: 0; }
+  .fader > div:first-child { opacity: 1; }
+</style>
+</head>
+<body>
+<div class="main-visual">
+  <div class="bx-wrapper"><div class="bx-viewport">
+    <ul id="visual">
+      <li class="bx-clone"><img src="slide-5.svg" alt=""></li>
+      <li><img src="slide-1.svg" alt=""></li>
+      <li><img src="slide-2.svg" alt=""></li>
+      <li><img src="slide-3.svg" alt=""></li>
+      <li><img src="slide-4.svg" alt=""></li>
+      <li><img src="slide-5.svg" alt=""></li>
+      <li class="bx-clone"><img src="slide-1.svg" alt=""></li>
+    </ul>
+  </div></div>
+</div>
+<main>
+  <h2>Three pictures in one place</h2>
+  <div class="fader">
+    <div style="background-image: url(slide-2.svg)"></div>
+    <div style="background-image: url(slide-3.svg)"></div>
+    <div style="background-image: url(slide-4.svg)"></div>
+  </div>
+  <h2>A phone and a desktop picture are not a carousel</h2>
+  <div class="pair"><img src="slide-1.svg" alt="Desktop" width="800" height="300"><img src="slide-2.svg" alt="Phone" style="display: none"></div>
+</main>
+</body>
+</html>

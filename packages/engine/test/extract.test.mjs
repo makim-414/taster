@@ -7,6 +7,8 @@ import { brandTheme, contrast, hexToOklch } from '../brand.mjs';
 import { contentParity, extract } from '../diagnose.mjs';
 
 const before = fileURLToPath(new URL('../../../examples/rebuild/before.html', import.meta.url));
+const carousel = (name) => fileURLToPath(new URL(`./fixtures/carousel/${name}`, import.meta.url));
+const file = (src) => (src || '').split('/').pop();
 
 // Serves one page over http for the length of a test, so the page sits next to what it checks.
 async function served(html, run) {
@@ -159,6 +161,31 @@ test('content parity reports what a rebuild dropped', () => {
   // Negative control: drop one heading and one action, case and punctuation differences do not count as drops.
   const rebuilt = page(['close your books.', 'Fast'], ['Get started!'], ['Pricing']);
   assert.deepEqual(contentParity(original, rebuilt).missing, ['Secure', 'Book a demo']);
+});
+
+test('extract reads every slide of a carousel, hidden ones too, without the loop copies', { timeout: 90000 }, async () => {
+  const c = await extract(carousel('source.html'));
+  const hero = c.sections[0];
+  assert.equal(hero.heading, null);
+  assert.equal(hero.carousels.length, 1);
+  const [k] = hero.carousels;
+  assert.equal(k.kind, 'swiper');
+  assert.equal(k.count, 5, 'two swiper-slide-duplicate copies are not slides');
+  // Pictures from <img> and from a CSS background, words from the hidden slides as well as the shown one.
+  assert.deepEqual(k.slides.map((s) => file(s.image)), ['slide-1.svg', 'slide-2.svg', 'slide-3.svg', 'slide-4.svg', 'slide-5.svg']);
+  assert.deepEqual(k.slides.map((s) => s.text), ['Bearings for every line since 1988', 'Parts for automated plants', 'Measured before it ships', 'Official dealer for six makers', 'Every size in stock']);
+  assert.deepEqual(k.slides.map((s) => s.shown), [true, false, false, false, false]);
+  assert.ok(c.sections.slice(1).every((s) => s.carousels.length === 0));
+
+  const loop = await extract(carousel('bxslider.html'));
+  const [bx] = loop.sections[0].carousels;
+  assert.equal(bx.kind, 'bxslider');
+  assert.deepEqual(bx.slides.map((s) => file(s.image)), ['slide-1.svg', 'slide-2.svg', 'slide-3.svg', 'slide-4.svg', 'slide-5.svg'], 'bx-clone copies are left out');
+  const fader = loop.sections.find((s) => s.heading?.text === 'Three pictures in one place');
+  assert.deepEqual(fader.carousels.map((k) => [k.kind, k.count]), [['stacked', 3]], 'three pictures stacked in one place with one shown');
+  // Negative control: a desktop picture next to a hidden phone version of it is not a carousel.
+  const pair = loop.sections.find((s) => s.heading?.text === 'A phone and a desktop picture are not a carousel');
+  assert.deepEqual(pair.carousels, []);
 });
 
 test('pages with a strict Content-Security-Policy can still be diagnosed and read', { timeout: 60000 }, async () => {
