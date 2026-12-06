@@ -127,6 +127,7 @@ The shared materials every other part is built from: page frame, item containers
 
 ### Theme and tokens
 
+- [Frosted see-through layer](frosted-layer.md) fixes CMP-05
 - [Token themes](token-themes.md) fixes CMP-04, CMP-11, COL-02, COL-03, COL-05, COL-08
 
 ## Actions and inputs
