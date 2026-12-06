@@ -19,6 +19,12 @@ All notable changes to Taster are recorded here. The format follows
   slides are missing (`content:slides`), unless the builder accepted it.
 - CMP-13 finds a small card of short facts (opening hours, a founding year, a count) laid over the hero photo, the
   floating info card generated heroes add to a picture.
+- KO-14 finds a Korean headline of 28px or more set in a serif face (Myeongjo, Batang, Noto Serif KR, the generic
+  serif) over sans body text, which reads dated and heavy on a business page. KO-15 finds a Korean hero h1 above 48px,
+  or above 10.5% of the viewport width on a phone. LAY-08 finds the page's largest picture, a wide photo, drawn at
+  under 55% of the hero's width beside the headline: a full-width photo shrunk into half of a split hero. The patterns
+  `korean-type-setup`, `hero-headline-lockup` and `photo-led-hero` carry the fixes, and the Rebuild guide keeps a wide
+  photo across the whole hero.
 - The Rebuild guide keeps every carousel slide as content, keeps a carousel a carousel unless the owner says
   otherwise, and follows the original's sections and pictures instead of inventing a new hero.
 

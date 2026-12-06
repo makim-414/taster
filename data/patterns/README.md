@@ -10,9 +10,9 @@ Full-width bands that make up a marketing or editorial page, each answering one 
 
 - [Asymmetric product hero](asymmetric-product-hero.md) fixes AC-17, CMP-06, CMP-07, LAY-01
 - [Curved image stream hero](curved-image-stream-hero.md) fixes BG-01, LAY-02
-- [Hero headline lockup](hero-headline-lockup.md) fixes AC-01, CMP-01, TYP-04, TYP-05
+- [Hero headline lockup](hero-headline-lockup.md) fixes AC-01, CMP-01, KO-15, TYP-04, TYP-05
 - [In-hero form flow](in-hero-form-flow.md) fixes AC-12, CMP-10
-- [Photo-led hero](photo-led-hero.md) fixes AC-19, BG-01, CMP-13, COL-03, LAY-01
+- [Photo-led hero](photo-led-hero.md) fixes AC-19, BG-01, CMP-13, COL-03, LAY-01, LAY-08
 - [Scroll-driven product hero](scroll-driven-product-hero.md) fixes BG-01, MOT-01
 
 ### Feature and content section
@@ -105,7 +105,7 @@ The shared materials every other part is built from: page frame, item containers
 ### Typography
 
 - [Korean line breaking and alignment](korean-line-breaking.md) fixes KO-01, KO-10, KO-13
-- [Korean type setup](korean-type-setup.md) fixes KO-02, KO-03, KO-04, KO-05, KO-06, KO-08, KO-11, KO-12
+- [Korean type setup](korean-type-setup.md) fixes KO-02, KO-03, KO-04, KO-05, KO-06, KO-08, KO-11, KO-12, KO-14, KO-15
 - [Long-form prose](long-form-prose.md) fixes KO-03, KO-11, LAY-07
 - [Plain headline and eyebrow](plain-headline-and-eyebrow.md) fixes AC-01, COL-04, TYP-03, TYP-05
 - [Split section header](split-section-header.md) fixes AC-01, LAY-01, TYP-03, TYP-04
