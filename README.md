@@ -42,7 +42,7 @@ The command line, the GitHub Action, the extension and every other way in:
 ## What you get
 
 - **Rules.** 93 rules, 90 measured in a real browser by `data/rules/detect.js` and the rest judged by eye from the captures: all caps labels with wide letter spacing, tinted pill badges, thick colored left borders, emoji bullets, Korean text that breaks mid word. A finding says a page shows a trait, not who or what made it ([where the rules come from](#where-the-rules-come-from)).
-- **Patterns.** 122 patterns, sorted by what the visitor is trying to do (compare plans, prove trust, label a state) and where (landing, dashboard, store, AI chat and more). Every rule points to the patterns that fix it.
+- **Patterns.** 123 patterns, sorted by what the visitor is trying to do (compare plans, prove trust, label a state) and where (landing, dashboard, store, AI chat and more). Every rule points to the patterns that fix it.
 - **Components.** 152 components: token based React components you copy into your app, styled through Tailwind and the Taster preset. No component library to install, no brand to undo.
 
 <picture>
@@ -133,13 +133,13 @@ cannot carry poster type, deep shadows need a restrained palette). `data/taxonom
 setting. Read [data/taxonomy/SCHEMA.md](data/taxonomy/SCHEMA.md).
 
 <!-- taxonomy:start -->
-122 patterns, 93 rules, 152 components, 33 categories in 8 families, 40 uses, 8 surfaces, 8 weighting axes, 10 constraints.
+123 patterns, 93 rules, 152 components, 33 categories in 8 families, 40 uses, 8 surfaces, 8 weighting axes, 10 constraints.
 
 | Family | Categories | Patterns |
 |---|---|---|
 | Page sections | Hero; Feature and content section; Pricing; Call to action; Testimonial, quote and proof; FAQ | 24 |
 | Navigation | Navigation header; Footer; Sidebar; Command palette and shortcuts; Tabs, segmented control and disclosure | 9 |
-| Foundations | Layout and shell; Card and list; Typography; Copy and voice; Icon and mark; Theme and tokens | 31 |
+| Foundations | Layout and shell; Card and list; Typography; Copy and voice; Icon and mark; Theme and tokens | 32 |
 | Actions and inputs | Button; Form and input | 9 |
 | Feedback and overlays | Badge and label; Toast and alert; Empty and error state; Loader and skeleton; Overlay: dialog, drawer, popover and menu | 13 |
 | Data display | Chart and KPI; Table and data grid; Timeline, stepper and calendar; Map | 16 |

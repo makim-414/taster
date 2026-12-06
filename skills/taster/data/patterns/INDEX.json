@@ -1254,6 +1254,25 @@
     "summary": "Raw values, roles and component tokens in three layers with one brand variable on top, and both light and dark defined as token sets with a switch. Dark steps by gray levels, not neon glow."
   },
   {
+    "id": "frosted-layer",
+    "name": "Frosted see-through layer",
+    "category": "theme-tokens",
+    "uses": [
+      "set-the-visual-foundation"
+    ],
+    "surfaces": [
+      "app",
+      "landing",
+      "dashboard",
+      "commerce"
+    ],
+    "replaces": [
+      "CMP-05"
+    ],
+    "components": [],
+    "summary": "A translucent, blurred layer kept for the one surface that floats over moving content (a sticky bar, a caption over video, a toolbar over a map), with milk and smoked tones, fixed ink and an opaque fallback."
+  },
+  {
     "id": "plain-section-surface",
     "name": "Plain section surface",
     "category": "layout-shell",
