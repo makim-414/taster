@@ -265,28 +265,20 @@
   // Korean serif faces by name: Myeongjo, Batang and Gungsuh families, the Noto, Source Han and Nanum serifs, and the
   // generic serif. A Latin serif such as Georgia is not on the list: it has no Hangul, so the next family draws it.
   var SERIF_KO_RE = /myeongjo|myungjo|batang|gungsuh|noto serif|source han serif|serif (kr|jp|sc|tc|cjk|korean)|song myung|hahmlet|maruburi|\uBA85\uC870|\uBC14\uD0D5|\uAD81\uC11C|^(ui-)?serif$/i;
-  // The family that draws Hangul for this stack: the first one that is a known Korean face or measures as
-  // Hangul-capable, else the generic family the stack ends in. A Korean family the author named that this browser
-  // cannot supply is judged by its name, as firstFont does. null when the stack gives no Hangul family at all.
+  // The family that draws Hangul for this stack, by what the author asked for: the first family that is named as a
+  // Korean face (or measures as Hangul-capable), else the generic family the stack ends in. A known Korean name counts
+  // whether or not this browser has the font, so the result does not depend on the fonts installed where it runs.
+  // null when the stack gives no Hangul family at all.
   var faceCache = {};
   function hangulFace(ff) {
     if (Object.prototype.hasOwnProperty.call(faceCache, ff)) return faceCache[ff];
-    var names = stackNames(ff), asked = null, res = null;
+    var names = stackNames(ff), res = null;
     for (var i = 0; i < names.length && !res; i++) {
       var l = names[i].toLowerCase();
-      if (GENERIC[l]) {
-        var pick = asked || l;
-        res = { name: pick, serif: SERIF_KO_RE.test(pick) };
-        break;
+      if (GENERIC[l] || KOREAN_FONT_RE.test(l) || SERIF_KO_RE.test(l) || (fontAvailable(names[i]) && hangulMeasured(names[i]))) {
+        res = { name: l, serif: SERIF_KO_RE.test(l) };
       }
-      var ko = KOREAN_FONT_RE.test(l) || SERIF_KO_RE.test(l);
-      if (!fontAvailable(names[i])) {
-        if (ko && !asked) asked = l;
-        continue;
-      }
-      if (ko || hangulMeasured(names[i])) res = { name: l, serif: SERIF_KO_RE.test(l) };
     }
-    if (!res && asked) res = { name: asked, serif: SERIF_KO_RE.test(asked) };
     faceCache[ff] = res;
     return res;
   }
