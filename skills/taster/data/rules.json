@@ -4220,6 +4220,44 @@
       ],
       "observation": "Written for rebuilt sites where the strong full-width photo of the source came back as one half of a split hero, which its owner asked to put back across the whole hero with the text on a card.",
       "refs": []
+    },
+    {
+      "id": "LAY-09",
+      "name": "Trust strip pushed below the first screen",
+      "what": "A strip of certification marks or client and partner logos that starts below the first screen of a desktop page, in a rebuild of a site that showed it on the first screen.",
+      "why": "On a Korean manufacturer's or firm's home page, a row of certification marks (ISO, KS, CE, a procurement listing, an innovation certificate) or client logos on the first screen is a trust signal placed there on purpose: a buyer checks it before reading anything else. A rebuild that moves the marks into a \"certifications\" section a few screens down removes the proof from the place where it works. The detector cannot see the original, so it reports any such strip that starts below the first screen; read it as a finding when the original home showed the strip without scrolling, and as noise when it did not.",
+      "detect": {
+        "level": "heuristic",
+        "signal": "At 1024px wide and up, the smallest box around four or more small marks (an img, an inline svg or an empty background picture, 32 to 260px wide and 16 to 140px high) laid out in one or two rows, holding at most 400 characters of text and one heading, outside a footer, navigation or dialog, and named as a trust band by its class, id, aria-label, text, the marks' alt text or file names, or the heading beside it (cert, award, patent, client, partner, brand logos, trusted by, or the Korean words for certification, award, patent, client company, partner company, partner, trading partner). It is reported when the topmost such strip starts at or below the bottom of the viewport (900px at 1440 wide) and no such strip sits in the first screen. Thresholds need tuning because it judges placement against an original it cannot see.",
+        "selectors": [
+          "*"
+        ],
+        "css": {
+          "viewport_width_min_px": 1024,
+          "marks_min": 4,
+          "rows_max": 2,
+          "mark_width_px": [
+            32,
+            260
+          ],
+          "mark_height_px": [
+            16,
+            140
+          ],
+          "strip_top_min": "viewport_height"
+        }
+      },
+      "fix": "Put the strip back on the first screen as a full-width band directly under the hero: a short label and the original's own marks in one or two rows, visible without scrolling at 1440 by 900. Keep the marks and their order from the source site; a certifications section lower down can stay as the detail.",
+      "fix_patterns": [
+        "monochrome-logo-strip"
+      ],
+      "severity": "medium",
+      "korean": false,
+      "basis": [
+        "taster-observation"
+      ],
+      "observation": "Written after a rebuild of a Korean engineering firm's site whose original showed a band of 14 certification marks (NEP, EP, procurement excellent product, ISO 9001 and 14001, KS, INNOBIZ, CE) on the first screen, and whose rebuild moved it to a section about 2,350px down. The owner's rule: a multi-logo strip of marks or clients on the original's first screen is a placed trust signal, and the rebuild keeps it there.",
+      "refs": []
     }
   ]
 }

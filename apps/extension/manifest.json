@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Taster",
   "version": "0.2.0",
-  "description": "Outline the habits that make a page look AI generated: 92 rules, 89 measured on the page you are viewing.",
+  "description": "Outline the habits that make a page look AI generated: 93 rules, 90 measured on the page you are viewing.",
   "action": {
     "default_title": "Check this page with Taster",
     "default_icon": {

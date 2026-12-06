@@ -109,6 +109,9 @@ const engineOut = {};
 for (const f of Object.keys(expectedEngine)) {
   for (const w of [1440, 390]) engineOut[`${f}@${w}`] = await scan(f, w);
 }
+// LAY-09 is a desktop rule (1024px and up): its positive fixture is read at 1440, and at 390 it must stay quiet.
+const trust = {};
+for (const w of [1440, 390]) trust[w] = await scan('slop-trust-strip.html', w);
 const alone = {};
 for (const [id, needs] of Object.entries({ 'COL-05': ['COL-01', 'COL-03', 'COL-07'], 'LAY-04': ['LAY-02'] })) {
   alone[id] = { needs, result: await only('slop.html', [id]) };
@@ -126,6 +129,7 @@ const ids = (r) => Array.from(new Set(r.findings.map((x) => x.ruleId))).sort();
   console.log(`slop-render.html@390: ${at390.filter((i) => RENDER.includes(i)).length} of ${RENDER.length} render rules`);
 }
 Object.assign(out, engineOut);
+for (const w of [1440, 390]) out[`slop-trust-strip.html@${w}`] = trust[w];
 
 for (const [f, o] of Object.entries(out)) {
   const r = o.result;
@@ -154,7 +158,7 @@ console.log(`slop.html deterministic rules: ${slopDet.length}`);
 console.log('slop.html ids: ' + slopIds.join(' '));
 
 // Every measured rule needs a fixture that makes it fire; turning a rule off must fail this script.
-const union = new Set([render390, render1440, ...Object.values(engineOut)].flatMap((o) => ids(o.result)));
+const union = new Set([render390, render1440, trust[1440], ...Object.values(engineOut)].flatMap((o) => ids(o.result)));
 const measured = rules.filter((r) => r.detect.level !== 'manual').map((r) => r.id);
 const uncovered = measured.filter((i) => !union.has(i));
 check(uncovered.length === 0, `measured rules without a positive fixture: ${uncovered.join(' ')}`);
@@ -198,6 +202,17 @@ for (const w of [1440, 390]) {
   const lay = engineOut[`slop-split-hero.html@${w}`].result.findings.filter((x) => x.ruleId === 'LAY-08');
   check(lay.length === 1 && /img$/.test(lay[0].selector), `slop-split-hero.html at ${w}: LAY-08 on ${lay.map((x) => x.selector).join(' ') || 'nothing'}, want the one img`);
   check(lay.length === 1 && lay[0].evidence.widthShare < 0.55 && lay[0].evidence.fileAspect >= 1.5, `slop-split-hero.html at ${w}: LAY-08 evidence ${JSON.stringify(lay[0] && lay[0].evidence)}`);
+}
+
+// LAY-09 reports the topmost strip of marks once, on desktop only: the band that sits far below the first screen fires at
+// 1440 and not at 390; clean-trust-strip.html (the band directly under the hero, another one further down) and
+// clean-footer-logos.html (a footer row of partner logos, a row of product photos) stay at zero in expected-engine.json.
+{
+  const hit = trust[1440].result.findings.filter((x) => x.ruleId === 'LAY-09');
+  check(hit.length === 1 && hit[0].selector === '#marks', `slop-trust-strip.html at 1440: LAY-09 on ${hit.map((x) => x.selector).join(' ') || 'nothing'}, want the one #marks list`);
+  check(hit.length === 1 && hit[0].evidence.topPx >= hit[0].evidence.viewportHeight && hit[0].evidence.marks === 14 && hit[0].evidence.rows <= 2, `slop-trust-strip.html at 1440: LAY-09 evidence ${JSON.stringify(hit[0] && hit[0].evidence)}`);
+  const phone = trust[390].result.findings.filter((x) => x.ruleId === 'LAY-09');
+  check(phone.length === 0, `slop-trust-strip.html at 390: LAY-09 should only run from 1024 up, got ${phone.length}`);
 }
 
 // A consent manager's banner is a third-party widget: its findings go to thirdParty, not to the site's counts.

@@ -4,7 +4,7 @@ name: Monochrome logo and proof strip
 category: testimonial
 uses: [prove-trust]
 surfaces: [landing]
-replaces: [AC-11, CMP-08]
+replaces: [AC-11, CMP-08, LAY-09]
 components: [blocks/badge, marketing/logo-wall]
 inspiration: []
 status: stable
@@ -43,6 +43,7 @@ Logos link to a case study if one exists; otherwise they are not links.
 - Do not invent a company name and a wordmark for filler.
 - Do not use a marquee of 20 logos scrolling forever. It cannot be read and it cannot be audited.
 - Do not claim awards or "as seen in" without a link to the piece.
+- Do not push the strip of marks or client logos below the first screen when the original site showed it there (LAY-09). On a Korean manufacturer's or firm's home page that strip is a trust signal placed on purpose. A rebuild keeps it as a full-width band directly under the hero, visible without scrolling at 1440 by 900, with the original's own marks in their order, one or two rows; a certifications section lower down can stay as the detail.
 
 ## Swap recipe
 

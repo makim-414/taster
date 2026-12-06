@@ -25,6 +25,10 @@ All notable changes to Taster are recorded here. The format follows
   under 55% of the hero's width beside the headline: a full-width photo shrunk into half of a split hero. The patterns
   `korean-type-setup`, `hero-headline-lockup` and `photo-led-hero` carry the fixes, and the Rebuild guide keeps a wide
   photo across the whole hero.
+- LAY-09 finds a strip of certification marks or client and partner logos (four or more small marks in one or two rows,
+  named as a trust band) that starts below the first screen of a desktop page. A rebuild keeps a strip the original
+  showed on its first screen as a full-width band directly under the hero; the pattern `monochrome-logo-strip` and the
+  Rebuild guide carry the fix.
 - The Rebuild guide keeps every carousel slide as content, keeps a carousel a carousel unless the owner says
   otherwise, and follows the original's sections and pictures instead of inventing a new hero.
 

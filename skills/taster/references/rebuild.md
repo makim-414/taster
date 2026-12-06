@@ -76,6 +76,9 @@ generated look of its own (CMP-13): put those facts in the text. A wide photo th
 stays across the whole hero, with the text on a card over it; shrunk into one half of a split hero it is LAY-08. On a
 Korean page keep the headline in a sans and under 48px (KO-14, KO-15): a serif headline at that size is the first thing
 an owner calls dated.
+A strip of certification marks or client logos that the original showed on its first screen stays on the first screen
+(LAY-09): a full-width band directly under the hero with the original's own marks, not a section a few screens down.
+Korean manufacturers and firms put it there as a trust signal on purpose.
 
 Drop: decoration the detector flagged (blobs, glows, gradient text, tinted pills, icon tiles, tracking wide
 eyebrows), duplicate calls to action that go to the same place, placeholder copy.
