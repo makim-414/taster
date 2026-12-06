@@ -4,7 +4,7 @@ name: Hero headline lockup
 category: hero
 uses: [introduce-the-product]
 surfaces: [landing]
-replaces: [AC-01, CMP-01, TYP-04, TYP-05]
+replaces: [AC-01, CMP-01, KO-15, TYP-04, TYP-05]
 components: []
 inspiration: []
 status: stable
@@ -34,6 +34,7 @@ Vertical rhythm: headline to support is `--sp-4`, support to action is `--sp-8`.
 - Set the headline in one typeface and one color. Emphasis comes from weight or from rewriting.
 - Give the button a concrete label. "Get started" is the weakest label there is.
 - Check the headline at 360px width: it should wrap to four lines at most.
+- Set a Korean headline smaller than a Latin one: 32 to 44px on a desktop, at most 48px, and at most 10.5vw on a phone (KO-15). Hangul is about twice as wide per character.
 
 ## Don't
 

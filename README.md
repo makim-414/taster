@@ -41,7 +41,7 @@ The command line, the GitHub Action, the extension and every other way in:
 
 ## What you get
 
-- **Rules.** 89 rules, 86 measured in a real browser by `data/rules/detect.js` and the rest judged by eye from the captures: all caps labels with wide letter spacing, tinted pill badges, thick colored left borders, emoji bullets, Korean text that breaks mid word. A finding says a page shows a trait, not who or what made it ([where the rules come from](#where-the-rules-come-from)).
+- **Rules.** 92 rules, 89 measured in a real browser by `data/rules/detect.js` and the rest judged by eye from the captures: all caps labels with wide letter spacing, tinted pill badges, thick colored left borders, emoji bullets, Korean text that breaks mid word. A finding says a page shows a trait, not who or what made it ([where the rules come from](#where-the-rules-come-from)).
 - **Patterns.** 122 patterns, sorted by what the visitor is trying to do (compare plans, prove trust, label a state) and where (landing, dashboard, store, AI chat and more). Every rule points to the patterns that fix it.
 - **Components.** 152 components: token based React components you copy into your app, styled through Tailwind and the Taster preset. No component library to install, no brand to undo.
 
@@ -133,7 +133,7 @@ cannot carry poster type, deep shadows need a restrained palette). `data/taxonom
 setting. Read [data/taxonomy/SCHEMA.md](data/taxonomy/SCHEMA.md).
 
 <!-- taxonomy:start -->
-122 patterns, 89 rules, 152 components, 33 categories in 8 families, 40 uses, 8 surfaces, 8 weighting axes, 10 constraints.
+122 patterns, 92 rules, 152 components, 33 categories in 8 families, 40 uses, 8 surfaces, 8 weighting axes, 10 constraints.
 
 | Family | Categories | Patterns |
 |---|---|---|
@@ -150,7 +150,7 @@ setting. Read [data/taxonomy/SCHEMA.md](data/taxonomy/SCHEMA.md).
 ## Where the rules come from
 
 <!-- rules:start -->
-89 rules, 86 measured in a real browser and 3 judged by eye from the captures. Each rule's `basis` in `data/rules/rules.json` says what it rests on: 53 cite outside write-ups about generated pages, 18 a web standard or platform guide, and 50 rest on Taster's own observation, 22 of them on that alone. A rule can rest on more than one.
+92 rules, 89 measured in a real browser and 3 judged by eye from the captures. Each rule's `basis` in `data/rules/rules.json` says what it rests on: 53 cite outside write-ups about generated pages, 18 a web standard or platform guide, and 53 rest on Taster's own observation, 25 of them on that alone. A rule can rest on more than one.
 
 Outside write-ups cited, most cited first: Signs of AI design; kill-ai-slop; AI Slop Detector by Made with Jev; Impeccable slop catalog; Adrian Krebs, AI design patterns in Show HN pages; taste-skill; Anthropic frontend-design skill; slop-detect; prg.sh, why AI keeps building the same purple gradient; 925 Studios, AI slop design tells; Solo Design, AI design slop tells; Paul Bakaus, Impeccable 3.5 launch post; Hallmark; css-slop-detector.
 <!-- rules:end -->

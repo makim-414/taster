@@ -184,6 +184,22 @@ for (const w of [1440, 390]) {
   check(JSON.stringify(typ) === JSON.stringify(want), `slop-type.html at ${w}: TYP-05 on ${typ.join(' ') || 'nothing'}, want ${want.join(' ')}`);
 }
 
+// KO-14 and KO-15 judge the face and the size, not just any Korean heading: slop-ko-hero.html has a serif h1 and h2, a
+// large sans h2 and a small serif h3, and only the first two are serif headings of 28px or more; only the h1 is a
+// hero headline above the size cap. clean-ko-hero.html (a sans h1, a small serif h3, a Latin serif h2) stays at zero.
+for (const w of [1440, 390]) {
+  const sel = (rule) => engineOut[`slop-ko-hero.html@${w}`].result.findings.filter((x) => x.ruleId === rule).map((x) => x.selector).sort();
+  check(JSON.stringify(sel('KO-14')) === JSON.stringify(['#hero-h1', '#serif-h2']), `slop-ko-hero.html at ${w}: KO-14 on ${sel('KO-14').join(' ') || 'nothing'}, want #hero-h1 #serif-h2`);
+  check(JSON.stringify(sel('KO-15')) === JSON.stringify(['#hero-h1']), `slop-ko-hero.html at ${w}: KO-15 on ${sel('KO-15').join(' ') || 'nothing'}, want #hero-h1`);
+}
+
+// LAY-08 reports the photo itself, once; the full-width photo with a card over it and the portrait photo in a split hero stay clean.
+for (const w of [1440, 390]) {
+  const lay = engineOut[`slop-split-hero.html@${w}`].result.findings.filter((x) => x.ruleId === 'LAY-08');
+  check(lay.length === 1 && /img$/.test(lay[0].selector), `slop-split-hero.html at ${w}: LAY-08 on ${lay.map((x) => x.selector).join(' ') || 'nothing'}, want the one img`);
+  check(lay.length === 1 && lay[0].evidence.widthShare < 0.55 && lay[0].evidence.fileAspect >= 1.5, `slop-split-hero.html at ${w}: LAY-08 evidence ${JSON.stringify(lay[0] && lay[0].evidence)}`);
+}
+
 // A consent manager's banner is a third-party widget: its findings go to thirdParty, not to the site's counts.
 for (const w of [1440, 390]) {
   const r = engineOut[`consent-overlay.html@${w}`].result;

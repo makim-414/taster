@@ -147,5 +147,15 @@
   "slop-hero-card.html": [
     "CMP-13"
   ],
-  "clean-hero-card.html": []
+  "clean-hero-card.html": [],
+  "slop-ko-hero.html": [
+    "KO-14",
+    "KO-15"
+  ],
+  "clean-ko-hero.html": [],
+  "slop-split-hero.html": [
+    "LAY-08"
+  ],
+  "clean-photo-hero.html": [],
+  "clean-split-portrait.html": []
 }

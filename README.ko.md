@@ -40,7 +40,7 @@ npx skills add https://github.com/makim-414/taster --skill taster
 
 ## 들어 있는 것
 
-- **규칙.** 규칙 89개, 그중 86개는 `data/rules/detect.js` 가 실제 브라우저에서 재고 나머지는 캡처를 보고 눈으로 판단합니다. 대문자에 넓은 자간을 준 라벨, 색을 옅게 깐 알약 배지, 카드 왼쪽의 두꺼운 색 띠, 이모지 불릿, 단어 중간에서 끊기는 한글 줄바꿈 같은 것들입니다. 걸렸다는 것은 그 페이지에 그 흔적이 있다는 뜻이지, 누가 무엇으로 만들었는지를 말하지 않습니다([규칙의 근거](#규칙의-근거)).
+- **규칙.** 규칙 92개, 그중 89개는 `data/rules/detect.js` 가 실제 브라우저에서 재고 나머지는 캡처를 보고 눈으로 판단합니다. 대문자에 넓은 자간을 준 라벨, 색을 옅게 깐 알약 배지, 카드 왼쪽의 두꺼운 색 띠, 이모지 불릿, 단어 중간에서 끊기는 한글 줄바꿈 같은 것들입니다. 걸렸다는 것은 그 페이지에 그 흔적이 있다는 뜻이지, 누가 무엇으로 만들었는지를 말하지 않습니다([규칙의 근거](#규칙의-근거)).
 - **패턴.** 패턴 122개. 방문자가 하려는 일(요금제 비교, 믿을 근거 확인, 상태 표시)과 화면 종류(랜딩, 대시보드, 쇼핑, AI 대화 등)로 정리했습니다. 규칙마다 그것을 고치는 패턴이 연결돼 있습니다.
 - **부품.** 부품 152개. 토큰으로 만든 React 컴포넌트이고, Tailwind 와 Taster 프리셋으로 스타일을 입힙니다. 부품 라이브러리를 설치하지 않고 필요한 파일만 복사해 쓰며, 지워야 할 남의 브랜드도 없습니다.
 
@@ -134,7 +134,7 @@ MCP 도구: `design_system`, `tune_system`, `system_for_category`. 측정값이 
 ## 규칙의 근거
 
 <!-- rules:start -->
-규칙 89개, 그중 86개는 실제 브라우저에서 재고 3개는 캡처를 보고 눈으로 판단합니다. 규칙마다 `data/rules/rules.json` 의 `basis` 에 근거가 적혀 있습니다. 53개는 생성된 페이지를 다룬 외부 글, 18개는 웹 표준이나 플랫폼 가이드, 50개는 Taster 가 직접 본 것에 근거하고, 그중 22개는 직접 본 것만이 근거입니다. 한 규칙이 여러 근거를 가질 수 있습니다.
+규칙 92개, 그중 89개는 실제 브라우저에서 재고 3개는 캡처를 보고 눈으로 판단합니다. 규칙마다 `data/rules/rules.json` 의 `basis` 에 근거가 적혀 있습니다. 53개는 생성된 페이지를 다룬 외부 글, 18개는 웹 표준이나 플랫폼 가이드, 53개는 Taster 가 직접 본 것에 근거하고, 그중 25개는 직접 본 것만이 근거입니다. 한 규칙이 여러 근거를 가질 수 있습니다.
 
 인용한 외부 글(많이 인용한 순): Signs of AI design; kill-ai-slop; AI Slop Detector by Made with Jev; Impeccable slop catalog; Adrian Krebs, AI design patterns in Show HN pages; taste-skill; Anthropic frontend-design skill; slop-detect; prg.sh, why AI keeps building the same purple gradient; 925 Studios, AI slop design tells; Solo Design, AI design slop tells; Paul Bakaus, Impeccable 3.5 launch post; Hallmark; css-slop-detector.
 <!-- rules:end -->

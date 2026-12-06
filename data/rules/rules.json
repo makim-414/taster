@@ -4127,6 +4127,99 @@
       ],
       "observation": "Written for rebuilt sites where most heroes came back with the same small card of facts laid over the photo, which the original sites did not have.",
       "refs": []
+    },
+    {
+      "id": "KO-14",
+      "name": "Korean headline set in a serif face",
+      "what": "A Korean h1 or h2, or the largest Korean heading of the first screen, at 28px or more, set in a serif face such as Myeongjo, Batang or Noto Serif KR.",
+      "why": "A Myeongjo or Batang headline at display size reads like a printed document: dated and heavy on a page that wants to look current, a professional services site above all. Generated and rebuilt Korean pages reach for a serif to look editorial or trustworthy. A literary or editorial site can choose it on purpose, so a finding needs a look before it is changed.",
+      "detect": {
+        "level": "heuristic",
+        "signal": "h1, h2 or the largest heading of the first screen with mostly Hangul text and a computed font size of 28px or more, whose Hangul face is a serif. The Hangul face is the first family in the stack that is a known Korean face or measures as Hangul-capable, else the generic family the stack ends in; serif means Myeongjo, Batang, Gungsuh, Noto Serif, Source Han Serif, Hahmlet, Song Myung or the generic serif. A page whose own body text is drawn by a serif is left alone, because it chose serif throughout.",
+        "selectors": [
+          "h1",
+          "h2"
+        ],
+        "css": {
+          "font_size_min_px": 28,
+          "hangul_ratio_min": 0.5,
+          "hangul_face": "serif",
+          "body_face_serif": false
+        }
+      },
+      "fix": "Set Korean headings in a Korean sans such as Pretendard, SUIT or Noto Sans KR and let weight carry the emphasis (600 to 700 for a hero headline). Keep a serif for a quotation, or for an editorial page that is set in serif throughout.",
+      "fix_patterns": [
+        "korean-type-setup"
+      ],
+      "severity": "medium",
+      "korean": true,
+      "basis": [
+        "taster-observation"
+      ],
+      "observation": "Written after a rebuilt Korean professional services page passed Taster with a Noto Serif KR hero headline that its owner called dated and heavy. The 28px floor is the one KO-12 uses for a Korean heading.",
+      "refs": []
+    },
+    {
+      "id": "KO-15",
+      "name": "Oversized Korean hero headline",
+      "what": "The Korean h1 of the first screen set above 48px, or above 10.5% of the viewport width on a phone.",
+      "why": "A Hangul syllable fills a whole em square, so a Korean line is about twice as wide per character as the same size in English, and a headline set at a Latin display size fills the first screen in a few heavy lines. TYP-04 only speaks at 64px and eight words; a Korean hero reads heavy well before that.",
+      "detect": {
+        "level": "deterministic",
+        "signal": "h1 in the first screen with mostly Hangul text of six syllables or more and a computed font size above the smaller of 48px and 10.5% of the viewport width: above 48px from a tablet up, above about 41px on a 390px phone. A shorter headline is a poster word, not a sentence, and is left alone.",
+        "selectors": [
+          "h1"
+        ],
+        "css": {
+          "font_size_max_px": 48,
+          "font_size_max_vw": 10.5,
+          "syllables_min": 6,
+          "hangul_ratio_min": 0.5,
+          "viewport_width_reference": 1440
+        }
+      },
+      "fix": "Set the Korean hero headline at 32 to 44px on a desktop and 26 to 32px on a phone, with a line height of 1.25 to 1.35, sized with clamp() rather than a fixed display size, and let the photo or the product carry the first screen.",
+      "fix_patterns": [
+        "hero-headline-lockup",
+        "korean-type-setup"
+      ],
+      "severity": "medium",
+      "korean": true,
+      "basis": [
+        "taster-observation"
+      ],
+      "observation": "Written after the same rebuild, where a 72px Korean h1 read as too large to its owner. The cap is Taster's own threshold: 48px keeps a headline to lines of about 13 syllables in a 640px text column, and 10.5% of a 390px phone leaves almost nine syllables on a line.",
+      "refs": []
+    },
+    {
+      "id": "LAY-08",
+      "name": "Wide photo shrunk into half of a split hero",
+      "what": "The largest picture of the page is a wide photo, drawn at under 55% of the hero's width beside the headline.",
+      "why": "A landscape photo is made to run across the screen. Squeezed into one half of a two column hero it loses the reach and the scale that made it the strongest picture of the page, and the text column gets more room than it needs. Rebuilds do this when the full-width photo of the source site becomes the generated \"text left, picture right\" hero.",
+      "detect": {
+        "level": "heuristic",
+        "signal": "The largest image of the page (an img, or a cover background) is an img whose file aspect ratio is 1.5 or more, at least 150 by 100px, starting in the first screen, drawn at under 55% of the width of the hero around it (the widest box up to six levels up that also holds the heading, at most the viewport), with an h1 or h2 of the first screen beside it, not over it, on at least half of the heading's rows. Thresholds need tuning because it judges composition.",
+        "selectors": [
+          "img"
+        ],
+        "css": {
+          "aspect_min": 1.5,
+          "width_share_max": 0.55,
+          "largest_image": true,
+          "heading_beside": true
+        }
+      },
+      "fix": "Let the photo cover the whole hero and put the text on a solid card over it, or keep the source site's own full-width layout when rebuilding one. A split hero suits a portrait photo or a product screen, not a wide photograph.",
+      "fix_patterns": [
+        "photo-led-hero"
+      ],
+      "severity": "medium",
+      "korean": false,
+      "basis": [
+        "taster-observation"
+      ],
+      "observation": "Written for rebuilt sites where the strong full-width photo of the source came back as one half of a split hero, which its owner asked to put back across the whole hero with the text on a card.",
+      "refs": []
     }
   ]
 }

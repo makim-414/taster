@@ -72,7 +72,10 @@ Follow the original's structure. The rebuild keeps the original's sections in th
 the places they had; it changes how they look, not what the page is made of. Do not invent a new hero (a different
 photo, a card of facts laid over the picture, a split layout the original did not have) where the original had one
 of its own; propose that as a change to the owner instead. A small card of facts floating over the hero photo is a
-generated look of its own (CMP-13): put those facts in the text.
+generated look of its own (CMP-13): put those facts in the text. A wide photo that ran across the original's whole hero
+stays across the whole hero, with the text on a card over it; shrunk into one half of a split hero it is LAY-08. On a
+Korean page keep the headline in a sans and under 48px (KO-14, KO-15): a serif headline at that size is the first thing
+an owner calls dated.
 
 Drop: decoration the detector flagged (blobs, glows, gradient text, tinted pills, icon tiles, tracking wide
 eyebrows), duplicate calls to action that go to the same place, placeholder copy.

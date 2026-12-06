@@ -262,6 +262,26 @@
   function isMonoFont(name) {
     return name === 'monospace' || name === 'ui-monospace' || MONO_RE.test(name);
   }
+  // Korean serif faces by name: Myeongjo, Batang and Gungsuh families, the Noto, Source Han and Nanum serifs, and the
+  // generic serif. A Latin serif such as Georgia is not on the list: it has no Hangul, so the next family draws it.
+  var SERIF_KO_RE = /myeongjo|myungjo|batang|gungsuh|noto serif|source han serif|serif (kr|jp|sc|tc|cjk|korean)|song myung|hahmlet|maruburi|\uBA85\uC870|\uBC14\uD0D5|\uAD81\uC11C|^(ui-)?serif$/i;
+  // The family that draws Hangul for this stack, by what the author asked for: the first family that is named as a
+  // Korean face (or measures as Hangul-capable), else the generic family the stack ends in. A known Korean name counts
+  // whether or not this browser has the font, so the result does not depend on the fonts installed where it runs.
+  // null when the stack gives no Hangul family at all.
+  var faceCache = {};
+  function hangulFace(ff) {
+    if (Object.prototype.hasOwnProperty.call(faceCache, ff)) return faceCache[ff];
+    var names = stackNames(ff), res = null;
+    for (var i = 0; i < names.length && !res; i++) {
+      var l = names[i].toLowerCase();
+      if (GENERIC[l] || KOREAN_FONT_RE.test(l) || SERIF_KO_RE.test(l) || (fontAvailable(names[i]) && hangulMeasured(names[i]))) {
+        res = { name: l, serif: SERIF_KO_RE.test(l) };
+      }
+    }
+    faceCache[ff] = res;
+    return res;
+  }
 
   // ---------------------------------------------------------------- text
   var HANGUL_G = /[\uAC00-\uD7AF\u1100-\u11FF\u3130-\u318F\uA960-\uA97F\uD7B0-\uD7FF]/g;
@@ -2154,7 +2174,7 @@
       if (moving.length) moving.slice(0, 5).forEach(function (it) { add('MOT-07', it.el, { movingElements: moving.length, reducedMotionRule: false }); });
     };
 
-    // ------------------------------------------------ quality rules (MOT-08, RSP-07, CMP-12, KO-12, LAY-07, MOT-09, KO-13, CPY-03)
+    // ------------------------------------------------ quality rules (MOT-08, RSP-07, CMP-12, KO-12, LAY-07, MOT-09, KO-13, CPY-03, KO-14, KO-15, LAY-08)
     // A :hover rule that moves the element, outside an @media (hover: hover) block: on touch the hover sticks after a tap,
     // and on a desktop the card slides away from the pointer that is about to click it.
     var MOVE_PROPS = ['transform', 'translate', 'scale', 'top', 'bottom', 'marginTop', 'marginBottom'];
@@ -2334,6 +2354,86 @@
       });
     };
 
+    // A Korean h1 or h2 of 28px or more, or the largest Korean heading in the first screen, whose Hangul is drawn by a
+    // serif face (Myeongjo, Batang, Noto Serif KR, the generic serif) over body text that another face draws. Judged by
+    // hangulFace, the family that draws the Hangul, not by the first Latin family in the stack.
+    R['KO-14'] = function () {
+      // A page set in serif throughout (a literary or editorial site) chose the face on purpose: only a serif
+      // heading over body text drawn by another face is reported.
+      var bodyFace = hangulFace(getComputedStyle(document.body).fontFamily);
+      if (bodyFace && bodyFace.serif) return;
+      var heads = q('h1,h2,h3,h4,h5,h6,[role="heading"]').filter(function (h) {
+        var st = hangulStats(norm(h.el.textContent));
+        return st.h >= 2 && st.ratio >= 0.5;
+      });
+      var top = null;
+      heads.forEach(function (h) {
+        if (h.r.t >= vh || h.r.b <= 0) return;
+        if (!top || px(h.cs.fontSize) > px(top.cs.fontSize)) top = h;
+      });
+      heads.filter(function (h) { return /^h[12]$/.test(h.tag) || h === top; }).forEach(function (h) {
+        var fs = px(h.cs.fontSize);
+        if (fs < 28) return;
+        var face = hangulFace(h.cs.fontFamily);
+        if (face && face.serif) add('KO-14', h.el, { fontSizePx: fs, family: face.name });
+      });
+    };
+
+    // The first-screen Korean h1 above a size cap: 48px, or 10.5% of the viewport width on a phone, whichever is
+    // smaller. A headline of fewer than six syllables is a poster word, not a sentence, and is left alone.
+    R['KO-15'] = function () {
+      var cap = Math.min(48, vw * 0.105);
+      q('h1').forEach(function (h) {
+        if (h.r.t >= vh || h.r.b <= 0) return;
+        var st = hangulStats(norm(h.el.textContent));
+        if (st.ratio < 0.5 || st.h < 6) return;
+        var fs = px(h.cs.fontSize);
+        if (fs > cap) add('KO-15', h.el, { fontSizePx: fs, capPx: rn(cap, 1), viewportWidth: vw, syllables: st.h });
+      });
+    };
+
+    // The page's largest image is a wide photo (file aspect 1.5 or more) in the first screen, drawn under 55% of the
+    // hero's width beside the headline: the strong photo of a source site shrunk into half of a split hero. The
+    // largest image counts the cover backgrounds too, so a full-width banner elsewhere keeps the rule quiet.
+    R['LAY-08'] = function () {
+      var area = function (it) { return it.r.w * it.r.h; };
+      var best = null;
+      Array.prototype.forEach.call(document.images, function (img) {
+        var it = M.get(img);
+        if (it && (!best || area(it) > area(best.it))) best = { img: img, it: it };
+      });
+      if (!best) return;
+      var img = best.img, it = best.it;
+      if (!img.complete || !img.naturalWidth || !img.naturalHeight || img.naturalWidth / img.naturalHeight < 1.5) return;
+      if (/\.svg(\?|#|$)|^data:image\/svg/i.test(img.currentSrc || img.src)) return;
+      if (it.r.w < 150 || it.r.h < 100 || it.r.t >= vh * 0.75 || it.r.b <= 0) return;
+      if (img.closest('nav,[role="navigation"],[role="dialog"],dialog,' + CONSENT_SEL)) return;
+      var bigger = I.some(function (o) {
+        if (o.el === img || o.el === document.body || o.el === document.documentElement || o.el.contains(img) || img.contains(o.el)) return false;
+        if (!(/url\(/.test(o.cs.backgroundImage) && (/no-repeat/.test(o.cs.backgroundRepeat) || /cover|contain|%/.test(o.cs.backgroundSize)))) return false;
+        return area(o) > area(it);
+      });
+      if (bigger) return;
+      // The text column: a first-screen heading that sits to one side of the photo and shares its rows.
+      var head = null;
+      q('h1,h2').forEach(function (h) {
+        if (head || h.r.t >= vh || h.r.b <= 0 || h.el.contains(img) || img.contains(h.el)) return;
+        var side = h.r.rt <= it.r.l + 8 || h.r.l >= it.r.rt - 8;
+        var rows = Math.min(h.r.b, it.r.b) - Math.max(h.r.t, it.r.t);
+        if (side && rows >= h.r.h * 0.5) head = h;
+      });
+      if (!head) return;
+      // The hero's width: the widest box around the photo, six levels up at most, that still holds the heading.
+      var ref = it.r.w;
+      for (var a = img.parentElement, lv = 0; a && a !== document.body && a.tagName !== 'MAIN' && lv < 6; a = a.parentElement, lv++) {
+        if (a.contains(head.el)) ref = Math.max(ref, a.getBoundingClientRect().width);
+      }
+      ref = Math.min(vw, ref);
+      var share = it.r.w / ref;
+      if (share >= 0.55) return;
+      add('LAY-08', img, { widthShare: rn(share, 2), fileAspect: rn(img.naturalWidth / img.naturalHeight, 2), heading: sel(head.el) });
+    };
+
     // Identifiers shown to the reader: SCREAMING_SNAKE codes, snake_case keys and camelCase field names outside code.
     var MACHINE = /(^|[^\w/.@-])([A-Z][A-Z0-9]{1,}(?:_[A-Z0-9]+)+|[a-z]{2,}(?:_[a-z0-9]+)+|[a-z]{2,}[A-Z][a-z]+(?:[A-Z][a-z]+)*)(?=$|[^\w/.@-])/;
     R['CPY-03'] = function () {
@@ -2354,7 +2454,7 @@
       'LAY-06', 'CMP-01', 'CMP-02', 'CMP-03', 'CMP-04', 'CMP-05', 'CMP-06', 'CMP-07', 'CMP-09', 'CMP-10', 'CMP-11',
       'BG-01', 'ICO-01', 'ICO-02', 'ICO-03', 'ICO-04', 'MOT-01', 'MOT-02', 'MOT-03', 'MOT-04', 'MOT-05', 'MOT-06', 'MOT-07', 'MOT-08', 'MOT-09', 'CPY-01', 'KO-01', 'KO-02', 'KO-03', 'KO-04', 'KO-05', 'KO-06', 'KO-07',
       'KO-08', 'KO-09', 'KO-10', 'KO-11',
-      'RSP-01', 'RSP-02', 'RSP-03', 'RSP-04', 'RSP-05', 'RSP-06', 'RSP-07', 'COL-08', 'CPY-02', 'CPY-03', 'CMP-12', 'LAY-07', 'KO-12', 'KO-13', 'CMP-13'
+      'RSP-01', 'RSP-02', 'RSP-03', 'RSP-04', 'RSP-05', 'RSP-06', 'RSP-07', 'COL-08', 'CPY-02', 'CPY-03', 'CMP-12', 'LAY-07', 'KO-12', 'KO-13', 'CMP-13', 'KO-14', 'KO-15', 'LAY-08'
     ];
     var want = options.rules;
     if (want) {
