@@ -1,0 +1,10 @@
+/* The sample company's brand and tone for examples/hero-effects/: Acme Ledger, a made-up accounting product.
+   Load after packages/registry/src/tokens.css. Only the slots the effects read are set here; the rest stay the
+   registry defaults (dark scheme). Axes: motion lively, type-expression display, color-restraint one-hue. */
+:root {
+  --brand: oklch(0.80 0.13 74);          /* warm amber, the one brand hue */
+  --highlight: oklch(0.66 0.12 48);      /* a darker copper step of the same hue family, the second tone */
+  --accent-fg: oklch(0.205 0 0);         /* ink on the amber button */
+  --t-display: 40px;
+  --lh-tight: 1.04;
+}
