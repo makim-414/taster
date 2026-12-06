@@ -1014,7 +1014,8 @@
       "file": "src/motion/gooey-text.tsx",
       "category": "motion-particle",
       "patterns": [
-        "animated-text"
+        "animated-text",
+        "hero-effect-catalogue"
       ],
       "deps": [],
       "license": "MIT",
@@ -1025,6 +1026,7 @@
       "file": "src/motion/marquee.tsx",
       "category": "motion-particle",
       "patterns": [
+        "hero-effect-catalogue",
         "marquee-band"
       ],
       "deps": [],
@@ -1047,7 +1049,8 @@
       "file": "src/motion/text-reveal.tsx",
       "category": "motion-particle",
       "patterns": [
-        "animated-text"
+        "animated-text",
+        "hero-effect-catalogue"
       ],
       "deps": [],
       "license": "MIT",
@@ -1058,7 +1061,8 @@
       "file": "src/motion/text-scramble.tsx",
       "category": "motion-particle",
       "patterns": [
-        "animated-text"
+        "animated-text",
+        "hero-effect-catalogue"
       ],
       "deps": [],
       "license": "MIT",
@@ -1069,7 +1073,8 @@
       "file": "src/motion/typewriter.tsx",
       "category": "motion-particle",
       "patterns": [
-        "animated-text"
+        "animated-text",
+        "hero-effect-catalogue"
       ],
       "deps": [],
       "license": "MIT",
@@ -1091,7 +1096,8 @@
       "file": "src/motion/mesh-drift.tsx",
       "category": "motion-particle",
       "patterns": [
-        "ambient-background"
+        "ambient-background",
+        "hero-effect-catalogue"
       ],
       "deps": [],
       "license": "MIT",
@@ -1244,6 +1250,7 @@
       "category": "hero",
       "patterns": [
         "asymmetric-product-hero",
+        "hero-effect-catalogue",
         "real-product-frame"
       ],
       "deps": [],
@@ -1266,6 +1273,7 @@
       "file": "src/marketing/photo-hero.tsx",
       "category": "hero",
       "patterns": [
+        "hero-effect-catalogue",
         "photo-led-hero"
       ],
       "deps": [],
@@ -1277,6 +1285,7 @@
       "file": "src/marketing/topo-hero.tsx",
       "category": "hero",
       "patterns": [
+        "hero-effect-catalogue",
         "photo-led-hero"
       ],
       "deps": [],
@@ -1690,6 +1699,7 @@
       "file": "src/motion/scroll-enter.tsx",
       "category": "motion-particle",
       "patterns": [
+        "hero-effect-catalogue",
         "scroll-reveal-wrapper"
       ],
       "deps": [],
@@ -1701,7 +1711,8 @@
       "file": "src/motion/point-field.tsx",
       "category": "motion-particle",
       "patterns": [
-        "ambient-background"
+        "ambient-background",
+        "hero-effect-catalogue"
       ],
       "deps": [],
       "license": "MIT",
@@ -1712,6 +1723,7 @@
       "file": "src/scene/point-globe.tsx",
       "category": "3d",
       "patterns": [
+        "hero-effect-catalogue",
         "webgl-scene"
       ],
       "deps": [],
@@ -1724,6 +1736,7 @@
       "category": "3d",
       "patterns": [
         "ambient-background",
+        "hero-effect-catalogue",
         "webgl-scene"
       ],
       "deps": [],
@@ -1736,6 +1749,7 @@
       "category": "3d",
       "patterns": [
         "ambient-background",
+        "hero-effect-catalogue",
         "webgl-scene"
       ],
       "deps": [],
@@ -1783,7 +1797,8 @@
       "file": "src/blocks/curved-stream-hero.tsx",
       "category": "hero",
       "patterns": [
-        "curved-image-stream-hero"
+        "curved-image-stream-hero",
+        "hero-effect-catalogue"
       ],
       "deps": [],
       "license": "MIT",
@@ -1794,6 +1809,7 @@
       "file": "src/blocks/banner-hero.tsx",
       "category": "hero",
       "patterns": [
+        "hero-effect-catalogue",
         "photo-led-hero"
       ],
       "deps": [],
@@ -1805,7 +1821,8 @@
       "file": "src/motion/wireframe-form.tsx",
       "category": "motion-particle",
       "patterns": [
-        "brand-wire-form"
+        "brand-wire-form",
+        "hero-effect-catalogue"
       ],
       "deps": [],
       "license": "MIT",
@@ -1816,7 +1833,8 @@
       "file": "src/motion/light-beams.tsx",
       "category": "motion-particle",
       "patterns": [
-        "ambient-background"
+        "ambient-background",
+        "hero-effect-catalogue"
       ],
       "deps": [],
       "license": "MIT",
@@ -1827,7 +1845,8 @@
       "file": "src/motion/lamp-glow.tsx",
       "category": "motion-particle",
       "patterns": [
-        "ambient-background"
+        "ambient-background",
+        "hero-effect-catalogue"
       ],
       "deps": [],
       "license": "MIT",
@@ -1838,7 +1857,8 @@
       "file": "src/motion/band-shader.tsx",
       "category": "motion-particle",
       "patterns": [
-        "ambient-background"
+        "ambient-background",
+        "hero-effect-catalogue"
       ],
       "deps": [],
       "license": "MIT",

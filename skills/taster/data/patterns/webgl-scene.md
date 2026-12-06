@@ -18,11 +18,11 @@ Do not use it when a still image or a CSS gradient would carry the same message.
 
 ## Anatomy
 
-Four restrained forms, pick one.
+Four forms, pick one. How strong a decorative scene is follows the three steps of the [hero effect catalogue](hero-effect-catalogue.md): `quiet`, `standard` and `full-bleed`, with `full-bleed` the default on a landing hero when the `motion` axis is `standard` or above.
 
 1. Half globe: a dotted sphere rising from the bottom edge of a container so that only the upper half shows, rotating slowly, with a handful of real markers.
 2. Particle core: a few thousand points shaped into a sphere or a form, that reshapes as the page scrolls through three stages.
-3. Backdrop: a quiet mesh or point set behind the hero text, moving a few degrees, color neutral.
+3. Backdrop: a mesh or point set behind or beside the hero text; neutral and moving a few degrees at `quiet`, brand colored and filling the hero at `full-bleed`.
 4. Data graph: nodes and links from real data (a knowledge graph, a supply chain), orbit controls, a legend and a node detail panel next to it.
 
 Every form ships with the same four layers: a static poster image that shows instantly, a lazy-loaded renderer that replaces it, a render loop that runs only while the canvas is visible, and a reduced-motion path that renders one frame.
@@ -37,7 +37,7 @@ Form 3 in the registry: `scene/noise-orb` (a wire sphere rippled by noise, on a 
 - Stop rendering when the canvas leaves the viewport and when the tab is hidden. Resume on return.
 - On `prefers-reduced-motion`, render a single frame and stop. Keep the data graph interactive by user input only.
 - Dispose geometries, materials and the renderer on unmount, and release the context.
-- Keep the scene one neutral color family. Encode meaning in size and lightness; use color only for real categories in a data graph, with a legend.
+- Keep the scene one color family: neutral at `quiet`, the brand's at `standard` and `full-bleed`. Encode meaning in size and lightness; use color only for real categories in a data graph, with a legend.
 
 ## Don't
 
