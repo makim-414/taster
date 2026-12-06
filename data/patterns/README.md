@@ -39,7 +39,7 @@ Full-width bands that make up a marketing or editorial page, each answering one 
 
 ### Testimonial, quote and proof
 
-- [Monochrome logo and proof strip](monochrome-logo-strip.md) fixes AC-11, CMP-08
+- [Monochrome logo and proof strip](monochrome-logo-strip.md) fixes AC-11, CMP-08, LAY-09
 - [Outcome quote card](outcome-quote-card.md) fixes AC-17, CMP-08
 - [Plain pull quote](plain-pull-quote.md) fixes AC-10, TYP-03
 

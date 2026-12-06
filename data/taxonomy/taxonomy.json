@@ -4086,6 +4086,13 @@
         "hero"
       ],
       "axis": null
+    },
+    "LAY-09": {
+      "categories": [
+        "hero",
+        "testimonial"
+      ],
+      "axis": null
     }
   },
   "gaps": [],

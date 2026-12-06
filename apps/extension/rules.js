@@ -367,5 +367,9 @@ window.__tasterRules = {
  "LAY-08": {
   "name": "Wide photo shrunk into half of a split hero",
   "severity": "medium"
+ },
+ "LAY-09": {
+  "name": "Trust strip pushed below the first screen",
+  "severity": "medium"
  }
 };

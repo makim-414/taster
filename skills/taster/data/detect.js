@@ -2174,7 +2174,7 @@
       if (moving.length) moving.slice(0, 5).forEach(function (it) { add('MOT-07', it.el, { movingElements: moving.length, reducedMotionRule: false }); });
     };
 
-    // ------------------------------------------------ quality rules (MOT-08, RSP-07, CMP-12, KO-12, LAY-07, MOT-09, KO-13, CPY-03, KO-14, KO-15, LAY-08)
+    // ------------------------------------------------ quality rules (MOT-08, RSP-07, CMP-12, KO-12, LAY-07, MOT-09, KO-13, CPY-03, KO-14, KO-15, LAY-08, LAY-09)
     // A :hover rule that moves the element, outside an @media (hover: hover) block: on touch the hover sticks after a tap,
     // and on a desktop the card slides away from the pointer that is about to click it.
     var MOVE_PROPS = ['transform', 'translate', 'scale', 'top', 'bottom', 'marginTop', 'marginBottom'];
@@ -2434,6 +2434,92 @@
       add('LAY-08', img, { widthShare: rn(share, 2), fileAspect: rn(img.naturalWidth / img.naturalHeight, 2), heading: sel(head.el) });
     };
 
+    // A strip of certification marks or client and partner logos that the page puts below the first screen. Desktop
+    // pages only (1024px and up): on a phone every band wraps and falls below the fold. A mark is a small image, inline
+    // svg or empty background box. A strip is the smallest box around four or more marks in one or two rows that holds
+    // little text and at most one heading, and is named as a trust band by its class, id, aria-label, text, the marks'
+    // alt text and file names, or the heading and label beside it: cert, award, patent, client, partner, brand logos,
+    // trusted by, or the Korean words for certification, award, patent, client company, partner company, partner and
+    // trading partner. Footers, navigation and dialogs are left out. A page with any such strip in the first screen
+    // is left alone; otherwise the topmost strip is reported when it starts at or below the bottom of the viewport.
+    var TRUST_RE = /(^|[^a-z])(cert|certif\w*|accredit\w*|awards?|patents?|clients?|partners?|brand[-_ ]?logos?|trusted[-_ ]by)([^a-z]|$)|\uC778\uC99D|\uC218\uC0C1|\uD2B9\uD5C8|\uACE0\uAC1D\uC0AC|\uD611\uB825\uC0AC|\uD30C\uD2B8\uB108|\uAC70\uB798\uCC98/i;
+    R['LAY-09'] = function () {
+      if (vw < 1024) return;
+      var skipSel = 'footer,[role="contentinfo"],nav,[role="navigation"],[role="dialog"],dialog,[aria-hidden="true"],[class*="footer" i],[id*="footer" i],' + CONSENT_SEL;
+      var isMark = function (it) {
+        var w = it.r.w, h = it.r.h;
+        if (w < 32 || w > 260 || h < 16 || h > 140) return false;
+        if (it.el.closest(skipSel) || it.el.closest('button,[role="button"],select')) return false;
+        if (it.tag === 'img' || it.tag === 'svg') return true;
+        // An empty box drawn with a picture: a leaf with no text and a background image.
+        return !it.el.children.length && !norm(it.el.textContent) && /url\(/.test(it.cs.backgroundImage) && it.cs.backgroundImage.indexOf('gradient') < 0;
+      };
+      var marks = I.filter(isMark);
+      if (marks.length < 4) return;
+      var attrs = function (el) {
+        return [el.id, el.getAttribute('class'), el.getAttribute('aria-label'), el.getAttribute('data-name')].filter(Boolean).join(' ');
+      };
+      // Candidate boxes: each mark's ancestors, up to five levels, never the page's own body or main.
+      var cand = new Set();
+      marks.forEach(function (m) {
+        var a = m.el.parentElement;
+        for (var lv = 0; a && a !== document.body && a.tagName !== 'MAIN' && a !== document.documentElement && lv < 5; a = a.parentElement, lv++) cand.add(a);
+      });
+      var depth = function (el) { var d = 0; for (var a = el; a.parentElement; a = a.parentElement) d++; return d; };
+      var boxes = Array.from(cand).filter(function (c) { return M.has(c); }).sort(function (a, b) { return depth(b) - depth(a); });
+      var chosen = [];
+      boxes.forEach(function (c) {
+        if (chosen.some(function (o) { return o.el.contains(c) || c.contains(o.el); })) return;
+        var inside = marks.filter(function (m) { return c.contains(m.el); });
+        if (inside.length < 4) return;
+        var cit = M.get(c);
+        if (cit.r.h > 280) return;
+        if (c.querySelectorAll('h1,h2,h3,h4,h5,h6').length > 1) return;
+        if (norm(c.textContent).length > 400) return;
+        // One or two rows: marks whose tops are within 60% of a mark's height share a row.
+        var tops = inside.map(function (m) { return m.r.t; }).sort(function (a, b) { return a - b; });
+        var rows = 1, rowTop = tops[0];
+        tops.forEach(function (t) { if (t - rowTop > Math.max(12, Math.min.apply(null, inside.map(function (m) { return m.r.h; })) * 0.6)) { rows++; rowTop = t; } });
+        if (rows > 2) return;
+        chosen.push({ el: c, marks: inside, rows: rows });
+      });
+      // The words that name the strip.
+      var strips = [];
+      chosen.forEach(function (s) {
+        var hay = [], c = s.el;
+        s.marks.forEach(function (m) {
+          hay.push(m.el.getAttribute('alt'), m.el.getAttribute('title'), m.el.getAttribute('aria-label'));
+          var src = m.el.getAttribute('src') || '';
+          if (!/^data:/i.test(src)) hay.push(src.split(/[?#]/)[0].split('/').pop());
+        });
+        hay.push(norm(c.textContent).slice(0, 300));
+        var a = c;
+        for (var lv = 0; a && a !== document.body && a.tagName !== 'MAIN' && lv < 4; a = a.parentElement, lv++) {
+          hay.push(attrs(a));
+          var prev = a.previousElementSibling;
+          if (prev && norm(prev.textContent).length <= 80) hay.push(norm(prev.textContent));
+          // A heading inside a box of band size is that band's label; a taller box holds other sections too.
+          var ait = M.get(a);
+          if (ait && ait.r.h <= 420) {
+            var hd = a.querySelector('h1,h2,h3,h4,h5,h6');
+            if (hd && norm(hd.textContent).length <= 80) hay.push(norm(hd.textContent));
+          }
+        }
+        var text = hay.filter(Boolean).join(' ').replace(/([a-z])([A-Z])/g, '$1 $2');
+        var hit = text.match(TRUST_RE);
+        if (!hit) return;
+        s.top = M.get(c).r.t + window.scrollY;
+        s.word = hit[0].replace(/^[^a-z\uAC00-\uD7AF]|[^a-z\uAC00-\uD7AF]$/gi, '').toLowerCase();
+        strips.push(s);
+      });
+      if (!strips.length) return;
+      // A strip in the first screen is where the page keeps it: nothing to report.
+      if (strips.some(function (s) { return s.top < vh; })) return;
+      strips.sort(function (a, b) { return a.top - b.top; });
+      var s = strips[0];
+      add('LAY-09', s.el, { topPx: Math.round(s.top), viewportHeight: vh, marks: s.marks.length, rows: s.rows, word: s.word });
+    };
+
     // Identifiers shown to the reader: SCREAMING_SNAKE codes, snake_case keys and camelCase field names outside code.
     var MACHINE = /(^|[^\w/.@-])([A-Z][A-Z0-9]{1,}(?:_[A-Z0-9]+)+|[a-z]{2,}(?:_[a-z0-9]+)+|[a-z]{2,}[A-Z][a-z]+(?:[A-Z][a-z]+)*)(?=$|[^\w/.@-])/;
     R['CPY-03'] = function () {
@@ -2454,7 +2540,7 @@
       'LAY-06', 'CMP-01', 'CMP-02', 'CMP-03', 'CMP-04', 'CMP-05', 'CMP-06', 'CMP-07', 'CMP-09', 'CMP-10', 'CMP-11',
       'BG-01', 'ICO-01', 'ICO-02', 'ICO-03', 'ICO-04', 'MOT-01', 'MOT-02', 'MOT-03', 'MOT-04', 'MOT-05', 'MOT-06', 'MOT-07', 'MOT-08', 'MOT-09', 'CPY-01', 'KO-01', 'KO-02', 'KO-03', 'KO-04', 'KO-05', 'KO-06', 'KO-07',
       'KO-08', 'KO-09', 'KO-10', 'KO-11',
-      'RSP-01', 'RSP-02', 'RSP-03', 'RSP-04', 'RSP-05', 'RSP-06', 'RSP-07', 'COL-08', 'CPY-02', 'CPY-03', 'CMP-12', 'LAY-07', 'KO-12', 'KO-13', 'CMP-13', 'KO-14', 'KO-15', 'LAY-08'
+      'RSP-01', 'RSP-02', 'RSP-03', 'RSP-04', 'RSP-05', 'RSP-06', 'RSP-07', 'COL-08', 'CPY-02', 'CPY-03', 'CMP-12', 'LAY-07', 'KO-12', 'KO-13', 'CMP-13', 'KO-14', 'KO-15', 'LAY-08', 'LAY-09'
     ];
     var want = options.rules;
     if (want) {
