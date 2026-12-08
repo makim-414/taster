@@ -105,7 +105,7 @@ export function CardFan({
                 onClick={() => go(i)}
                 className="group grid min-h-11 min-w-11 place-items-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring desk:min-h-6 desk:min-w-6"
               >
-                <span className={cn('block h-2 rounded-full transition-all duration-press', i === index ? 'w-5 bg-text' : 'w-2 bg-border group-hover:bg-text-muted')} />
+                <span className={cn('block h-2 rounded-full transition-[width,background-color] duration-press', i === index ? 'w-5 bg-text' : 'w-2 bg-border group-hover:bg-text-muted')} />
               </button>
             ))}
           </div>

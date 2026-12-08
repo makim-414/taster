@@ -1054,6 +1054,7 @@ export function Sections() {
       <Section id="marketing/phone-scroll-hero" title="Phone scroll hero">
         <PhoneScrollHero
           travel={0.8}
+          viewHeight="40rem"
           title="Your books, closed on Tuesday."
           description="Scroll: the phone stands up and climbs over the headline."
           actions={<><Button>Start a free month</Button><Button variant="ghost">See a close</Button></>}

@@ -18,20 +18,22 @@ export interface PhoneScrollHeroProps extends Omit<React.HTMLAttributes<HTMLElem
   actions?: React.ReactNode
   /** The phone's screen: an image of your app or live markup. Sized to fill a 9 by 19.5 screen. */
   screen: React.ReactNode
-  /** How many viewport heights the hero stays pinned while the phone climbs. Default 1.2. */
+  /** How many view heights the hero stays pinned while the phone climbs. Default 1.2. */
   travel?: number
+  /** Height of the pinned view, any CSS length. Default 100svh. Use a fixed length inside a frame that sizes itself to its content. */
+  viewHeight?: string
 }
 
 const CSS = `
 .dsg-phero{position:relative}
-.dsg-phero-pin{position:sticky;top:0;height:100svh;min-height:36rem;overflow:hidden;display:flex;flex-direction:column;align-items:center;perspective:1400px}
+.dsg-phero-pin{position:sticky;top:0;height:var(--vh);min-height:36rem;overflow:hidden;display:flex;flex-direction:column;align-items:center;perspective:1400px}
 .dsg-phero-copy{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:var(--sp-4);max-width:44rem;padding:clamp(var(--sp-12),10vh,var(--sp-16)) var(--sp-4) 0;text-align:center;opacity:calc(1 - clamp(0, (var(--p, 0) - .45) * 2.4, 1))}
 .dsg-phero-title{margin:0;font-size:clamp(var(--t-h1),5.2vw,calc(var(--t-display)*1.5));line-height:var(--lh-tight);font-weight:var(--w-semi);color:var(--text);text-wrap:balance}
 .dsg-phero-text{margin:0;font-size:var(--t-title);line-height:var(--lh-normal);color:var(--text-muted);text-wrap:pretty}
 .dsg-phero-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--sp-3)}
 .dsg-phero-device{position:absolute;left:50%;top:0;z-index:2;width:min(19rem,62vw);aspect-ratio:9/19.5;padding:10px;border-radius:calc(var(--r-4xl) * 1.4);background:var(--text);box-shadow:var(--sh-pop);
   transform-origin:50% 0;
-  transform:translate(-50%, calc((1 - var(--p, 0)) * 62svh + 8svh)) rotateX(calc((1 - var(--p, 0)) * 52deg)) scale(calc(.88 + var(--p, 0) * .12))}
+  transform:translate(-50%, calc((1 - var(--p, 0)) * var(--vh) * .62 + var(--vh) * .08)) rotateX(calc((1 - var(--p, 0)) * 52deg)) scale(calc(.88 + var(--p, 0) * .12))}
 .dsg-phero-screen{position:relative;width:100%;height:100%;overflow:hidden;border-radius:var(--r-4xl);background:var(--bg)}
 .dsg-phero-screen > img{display:block;width:100%;height:100%;object-fit:cover}
 @media (prefers-reduced-motion:reduce){
@@ -42,7 +44,7 @@ const CSS = `
 }
 `
 
-export function PhoneScrollHero({ title, description, actions, screen, travel = 1.2, className, style, ...rest }: PhoneScrollHeroProps) {
+export function PhoneScrollHero({ title, description, actions, screen, travel = 1.2, viewHeight = '100svh', className, style, ...rest }: PhoneScrollHeroProps) {
   useStyleOnce('dsg-phero', CSS)
   const root = React.useRef<HTMLElement>(null)
   const reduce = useReducedMotion()
@@ -54,7 +56,8 @@ export function PhoneScrollHero({ title, description, actions, screen, travel = 
     const read = () => {
       raf = 0
       const r = el.getBoundingClientRect()
-      const span = Math.max(1, r.height - window.innerHeight)
+      const pin = el.firstElementChild as HTMLElement | null
+      const span = Math.max(1, r.height - (pin?.offsetHeight ?? window.innerHeight))
       const p = Math.max(0, Math.min(1, -r.top / span))
       el.style.setProperty('--p', p.toFixed(4))
     }
@@ -73,7 +76,7 @@ export function PhoneScrollHero({ title, description, actions, screen, travel = 
     <section
       ref={root}
       className={cn('dsg-phero', className)}
-      style={{ ...style, height: reduce ? undefined : `${(1 + Math.max(0.4, travel)) * 100}svh` }}
+      style={{ ...style, ['--vh' as string]: viewHeight, height: reduce ? undefined : `calc(${viewHeight} * ${1 + Math.max(0.4, travel)})` }}
       {...rest}
     >
       <div className="dsg-phero-pin">
