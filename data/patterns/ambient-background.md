@@ -5,7 +5,7 @@ category: motion-particle
 uses: [set-the-mood]
 surfaces: [landing, auth-onboarding]
 replaces: [BG-01, COL-01, COL-03]
-components: [motion/mesh-drift, motion/point-field, motion/light-beams, motion/lamp-glow, motion/band-shader, scene/noise-orb, scene/ridge-terrain]
+components: [motion/mesh-drift, motion/point-field, motion/light-beams, motion/lamp-glow, motion/band-shader, scene/noise-orb, scene/ridge-terrain, motion/dot-morph]
 inspiration: [https://blog.maximeheckel.com/posts/the-magical-world-of-particles-with-react-three-fiber-and-shaders/, https://21st.dev/@admin_5eaa986a/components/dark-mono, https://21st.dev/@manuarora700/components/lamp, https://21st.dev/@designali-in/components/shader-animation, https://21st.dev/@dhileepkumargm/components/anomalous-matter-hero, https://21st.dev/@dhileepkumargm/components/mountain-scene]
 status: stable
 ---

@@ -1874,6 +1874,103 @@
       "deps": [],
       "license": "MIT",
       "credit": null
+    },
+    {
+      "id": "motion/dot-morph",
+      "file": "src/motion/dot-morph.tsx",
+      "category": "motion-particle",
+      "patterns": [
+        "ambient-background",
+        "hero-effect-catalogue"
+      ],
+      "deps": [],
+      "license": "MIT",
+      "credit": "Written for this registry; idea from Dotted Grid by hyperiux on 21st.dev, https://21st.dev/@hyperiux/components/dotted-grid, license not confirmed (no code taken)"
+    },
+    {
+      "id": "motion/circuit-trace",
+      "file": "src/motion/circuit-trace.tsx",
+      "category": "motion-particle",
+      "patterns": [
+        "connection-diagram",
+        "hero-effect-catalogue"
+      ],
+      "deps": [],
+      "license": "MIT",
+      "credit": "Written for this registry; idea from Circuit Board by harshjadhavconnect on 21st.dev, https://21st.dev/@harshjadhavconnect/components/circuit-board, license not confirmed (no code taken)"
+    },
+    {
+      "id": "scene/halo-ring",
+      "file": "src/scene/halo-ring.tsx",
+      "category": "3d",
+      "patterns": [
+        "hero-effect-catalogue",
+        "webgl-scene"
+      ],
+      "deps": [],
+      "license": "MIT",
+      "credit": "Written for this registry; idea from Halo Ring Hero by kedhareswer on 21st.dev, https://21st.dev/@kedhareswer/components/halo-ring-hero, license not confirmed (no code taken)"
+    },
+    {
+      "id": "media/card-fan",
+      "file": "src/media/card-fan.tsx",
+      "category": "media-gallery",
+      "patterns": [
+        "focus-card-carousel",
+        "hero-effect-catalogue"
+      ],
+      "deps": [],
+      "license": "MIT",
+      "credit": "Written for this registry; idea from Card Fan Carousel by aayush-duhan on 21st.dev, https://21st.dev/@aayush-duhan/components/card-fan-carousel, license not confirmed (no code taken)"
+    },
+    {
+      "id": "media/squeeze-carousel",
+      "file": "src/media/squeeze-carousel.tsx",
+      "category": "media-gallery",
+      "patterns": [
+        "focus-card-carousel",
+        "hero-effect-catalogue"
+      ],
+      "deps": [],
+      "license": "MIT",
+      "credit": "Written for this registry; idea from Squeeze Carousel by yura on 21st.dev, https://21st.dev/@yura/components/carousel-squeeze, license not confirmed (no code taken)"
+    },
+    {
+      "id": "media/scroll-gallery",
+      "file": "src/media/scroll-gallery.tsx",
+      "category": "media-gallery",
+      "patterns": [
+        "hero-effect-catalogue",
+        "scroll-driven-product-hero"
+      ],
+      "deps": [],
+      "license": "MIT",
+      "credit": "Written for this registry; idea from Scroll Gallery by soralabs on 21st.dev, https://21st.dev/@soralabs/components/scroll-gallery, license not confirmed (no code taken)"
+    },
+    {
+      "id": "marketing/phone-scroll-hero",
+      "file": "src/marketing/phone-scroll-hero.tsx",
+      "category": "hero",
+      "patterns": [
+        "hero-effect-catalogue",
+        "scroll-driven-product-hero"
+      ],
+      "deps": [],
+      "license": "MIT",
+      "credit": "Written for this registry; idea from Phone Scroll Hero by ruixen.ui on 21st.dev, https://21st.dev/@ruixen.ui/components/phone-scroll-hero, license not confirmed (no code taken)"
+    },
+    {
+      "id": "marketing/marquee-hero",
+      "file": "src/marketing/marquee-hero.tsx",
+      "category": "hero",
+      "patterns": [
+        "animated-text",
+        "hero-effect-catalogue",
+        "marquee-band"
+      ],
+      "deps": [],
+      "license": "MIT",
+      "credit": "Written for this registry; idea from Animated Marquee Hero (hero-3) by ravikatiyar162 on 21st.dev, https://21st.dev/@ravikatiyar162/components/hero-3, license not confirmed (no code taken)"
     }
   ]
 }

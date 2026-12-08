@@ -70,6 +70,14 @@ import {
   BandShader,
   PasswordField,
   DEFAULT_PASSWORD_RULES,
+  DotMorph,
+  CircuitTrace,
+  HaloRing,
+  CardFan,
+  SqueezeCarousel,
+  ScrollGallery,
+  PhoneScrollHero,
+  MarqueeHero,
 } from '../../src'
 import { AppSections } from './sections-app'
 import { ONLY } from './stage'
@@ -990,6 +998,88 @@ export function Sections() {
             </div>
           </div>
         </div>
+      </Section>
+
+
+      <Section id="motion/dot-morph" title="Dot morph">
+        <DotMorph className="flex h-[28rem] items-center rounded-card border border-border bg-bg px-6 sm:px-12">
+          <div className="max-w-md">
+            <h3 className="text-balance text-h1 font-semibold leading-tight text-text sm:text-display">One shape at a time</h3>
+            <p className="mt-3 text-body text-text-muted">The grid fills the hero; the picked dots take the brand color.</p>
+          </div>
+        </DotMorph>
+      </Section>
+
+
+      <Section id="motion/circuit-trace" title="Circuit trace">
+        <CircuitTrace className="h-80 rounded-card border border-border bg-bg" />
+      </Section>
+
+
+      <Section id="scene/halo-ring" title="Halo ring">
+        <div className="grid grid-cols-1 items-center gap-6 overflow-hidden rounded-card border border-border bg-bg md:grid-cols-[2fr_3fr]">
+          <div className="p-6 sm:p-10">
+            <h3 className="text-balance text-h1 font-semibold leading-tight text-text">Every project, in the round</h3>
+            <p className="mt-3 text-body text-text-muted">Drag the ring or use the arrow keys after focusing it.</p>
+          </div>
+          <HaloRing className="h-80 sm:h-[26rem]" images={SCENES.map((src) => ({ src, alt: '' }))} label="Sample projects" />
+        </div>
+      </Section>
+
+
+      <Section id="media/card-fan" title="Card fan">
+        <CardFan
+          cards={SCENES.map((src, i) => ({ src, alt: `Sample landscape ${i + 1}`, caption: ['North ridge', 'Evening field', 'Dune light', 'Harbor fog', 'Valley morning'][i] }))}
+        />
+      </Section>
+
+
+      <Section id="media/squeeze-carousel" title="Squeeze carousel">
+        <SqueezeCarousel
+          panels={['Ridge', 'Field', 'Dunes', 'Harbor', 'Valley'].map((title, i) => ({
+            src: SCENES[i], alt: '', title, description: 'One wide picture at a time; the rest wait as strips.',
+          }))}
+        />
+      </Section>
+
+
+      <Section id="media/scroll-gallery" title="Scroll gallery">
+        <ScrollGallery
+          viewHeight="32rem"
+          slides={['Ridge', 'Field', 'Dunes'].map((title, i) => ({ src: SCENES[i], alt: `Sample landscape ${i + 1}`, title, note: 'Scroll to wipe to the next picture.' }))}
+        />
+      </Section>
+
+
+      <Section id="marketing/phone-scroll-hero" title="Phone scroll hero">
+        <PhoneScrollHero
+          travel={0.8}
+          title="Your books, closed on Tuesday."
+          description="Scroll: the phone stands up and climbs over the headline."
+          actions={<><Button>Start a free month</Button><Button variant="ghost">See a close</Button></>}
+          screen={
+            <div className="flex h-full flex-col gap-2 p-4 text-left">
+              <p className="text-caption text-text-muted">March close</p>
+              <p className="text-h2 font-semibold tabular-nums text-text">94%</p>
+              {['Bank feeds', 'Card spend', 'Payroll', 'Accruals', 'Report'].map((row, i) => (
+                <div key={row} className="flex items-center justify-between border-b border-border py-2 text-sm text-text">
+                  <span>{row}</span>
+                  <span className="tabular-nums text-text-muted">{i < 4 ? 'Done' : 'Open'}</span>
+                </div>
+              ))}
+            </div>
+          }
+        />
+      </Section>
+
+
+      <Section id="marketing/marquee-hero" title="Marquee hero">
+        <MarqueeHero
+          title="Made by hand, shown in full"
+          description="A headline whose words rise in, over a band of real work that never ends."
+          actions={<><Button>See the work</Button><Button variant="ghost">Book a visit</Button></>}
+          images={[...SCENES, ...SCENES].map((src) => ({ src, alt: '' }))}
+        />
       </Section>
 
 
