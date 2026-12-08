@@ -43,6 +43,45 @@
     "summary": "One short headline, one plain sentence of support and one action. No announcement pill above it, no all-caps kicker, no whole paragraph set as a headline."
   },
   {
+    "id": "hero-effect-catalogue",
+    "name": "Hero effect catalogue",
+    "category": "hero",
+    "uses": [
+      "introduce-the-product",
+      "set-the-mood"
+    ],
+    "surfaces": [
+      "landing"
+    ],
+    "replaces": [
+      "BG-01",
+      "MOT-01"
+    ],
+    "components": [
+      "motion/light-beams",
+      "motion/lamp-glow",
+      "motion/band-shader",
+      "motion/point-field",
+      "motion/mesh-drift",
+      "scene/noise-orb",
+      "scene/ridge-terrain",
+      "scene/point-globe",
+      "motion/wireframe-form",
+      "marketing/topo-hero",
+      "blocks/curved-stream-hero",
+      "marketing/photo-hero",
+      "blocks/banner-hero",
+      "marketing/product-hero",
+      "motion/text-reveal",
+      "motion/text-scramble",
+      "motion/gooey-text",
+      "motion/typewriter",
+      "motion/scroll-enter",
+      "motion/marquee"
+    ],
+    "summary": "The registry's hero effects sorted into seven kinds (light, points, 3D and wire, moving photo, type in motion, scroll staging, moving band), each with the trades it suits, the hero layout to pair it with and three strengths, full-bleed by default when the motion axis is standard or above."
+  },
+  {
     "id": "photo-led-hero",
     "name": "Photo-led hero",
     "category": "hero",

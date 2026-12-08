@@ -7,7 +7,7 @@ history.
 
 A site with more than one page is rebuilt one screen at a time ([screens.md](screens.md)): absorb the brand first,
 plan the screens with `plan_screens`, and take each screen through the steps below only after the builder approved
-its proposal. Steps 5 and 6 are what you propose; step 7 is the check `plan_update` runs.
+its proposal. Steps 5, 5b and 6 are what you propose; step 7 is the check `plan_update` runs.
 
 ## 0. Confirm it is theirs
 
@@ -71,7 +71,8 @@ touch; it may advance on its own only with a pause button, and never under `pref
 Follow the original's structure. The rebuild keeps the original's sections in their order and its own pictures in
 the places they had; it changes how they look, not what the page is made of. Do not invent a new hero (a different
 photo, a card of facts laid over the picture, a split layout the original did not have) where the original had one
-of its own; propose that as a change to the owner instead. A small card of facts floating over the hero photo is a
+of its own; propose that as a change to the owner instead. Giving the original hero an effect
+(step 5b) is not a new hero: it keeps the copy, the photos and the order, and changes how they look. A small card of facts floating over the hero photo is a
 generated look of its own (CMP-13): put those facts in the text. A wide photo that ran across the original's whole hero
 stays across the whole hero, with the text on a card over it; shrunk into one half of a split hero it is LAY-08. On a
 Korean page keep the headline in a sans and under 48px (KO-14, KO-15): a serif headline at that size is the first thing
@@ -99,6 +100,27 @@ Do not carry icons over either. Sort each one into its slot with `data/patterns/
 explanatory, identity, data marker, no icon) and keep only those whose slot test passes, drawn from one set. The
 logo and partner marks stay as the owner's files.
 
+## 5b. Give the hero its effect
+
+The original's hero keeps its words, its photos and its place at the top; what the rebuild changes is how it looks,
+and a hero rebuilt as a photo, a title and a button looks generated even when every rule is at zero. Open
+`data/patterns/hero-effect-catalogue.md` (`get_pattern { id: "hero-effect-catalogue" }`), which sorts the registry's
+effect parts into seven kinds: light, points and fields, 3D and wire, moving photo, type in motion, scroll staging and
+moving band.
+
+1. Pick three kinds that fit the owner's trade and the system's tone, and build the hero three times with the same
+   copy and the owner's own pictures: one draft per kind. Moving photo keeps the original picture and moves it (a slow
+   zoom with a passing light, a curved stream of the owner's photos); the other kinds sit behind or beside the
+   original's copy and pictures, they do not replace them. Three drafts that only move the headline are not a choice.
+2. Show the three drafts with the original's hero beside them and let the owner pick by eye ([choose.md](choose.md)).
+3. Set the strength from the system's `motion` axis: at `standard` or above, `full-bleed` by default, the effect filling
+   the hero and colored from the brand; `quiet` only when the owner asks or the hero carries a form.
+4. Keep, at every strength, the copy on a scrim at 4.5:1 or more, the loop stopped off screen, and one still frame under
+   `prefers-reduced-motion: reduce`.
+
+A carousel hero keeps every slide (step 4); the effect goes on the carousel's frame or on each slide's picture, never
+in place of the slides.
+
 ## 6. Choose where it will live
 
 Ask once: "Where should the new site live?" If the user has no preference, build:
@@ -121,7 +143,8 @@ the owner's file. One accent color at most.
    on purpose, why, and the owner's OK. On a plan, `plan_update`'s check runs the carousel part itself and refuses
    the screen while slides are missing (`content:slides`), unless the owner accepted it.
 3. Report: the two captures side by side at each width, the rules cleared, the content kept (for example "14 of 14
-   headings and actions kept, 5 of 5 slides kept"), the claims you flagged, and what you could not check.
+   headings and actions kept, 5 of 5 slides kept"), the hero effect kind and strength the owner picked, the claims you
+   flagged, and what you could not check.
 
 ## 8. The next screen
 

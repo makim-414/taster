@@ -5,7 +5,7 @@ category: motion-particle
 uses: [set-the-mood, prove-trust]
 surfaces: [landing]
 replaces: []
-components: [motion/marquee, marketing/index-testimonial]
+components: [motion/marquee, marketing/index-testimonial, marketing/marquee-hero]
 inspiration: [https://magicui.design/docs/components/marquee]
 status: stable
 ---

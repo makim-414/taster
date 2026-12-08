@@ -5,7 +5,7 @@ category: hero
 uses: [introduce-the-product, show-when-things-happen]
 surfaces: [landing]
 replaces: [BG-01, MOT-01]
-components: []
+components: [media/scroll-gallery, marketing/phone-scroll-hero]
 inspiration: [https://21st.dev/@ruixen.ui/components/tilted-grid-hero, https://21st.dev/@ruixen.ui/components/phone-scroll-hero]
 status: draft
 ---

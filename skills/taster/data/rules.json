@@ -2630,6 +2630,7 @@
         "ambient-background",
         "brand-wire-form",
         "curved-image-stream-hero",
+        "hero-effect-catalogue",
         "photo-led-hero",
         "plain-section-surface",
         "scroll-driven-product-hero",
@@ -2837,6 +2838,7 @@
       "fix_patterns": [
         "animated-text",
         "count-up-number",
+        "hero-effect-catalogue",
         "logo-draw-splash",
         "scroll-driven-product-hero",
         "scroll-reveal-wrapper",

@@ -5,7 +5,7 @@ category: feature-section
 uses: [explain-features, show-relationships, prove-trust]
 surfaces: [landing, dashboard]
 replaces: [AC-11, ICO-01, LAY-02]
-components: []
+components: [motion/circuit-trace]
 inspiration: [https://21st.dev/@efferd/components/integrations-4-2]
 status: draft
 ---

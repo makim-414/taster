@@ -5,7 +5,7 @@ to install and no other CLI to set up: `add` copies the files a component needs 
 components are styled with Tailwind classes that `tailwind-preset.cjs` maps to the tokens, so your app
 needs Tailwind CSS (v3 or v4) with that preset ([Tailwind](#tailwind)).
 
-152 components, one of them the keyboard hook `blocks/use-hotkeys`, MIT licensed. Every entry is listed in
+160 components, one of them the keyboard hook `blocks/use-hotkeys`, MIT licensed. Every entry is listed in
 `registry.json` with its file, category, npm dependencies and credit.
 
 ## Add a component to your app
@@ -115,8 +115,10 @@ weight (rule ICO-03). To switch sets, edit `HOST` and `ICON_STROKE` in that one 
    `marketing/step-showcase`, `marketing/workflow-section` (its particle orb stops),
    `blocks/appearance-picker`, `blocks/banner-hero`, `blocks/citations`,
    `blocks/curved-stream-hero`, `blocks/location-expand`, `blocks/spotlight-card`, `content/prose`, `content/article` (which
-   also needs `content/prose`), `media/snap-carousel`, `marketing/index-testimonial`, `marketing/topo-hero`, `chat/tool-call`,
-   `chat/agent-status`, `scene/point-globe`, `scene/noise-orb` and `scene/ridge-terrain`. `blocks/skeleton` pulses only under `motion-safe`.
+   also needs `content/prose`), `media/snap-carousel`, `media/card-fan`, `media/squeeze-carousel`, `media/scroll-gallery`,
+   `marketing/index-testimonial`, `marketing/topo-hero`, `marketing/phone-scroll-hero`, `marketing/marquee-hero` (which also
+   needs `motion/marquee` and `motion/text-reveal`), `chat/tool-call`, `chat/agent-status`, `scene/point-globe`,
+   `scene/noise-orb`, `scene/ridge-terrain` and `scene/halo-ring`. `blocks/skeleton` pulses only under `motion-safe`.
 7. The page section, content, media, commerce, chat and scene components (`marketing/*`,
    `content/*`, `media/*`, `commerce/*`, `chat/*`, `scene/*`) have no npm dependency and draw their
    own small line glyphs inline. `marketing/photo-hero`, `media/before-after` and

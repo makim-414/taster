@@ -5,7 +5,7 @@ category: motion-particle
 uses: [emphasize-text]
 surfaces: [landing]
 replaces: [COL-04, MOT-01, TYP-03]
-components: [motion/text-reveal, motion/typewriter, motion/gooey-text, motion/text-scramble]
+components: [motion/text-reveal, motion/typewriter, motion/gooey-text, motion/text-scramble, marketing/marquee-hero]
 inspiration: [https://21st.dev/@dillionverma/components/text-reveal, https://21st.dev/@kapishdima/components/marker-highlight, https://21st.dev/@victorwelander/components/gooey-text-morphing, https://motion-primitives.com/docs/text-scramble]
 status: draft
 ---

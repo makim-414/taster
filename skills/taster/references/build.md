@@ -23,8 +23,23 @@ Tell the builder. Save `taster.system.json` and `theme.css`; every screen loads 
 ## 2b. List the uses in order
 
 Read the `uses` in the taxonomy and pick the ones this screen must serve, in reading order. A landing page is
-usually: introduce the product, show how it works, prove trust, compare plans, answer doubts, ask for the action.
-A dashboard is usually: show one number, show a trend, compare items, act on a row.
+usually: set the mood and introduce the product (the hero), show how it works, prove trust, compare plans, answer
+doubts, ask for the action. A dashboard is usually: show one number, show a trend, compare items, act on a row.
+
+On a landing page the hero comes first, and its effect is chosen before its layout. Open
+`data/patterns/hero-effect-catalogue.md` (`get_pattern { id: "hero-effect-catalogue" }`): it sorts the registry's
+effect parts into seven kinds (light, points and fields, 3D and wire, moving photo, type in motion, scroll staging,
+moving band), each with the trades and tones it suits and the hero layout it pairs with.
+
+1. Pick three kinds that fit the product and the tone the builder chose, and build three hero drafts, one per kind,
+   with the same headline and the builder's real content. Three drafts that differ only in where the headline sits
+   are not three options.
+2. Show the three by eye ([choose.md](choose.md)) and let the builder pick one, or ask for a mix.
+3. Set the strength. When the system's `motion` axis is `standard` or above, start at `full-bleed`: the effect fills
+   the whole hero and changes its look, colored from `--brand`. Step down to `standard` or `quiet` only when the builder
+   asks or the hero carries a form or dense copy. With `motion` at `still` or `minimal`, `quiet` is the most.
+4. At every strength the copy sits on a scrim at 4.5:1 or more against the brightest frame, the loop stops off screen
+   and in a hidden tab, and `prefers-reduced-motion: reduce` draws one finished still frame.
 
 ## 3. Pick one pattern per use
 
