@@ -5,8 +5,8 @@ category: chart-kpi
 uses: [show-one-number, compare-values]
 surfaces: [dashboard]
 replaces: [AC-08]
-components: [blocks/progress, blocks/meter]
-inspiration: []
+components: [blocks/progress, blocks/meter, blocks/gauge]
+inspiration: [https://21st.dev/@designali-in/components/gauge-1]
 status: stable
 ---
 
@@ -68,6 +68,8 @@ import { Progress } from './blocks/progress'
 ```
 
 `Progress` clamps to 0 to 100, prints the rounded percent, and sets the ARIA attributes. For an absolute value ("68 GB of 100 GB"), compute `value = used / max * 100` and put the absolute text in `label`.
+
+For the half ring variant, `Gauge` (`blocks/gauge`) draws the scale as ticks, lights them up to the value and marks a threshold with a longer tick; it is a `role="meter"` with the value in words.
 
 ## Tokens
 

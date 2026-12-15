@@ -5,8 +5,8 @@ category: timeline-stepper
 uses: [show-when-things-happen]
 surfaces: [app, editorial]
 replaces: []
-components: [blocks/activity-feed]
-inspiration: []
+components: [blocks/activity-feed, blocks/roadmap-timeline]
+inspiration: [https://21st.dev/@hyperiux/components/timeline]
 status: stable
 ---
 
@@ -75,6 +75,8 @@ function Timeline({ entries }: { entries: Entry[] }) {
   )
 }
 ```
+
+For a roadmap by quarter, `RoadmapTimeline` (`blocks/roadmap-timeline`) lays the periods side by side on one line from the md breakpoint and turns into this vertical timeline below it.
 
 ## Tokens
 

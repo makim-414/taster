@@ -148,6 +148,10 @@ const cases = {
   'marketing/split-form-hero': (u) =>
     h(R.SplitFormHero, { title: 'T', lead: 'L', field: { label: 'Email' }, submitLabel: 'Send', action: u, aside: 'A' }),
   'media/snap-carousel': (u) => h(R.SnapCarousel, { label: 'L', items: [{ id: 'a', image: img, title: 'T', href: u }] }),
+  'blocks/linked-stat': (u) => h(R.LinkedStat, { label: 'L', value: '1', href: u }),
+  'blocks/roadmap-timeline': (u) => h(R.RoadmapTimeline, { periods: [{ id: 'p', label: 'Q1', status: 'now', items: [{ id: 'a', title: 'T', href: u }] }] }),
+  'blocks/setup-checklist': (u) =>
+    h(R.SetupChecklist, { title: 'T', tasks: [{ id: 'a', title: 'A', done: false, action: { label: 'Go', href: u } }] }),
 }
 
 for (const [name, render] of Object.entries(cases)) {

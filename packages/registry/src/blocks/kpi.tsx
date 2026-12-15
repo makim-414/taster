@@ -53,6 +53,23 @@ function CaretIcon({ dir }: { dir: StatDeltaDir }) {
   )
 }
 
+/** The delta of a stat on its own (caret, a word for screen readers, the value), for cards that compose a stat. */
+export function StatDeltaText({ delta, className }: { delta: StatDelta; className?: string }) {
+  return (
+    <span
+      className={cn(
+        'inline-flex items-center gap-1 whitespace-nowrap tabular-nums',
+        delta.neutral ? 'text-text-muted' : DELTA_TONE[delta.dir],
+        className,
+      )}
+    >
+      <CaretIcon dir={delta.dir} />
+      <span className="sr-only">{DELTA_WORD[delta.dir]} </span>
+      {delta.value}
+    </span>
+  )
+}
+
 export const Stat = React.forwardRef<HTMLDivElement, StatProps>(
   ({ label, value, delta, sub, className, ...props }, ref) => (
     <div
@@ -64,18 +81,7 @@ export const Stat = React.forwardRef<HTMLDivElement, StatProps>(
       <div className="mt-2 text-h2 font-semibold tabular-nums tracking-[-0.02em]">{value}</div>
       {(delta || sub) && (
         <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
-          {delta && (
-            <span
-              className={cn(
-                'inline-flex items-center gap-1 whitespace-nowrap tabular-nums',
-                delta.neutral ? 'text-text-muted' : DELTA_TONE[delta.dir],
-              )}
-            >
-              <CaretIcon dir={delta.dir} />
-              <span className="sr-only">{DELTA_WORD[delta.dir]} </span>
-              {delta.value}
-            </span>
-          )}
+          {delta && <StatDeltaText delta={delta} />}
           {sub && <span className="whitespace-nowrap text-text-muted">{sub}</span>}
         </div>
       )}
