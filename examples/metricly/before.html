@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Metricly &mdash; Product analytics for startups</title>
+<meta name="description" content="Metricly is the product analytics dashboard built for startups. See activation, retention and revenue in one place, set up in an afternoon.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%234f46e5'/><path d='M7 22l6-7 5 4 7-9' stroke='white' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<style>
+  :root {
+    --bg: #fbfbfd;
+    --bg-alt: #f3f4f8;
+    --surface: #ffffff;
+    --text: #12131a;
+    --muted: #5b6072;
+    --border: #e4e6ee;
+    --brand: #4f46e5;
+    --brand-ink: #ffffff;
+    --brand-soft: #eef0ff;
+    --accent: #0ea47a;
+    --warn: #e0861a;
+    --chart-grid: #eceef4;
+    --shadow: 0 1px 2px rgba(18,19,26,.04), 0 12px 32px -12px rgba(18,19,26,.12);
+    --radius: 14px;
+    --max: 1160px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0c0d12;
+      --bg-alt: #12131a;
+      --surface: #171923;
+      --text: #eef0f6;
+      --muted: #9aa0b4;
+      --border: #262938;
+      --brand: #7c74ff;
+      --brand-ink: #0c0d12;
+      --brand-soft: #1d1b3a;
+      --accent: #2fcf9c;
+      --warn: #f2a54a;
+      --chart-grid: #232636;
+      --shadow: 0 1px 2px rgba(0,0,0,.3), 0 16px 40px -16px rgba(0,0,0,.6);
+    }
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; text-decoration: none; }
+  .wrap { max-width: var(--max); margin: 0 auto; padding: 0 24px; }
+  .num { font-variant-numeric: tabular-nums; }
+
+  /* Nav */
+  header.nav {
+    position: sticky; top: 0; z-index: 10;
+    background: color-mix(in srgb, var(--bg) 82%, transparent);
+    backdrop-filter: saturate(160%) blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-inner { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+  .logo { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; letter-spacing: -.01em; }
+  .logo svg { width: 28px; height: 28px; }
+  .nav-links { display: flex; gap: 28px; font-size: 15px; color: var(--muted); }
+  .nav-links a:hover { color: var(--text); }
+  .nav-cta { display: flex; gap: 10px; align-items: center; }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    font: inherit; font-weight: 600; font-size: 15px;
+    padding: 10px 18px; border-radius: 10px; border: 1px solid transparent;
+    cursor: pointer; transition: transform .12s ease, background .15s ease, border-color .15s ease;
+  }
+  .btn:active { transform: translateY(1px); }
+  .btn-primary { background: var(--brand); color: var(--brand-ink); }
+  .btn-primary:hover { background: color-mix(in srgb, var(--brand) 88%, var(--text)); }
+  .btn-ghost { border-color: var(--border); background: var(--surface); }
+  .btn-ghost:hover { border-color: color-mix(in srgb, var(--border) 50%, var(--muted)); }
+  .btn-lg { padding: 14px 22px; font-size: 16px; border-radius: 12px; }
+  .btn:focus-visible, a:focus-visible, summary:focus-visible, input:focus-visible {
+    outline: 2px solid var(--brand); outline-offset: 2px;
+  }
+
+  /* Hero */
+  .hero { padding: 88px 0 64px; text-align: center; position: relative; overflow: hidden; }
+  .hero::before {
+    content: ""; position: absolute; inset: -200px 0 auto 0; height: 600px; z-index: -1;
+    background: radial-gradient(600px 300px at 50% 40%, color-mix(in srgb, var(--brand) 18%, transparent), transparent 70%);
+  }
+  .pill {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 13px; font-weight: 600; color: var(--brand);
+    background: var(--brand-soft); padding: 6px 12px; border-radius: 999px; margin-bottom: 24px;
+  }
+  .pill .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+  h1 {
+    font-size: clamp(38px, 6vw, 64px); line-height: 1.05; letter-spacing: -.035em; font-weight: 800;
+    max-width: 860px; margin: 0 auto 20px;
+  }
+  h1 em { font-style: normal; color: var(--brand); }
+  .lede { font-size: clamp(17px, 2vw, 20px); color: var(--muted); max-width: 620px; margin: 0 auto 32px; }
+  .hero-ctas { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .hero-note { margin-top: 16px; font-size: 14px; color: var(--muted); }
+
+  /* Dashboard mock */
+  .mock {
+    margin: 56px auto 0; max-width: 1040px; text-align: left;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
+    box-shadow: var(--shadow); overflow: hidden;
+  }
+  .mock-bar { display: flex; align-items: center; gap: 8px; padding: 12px 16px; border-bottom: 1px solid var(--border); }
+  .mock-bar i { width: 10px; height: 10px; border-radius: 50%; background: var(--border); display: block; }
+  .mock-bar span { margin-left: 12px; font-size: 13px; color: var(--muted); }
+  .mock-body { display: grid; grid-template-columns: 180px 1fr; min-height: 380px; }
+  .mock-side { border-right: 1px solid var(--border); padding: 16px 12px; font-size: 13px; color: var(--muted); }
+  .mock-side div { padding: 7px 10px; border-radius: 8px; margin-bottom: 2px; }
+  .mock-side .on { background: var(--brand-soft); color: var(--brand); font-weight: 600; }
+  .mock-main { padding: 20px; display: grid; gap: 16px; }
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .kpi { border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; }
+  .kpi small { display: block; font-size: 12px; color: var(--muted); }
+  .kpi b { font-size: 22px; letter-spacing: -.02em; }
+  .kpi .delta { font-size: 12px; font-weight: 600; color: var(--accent); margin-left: 6px; }
+  .kpi .delta.down { color: var(--warn); }
+  .charts { display: grid; grid-template-columns: 1.6fr 1fr; gap: 12px; }
+  .chart { border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+  .chart h4 { font-size: 13px; font-weight: 600; margin-bottom: 8px; display: flex; justify-content: space-between; }
+  .chart h4 span { color: var(--muted); font-weight: 500; }
+  .chart svg { width: 100%; height: auto; display: block; }
+  .funnel-row { display: grid; grid-template-columns: 80px 1fr 44px; align-items: center; gap: 8px; font-size: 12px; margin: 9px 0; }
+  .funnel-row .track { height: 10px; background: var(--bg-alt); border-radius: 6px; overflow: hidden; }
+  .funnel-row .fill { height: 100%; background: var(--brand); border-radius: 6px; }
+  .funnel-row .pct { text-align: right; color: var(--muted); }
+
+  /* Logos strip */
+  .strip { padding: 40px 0; text-align: center; color: var(--muted); font-size: 14px; }
+  .strip-stats { display: flex; justify-content: center; gap: 56px; flex-wrap: wrap; margin-top: 18px; }
+  .strip-stats div b { display: block; font-size: 28px; color: var(--text); letter-spacing: -.02em; }
+
+  /* Sections */
+  section { padding: 96px 0; }
+  .alt { background: var(--bg-alt); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+  .eyebrow { font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--brand); margin-bottom: 12px; }
+  h2 { font-size: clamp(30px, 4vw, 44px); line-height: 1.1; letter-spacing: -.03em; font-weight: 800; max-width: 720px; }
+  .section-lede { color: var(--muted); font-size: 18px; max-width: 620px; margin-top: 14px; }
+  .center { text-align: center; }
+  .center h2, .center .section-lede { margin-left: auto; margin-right: auto; }
+
+  .features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 56px; }
+  .card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 28px; transition: transform .18s ease, box-shadow .18s ease;
+  }
+  .card:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+  .icon {
+    width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center;
+    background: var(--brand-soft); color: var(--brand); margin-bottom: 18px;
+  }
+  .icon svg { width: 20px; height: 20px; }
+  .card h3 { font-size: 18px; letter-spacing: -.01em; margin-bottom: 8px; }
+  .card p { color: var(--muted); font-size: 15px; }
+
+  /* Steps */
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; margin-top: 56px; counter-reset: step; }
+  .step { position: relative; padding-top: 52px; }
+  .step::before {
+    counter-increment: step; content: counter(step);
+    position: absolute; top: 0; left: 0; width: 36px; height: 36px; border-radius: 50%;
+    display: grid; place-items: center; font-weight: 700; font-size: 15px;
+    background: var(--brand); color: var(--brand-ink);
+  }
+  .step h3 { font-size: 18px; margin-bottom: 8px; }
+  .step p { color: var(--muted); font-size: 15px; }
+  .code {
+    margin-top: 14px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px;
+    overflow-x: auto; white-space: pre;
+  }
+  .code .k { color: var(--brand); }
+  .code .s { color: var(--accent); }
+
+  /* Split */
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center; }
+  .checks { list-style: none; margin-top: 28px; display: grid; gap: 14px; }
+  .checks li { display: flex; gap: 12px; align-items: flex-start; }
+  .checks svg { flex: none; width: 20px; height: 20px; color: var(--accent); margin-top: 3px; }
+  .checks b { display: block; }
+  .checks span { color: var(--muted); font-size: 15px; }
+  .cohort { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px; box-shadow: var(--shadow); }
+  .cohort h4 { font-size: 14px; margin-bottom: 14px; display: flex; justify-content: space-between; }
+  .cohort h4 span { color: var(--muted); font-weight: 500; }
+  .cohort table { width: 100%; border-collapse: separate; border-spacing: 3px; font-size: 12px; }
+  .cohort th { color: var(--muted); font-weight: 500; text-align: center; padding: 4px; }
+  .cohort th:first-child { text-align: left; }
+  .cohort td { text-align: center; padding: 8px 4px; border-radius: 5px; }
+  .cohort td:first-child { text-align: left; color: var(--muted); background: none; white-space: nowrap; }
+
+  /* Pricing */
+  .toggle { display: inline-flex; background: var(--surface); border: 1px solid var(--border); border-radius: 999px; padding: 4px; margin-top: 28px; }
+  .toggle button { font: inherit; font-size: 14px; font-weight: 600; border: 0; background: none; color: var(--muted); padding: 8px 16px; border-radius: 999px; cursor: pointer; }
+  .toggle button[aria-pressed="true"] { background: var(--brand); color: var(--brand-ink); }
+  .toggle small { font-weight: 600; color: var(--accent); margin-left: 4px; }
+  .toggle button[aria-pressed="true"] small { color: inherit; opacity: .85; }
+  .plans { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 40px; text-align: left; }
+  .plan { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 32px; display: flex; flex-direction: column; }
+  .plan.featured { border: 2px solid var(--brand); box-shadow: var(--shadow); position: relative; }
+  .plan.featured .tag { position: absolute; top: -12px; left: 32px; background: var(--brand); color: var(--brand-ink); font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; }
+  .plan h3 { font-size: 18px; }
+  .plan .desc { color: var(--muted); font-size: 14px; margin-top: 4px; min-height: 44px; }
+  .price { margin: 20px 0 4px; font-size: 44px; font-weight: 800; letter-spacing: -.03em; }
+  .price small { font-size: 15px; font-weight: 500; color: var(--muted); letter-spacing: 0; }
+  .billed { font-size: 13px; color: var(--muted); min-height: 20px; }
+  .plan ul { list-style: none; margin: 24px 0 28px; display: grid; gap: 10px; font-size: 15px; flex: 1; }
+  .plan li { display: flex; gap: 10px; }
+  .plan li::before { content: "✓"; color: var(--accent); font-weight: 700; }
+
+  /* FAQ */
+  .faq { max-width: 760px; margin: 48px auto 0; }
+  details { border-bottom: 1px solid var(--border); padding: 20px 0; }
+  summary { cursor: pointer; font-weight: 600; font-size: 17px; list-style: none; display: flex; justify-content: space-between; gap: 16px; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: "+"; font-size: 22px; line-height: 1; color: var(--muted); transition: transform .2s; }
+  details[open] summary::after { transform: rotate(45deg); }
+  details p { color: var(--muted); margin-top: 10px; }
+
+  /* CTA */
+  .cta {
+    background: var(--brand); color: var(--brand-ink); border-radius: 24px; padding: 64px 48px; text-align: center;
+    position: relative; overflow: hidden;
+  }
+  .cta h2 { margin: 0 auto; color: inherit; }
+  .cta p { opacity: .85; margin: 14px auto 28px; max-width: 520px; font-size: 18px; }
+  .signup { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  .signup input {
+    font: inherit; font-size: 16px; padding: 13px 16px; border-radius: 12px; min-width: 280px;
+    border: 1px solid color-mix(in srgb, var(--brand-ink) 30%, transparent);
+    background: color-mix(in srgb, var(--brand-ink) 12%, transparent); color: inherit;
+  }
+  .signup input::placeholder { color: inherit; opacity: .7; }
+  .signup .btn { background: var(--brand-ink); color: var(--brand); }
+  .form-msg { margin-top: 14px; font-size: 14px; min-height: 20px; }
+
+  footer { padding: 56px 0 40px; border-top: 1px solid var(--border); margin-top: 96px; }
+  .foot { display: grid; grid-template-columns: 2fr repeat(3, 1fr); gap: 32px; }
+  .foot h5 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin-bottom: 12px; }
+  .foot ul { list-style: none; display: grid; gap: 8px; font-size: 15px; }
+  .foot a:hover { color: var(--brand); }
+  .foot p { color: var(--muted); font-size: 14px; margin-top: 12px; max-width: 280px; }
+  .copy { margin-top: 40px; font-size: 13px; color: var(--muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+
+  /* Reveal */
+  .reveal { opacity: 0; transform: translateY(16px); transition: opacity .6s ease, transform .6s ease; }
+  .reveal.in { opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: reduce) {
+    .reveal { opacity: 1; transform: none; transition: none; }
+    html { scroll-behavior: auto; }
+    .line-draw { animation: none !important; stroke-dashoffset: 0 !important; }
+  }
+  .line-draw { stroke-dasharray: 1200; stroke-dashoffset: 1200; animation: draw 1.8s .3s ease-out forwards; }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+
+  /* Responsive */
+  @media (max-width: 960px) {
+    .nav-links { display: none; }
+    .features, .plans { grid-template-columns: 1fr 1fr; }
+    .steps { grid-template-columns: 1fr; }
+    .split { grid-template-columns: 1fr; gap: 40px; }
+    .foot { grid-template-columns: 1fr 1fr; }
+    .mock-body { grid-template-columns: 1fr; }
+    .mock-side { display: none; }
+  }
+  @media (max-width: 640px) {
+    section { padding: 72px 0; }
+    .features, .plans { grid-template-columns: 1fr; }
+    .kpis { grid-template-columns: 1fr 1fr; }
+    .charts { grid-template-columns: 1fr; }
+    .nav-cta .btn-ghost { display: none; }
+    .cta { padding: 48px 24px; }
+    .signup input { min-width: 0; width: 100%; }
+    .signup .btn { width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap nav-inner">
+    <a href="#" class="logo" aria-label="Metricly home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--brand)"/><path d="M7 22l6-7 5 4 7-9" stroke="var(--brand-ink)" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Metricly
+    </a>
+    <nav class="nav-links" aria-label="Primary">
+      <a href="#features">Features</a>
+      <a href="#how">How it works</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <div class="nav-cta">
+      <a href="#" class="btn btn-ghost">Log in</a>
+      <a href="#start" class="btn btn-primary">Start free</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- Hero -->
+  <div class="hero">
+    <div class="wrap">
+      <div class="pill"><span class="dot"></span>New: AI-written weekly insights</div>
+      <h1>Know what your users do, <em>not just how many</em> show up.</h1>
+      <p class="lede">Metricly is product analytics built for startups. Track activation, retention and revenue in one dashboard, set up in an afternoon, with no data team required.</p>
+      <div class="hero-ctas">
+        <a href="#start" class="btn btn-primary btn-lg">Start free, no card needed</a>
+        <a href="#how" class="btn btn-ghost btn-lg">See how it works</a>
+      </div>
+      <p class="hero-note">Free up to 10k monthly tracked users · SOC 2 Type II · GDPR-ready</p>
+
+      <div class="mock reveal" role="img" aria-label="Metricly dashboard preview showing KPIs, a weekly active users chart and an activation funnel">
+        <div class="mock-bar"><i></i><i></i><i></i><span>app.metricly.io / overview</span></div>
+        <div class="mock-body">
+          <div class="mock-side" aria-hidden="true">
+            <div class="on">Overview</div>
+            <div>Funnels</div>
+            <div>Retention</div>
+            <div>Cohorts</div>
+            <div>Revenue</div>
+            <div>Events</div>
+            <div>Experiments</div>
+          </div>
+          <div class="mock-main" aria-hidden="true">
+            <div class="kpis">
+              <div class="kpi"><small>Weekly active users</small><b class="num">12,480</b><span class="delta">+8.2%</span></div>
+              <div class="kpi"><small>Activation rate</small><b class="num">41.6%</b><span class="delta">+3.1pt</span></div>
+              <div class="kpi"><small>Week-4 retention</small><b class="num">28.9%</b><span class="delta">+1.4pt</span></div>
+              <div class="kpi"><small>MRR</small><b class="num">$48.2k</b><span class="delta down">−0.6%</span></div>
+            </div>
+            <div class="charts">
+              <div class="chart">
+                <h4>Weekly active users <span>Last 12 weeks</span></h4>
+                <svg viewBox="0 0 480 180">
+                  <defs>
+                    <linearGradient id="g" x1="0" x2="0" y1="0" y2="1">
+                      <stop offset="0" stop-color="var(--brand)" stop-opacity=".25"/>
+                      <stop offset="1" stop-color="var(--brand)" stop-opacity="0"/>
+                    </linearGradient>
+                  </defs>
+                  <g stroke="var(--chart-grid)" stroke-width="1">
+                    <line x1="0" y1="30" x2="480" y2="30"/><line x1="0" y1="80" x2="480" y2="80"/>
+                    <line x1="0" y1="130" x2="480" y2="130"/><line x1="0" y1="175" x2="480" y2="175"/>
+                  </g>
+                  <path d="M0 150 L44 142 L87 146 L131 128 L175 120 L218 124 L262 104 L305 92 L349 96 L393 70 L436 58 L480 42 L480 175 L0 175 Z" fill="url(#g)"/>
+                  <path class="line-draw" d="M0 150 L44 142 L87 146 L131 128 L175 120 L218 124 L262 104 L305 92 L349 96 L393 70 L436 58 L480 42" fill="none" stroke="var(--brand)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+                  <circle cx="480" cy="42" r="4" fill="var(--brand)"/>
+                </svg>
+              </div>
+              <div class="chart">
+                <h4>Activation funnel <span>30 days</span></h4>
+                <div class="funnel-row"><span>Signed up</span><div class="track"><div class="fill" style="width:100%"></div></div><span class="pct num">100%</span></div>
+                <div class="funnel-row"><span>Created project</span><div class="track"><div class="fill" style="width:72%"></div></div><span class="pct num">72%</span></div>
+                <div class="funnel-row"><span>Invited team</span><div class="track"><div class="fill" style="width:54%"></div></div><span class="pct num">54%</span></div>
+                <div class="funnel-row"><span>Sent 1st event</span><div class="track"><div class="fill" style="width:46%"></div></div><span class="pct num">46%</span></div>
+                <div class="funnel-row"><span>Activated</span><div class="track"><div class="fill" style="width:42%"></div></div><span class="pct num">42%</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="strip">
+    <div class="wrap">
+      Built for teams from pre-seed to Series B
+      <div class="strip-stats num">
+        <div><b>15 min</b>median setup time</div>
+        <div><b>&lt;1s</b>query response</div>
+        <div><b>40+</b>native integrations</div>
+        <div><b>99.95%</b>uptime SLA</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Features -->
+  <section id="features" class="alt">
+    <div class="wrap">
+      <div class="eyebrow">Features</div>
+      <h2>Everything you need to find product-market fit faster.</h2>
+      <p class="section-lede">Skip the spreadsheet exports. Metricly answers the questions founders actually ask, out of the box.</p>
+      <div class="features">
+        <div class="card reveal">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h18l-7 8v6l-4 2v-8z"/></svg></div>
+          <h3>Funnels</h3>
+          <p>See exactly where users drop off between signup and value, then break it down by plan, source or any property.</p>
+        </div>
+        <div class="card reveal">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg></div>
+          <h3>Retention &amp; cohorts</h3>
+          <p>Find out which users stick around and what they did in week one that the others didn't.</p>
+        </div>
+        <div class="card reveal">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
+          <h3>Revenue analytics</h3>
+          <p>Connect Stripe and see MRR, churn and expansion next to the product behavior that drives them.</p>
+        </div>
+        <div class="card reveal">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6L4 19a2 2 0 0 0 1.7 3h12.6a2 2 0 0 0 1.7-3L14 9V3"/></svg></div>
+          <h3>Experiments</h3>
+          <p>Run A/B tests on your own feature flags and get significance calculated for you, no stats degree needed.</p>
+        </div>
+        <div class="card reveal">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.8L20 10l-5 3.6L16.5 20 12 16.4 7.5 20 9 13.6 4 10l6.1-1.2z"/></svg></div>
+          <h3>Weekly insights</h3>
+          <p>Every Monday, a plain-English summary of what changed, why it probably changed, and what to look at next.</p>
+        </div>
+        <div class="card reveal">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>
+          <h3>Privacy by default</h3>
+          <p>EU or US data residency, automatic PII scrubbing and cookieless tracking. Your users' trust stays intact.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- How it works -->
+  <section id="how">
+    <div class="wrap">
+      <div class="eyebrow">How it works</div>
+      <h2>From zero to your first insight before lunch.</h2>
+      <div class="steps">
+        <div class="step reveal">
+          <h3>Drop in the snippet</h3>
+          <p>Add one line to your app, or connect Segment, RudderStack or your warehouse.</p>
+          <div class="code"><span class="k">npm</span> i @metricly/js</div>
+        </div>
+        <div class="step reveal">
+          <h3>Track what matters</h3>
+          <p>Page views and clicks are captured automatically. Add custom events for the moments that matter.</p>
+          <div class="code">metricly.<span class="k">track</span>(<span class="s">'project_created'</span>)</div>
+        </div>
+        <div class="step reveal">
+          <h3>Get answers</h3>
+          <p>Starter dashboards for activation, retention and revenue appear immediately, already filled in.</p>
+          <div class="code"><span class="s">✓</span> 3 dashboards ready</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Split: retention -->
+  <section class="alt">
+    <div class="wrap split">
+      <div>
+        <div class="eyebrow">Retention</div>
+        <h2>Stop guessing why users churn.</h2>
+        <p class="section-lede">Cohort tables show retention week by week. Click any cell to see the users behind it and the paths they took.</p>
+        <ul class="checks">
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg><div><b>Compare any two cohorts</b><span>See whether last month's onboarding change actually moved the needle.</span></div></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg><div><b>Find your "aha" moment</b><span>Metricly finds the early actions that best predict long-term retention.</span></div></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg><div><b>Alerts when it slips</b><span>Get a Slack message the moment a key metric drifts outside its normal range.</span></div></li>
+        </ul>
+      </div>
+      <div class="cohort reveal" role="img" aria-label="Example weekly retention cohort table, with retention falling from 100% in week 0 to around 30% by week 5">
+        <h4>Weekly retention <span>Signup cohort</span></h4>
+        <table id="cohort" aria-hidden="true"></table>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pricing -->
+  <section id="pricing">
+    <div class="wrap center">
+      <div class="eyebrow">Pricing</div>
+      <h2>Priced for startups, not enterprises.</h2>
+      <p class="section-lede">Start free and grow into it. Pay based on monthly tracked users, never per seat.</p>
+      <div class="toggle" role="group" aria-label="Billing period">
+        <button type="button" data-period="monthly" aria-pressed="false">Monthly</button>
+        <button type="button" data-period="yearly" aria-pressed="true">Yearly <small>−20%</small></button>
+      </div>
+      <div class="plans">
+        <div class="plan reveal">
+          <h3>Starter</h3>
+          <p class="desc">For side projects and pre-launch teams.</p>
+          <div class="price num">$0<small> /month</small></div>
+          <div class="billed">Free forever</div>
+          <ul>
+            <li>Up to 10k monthly tracked users</li>
+            <li>Funnels, retention &amp; events</li>
+            <li>12 months of history</li>
+            <li>Unlimited seats</li>
+          </ul>
+          <a href="#start" class="btn btn-ghost">Start free</a>
+        </div>
+        <div class="plan featured reveal">
+          <span class="tag">Most popular</span>
+          <h3>Growth</h3>
+          <p class="desc">For startups finding and scaling product-market fit.</p>
+          <div class="price num"><span data-monthly="$79" data-yearly="$63">$63</span><small> /month</small></div>
+          <div class="billed" data-monthly="Billed monthly" data-yearly="Billed $756 yearly">Billed $756 yearly</div>
+          <ul>
+            <li>Up to 100k monthly tracked users</li>
+            <li>Revenue analytics via Stripe</li>
+            <li>Experiments &amp; weekly insights</li>
+            <li>Slack alerts</li>
+            <li>Unlimited history</li>
+          </ul>
+          <a href="#start" class="btn btn-primary">Start 14-day trial</a>
+        </div>
+        <div class="plan reveal">
+          <h3>Scale</h3>
+          <p class="desc">For teams with a warehouse and compliance needs.</p>
+          <div class="price num"><span data-monthly="$299" data-yearly="$239">$239</span><small> /month</small></div>
+          <div class="billed" data-monthly="Billed monthly" data-yearly="Billed $2,868 yearly">Billed $2,868 yearly</div>
+          <ul>
+            <li>Up to 1M monthly tracked users</li>
+            <li>Warehouse sync (Snowflake, BigQuery)</li>
+            <li>SSO &amp; audit logs</li>
+            <li>EU data residency</li>
+            <li>Priority support</li>
+          </ul>
+          <a href="#start" class="btn btn-ghost">Talk to us</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq" class="alt">
+    <div class="wrap center">
+      <div class="eyebrow">FAQ</div>
+      <h2>Questions, answered.</h2>
+      <div class="faq" style="text-align:left">
+        <details>
+          <summary>What counts as a monthly tracked user?</summary>
+          <p>Any unique user who sends at least one event in a calendar month. Anonymous visitors who never sign up are merged or dropped after 30 days, so you're not billed for drive-by traffic.</p>
+        </details>
+        <details>
+          <summary>Can I migrate from another analytics tool?</summary>
+          <p>Yes. Import historical events from a CSV, your warehouse, or a Segment replay. Most teams migrate in under a day.</p>
+        </details>
+        <details>
+          <summary>Do I need engineers to set it up?</summary>
+          <p>Someone needs to add the snippet once (about 15 minutes). After that, PMs and founders can define events, funnels and dashboards without writing code.</p>
+        </details>
+        <details>
+          <summary>Where is my data stored?</summary>
+          <p>In the US by default, or in the EU (Frankfurt) on the Scale plan. Data is encrypted at rest and in transit, and you can export or delete it at any time.</p>
+        </details>
+        <details>
+          <summary>Is there a discount for early-stage startups?</summary>
+          <p>Companies under $1M in funding get the Growth plan free for the first year. Apply from your billing settings after signup.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section id="start">
+    <div class="wrap">
+      <div class="cta">
+        <h2>Your next product decision deserves data.</h2>
+        <p>Set up Metricly in 15 minutes. Free up to 10k users, no credit card required.</p>
+        <form class="signup" id="signup" novalidate>
+          <label for="email" style="position:absolute;left:-9999px">Work email</label>
+          <input id="email" type="email" placeholder="you@startup.com" autocomplete="email" required>
+          <button class="btn btn-lg" type="submit">Get started free</button>
+        </form>
+        <div class="form-msg" id="form-msg" role="status" aria-live="polite"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <div>
+        <a href="#" class="logo">
+          <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--brand)"/><path d="M7 22l6-7 5 4 7-9" stroke="var(--brand-ink)" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Metricly
+        </a>
+        <p>Product analytics for startups that want answers, not dashboards to maintain.</p>
+      </div>
+      <div>
+        <h5>Product</h5>
+        <ul><li><a href="#features">Features</a></li><li><a href="#pricing">Pricing</a></li><li><a href="#">Changelog</a></li><li><a href="#">Integrations</a></li></ul>
+      </div>
+      <div>
+        <h5>Resources</h5>
+        <ul><li><a href="#">Docs</a></li><li><a href="#">Guides</a></li><li><a href="#">API</a></li><li><a href="#">Status</a></li></ul>
+      </div>
+      <div>
+        <h5>Company</h5>
+        <ul><li><a href="#">About</a></li><li><a href="#">Careers</a></li><li><a href="#">Privacy</a></li><li><a href="#">Terms</a></li></ul>
+      </div>
+    </div>
+    <div class="copy">
+      <span>&copy; <span id="year">2026</span> Metricly, Inc.</span>
+      <span>Made for founders who ship.</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Cohort table (illustrative data)
+  (function () {
+    const rows = [
+      ['Oct 6',  [100, 58, 44, 37, 33, 31]],
+      ['Oct 13', [100, 61, 46, 39, 34, 32]],
+      ['Oct 20', [100, 60, 47, 40, 35]],
+      ['Oct 27', [100, 64, 50, 42]],
+      ['Nov 3',  [100, 66, 52]],
+      ['Nov 10', [100, 69]],
+    ];
+    const t = document.getElementById('cohort');
+    let html = '<tr><th>Cohort</th>' + [0,1,2,3,4,5].map(w => `<th>W${w}</th>`).join('') + '</tr>';
+    for (const [label, vals] of rows) {
+      html += `<tr><td>${label}</td>`;
+      for (let i = 0; i < 6; i++) {
+        const v = vals[i];
+        if (v == null) { html += '<td></td>'; continue; }
+        const a = Math.round(10 + (v / 100) * 80);
+        const ink = v > 55 ? 'var(--brand-ink)' : 'var(--text)';
+        html += `<td class="num" style="background:color-mix(in srgb, var(--brand) ${a}%, transparent);color:${ink}">${v}%</td>`;
+      }
+      html += '</tr>';
+    }
+    t.innerHTML = html;
+  })();
+
+  // Pricing toggle
+  document.querySelectorAll('.toggle button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const period = btn.dataset.period;
+      document.querySelectorAll('.toggle button').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+      document.querySelectorAll('[data-monthly]').forEach(el => { el.textContent = el.dataset[period]; });
+    });
+  });
+
+  // Signup form (front-end only)
+  document.getElementById('signup').addEventListener('submit', e => {
+    e.preventDefault();
+    const input = document.getElementById('email');
+    const msg = document.getElementById('form-msg');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input.value.trim())) {
+      msg.textContent = 'Please enter a valid email address.';
+      input.focus();
+      return;
+    }
+    msg.textContent = "You're in! Check your inbox for a setup link.";
+    input.value = '';
+  });
+
+  // Reveal on scroll
+  const io = 'IntersectionObserver' in window && new IntersectionObserver(entries => {
+    entries.forEach(en => { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } });
+  }, { threshold: 0.12 });
+  document.querySelectorAll('.reveal').forEach(el => io ? io.observe(el) : el.classList.add('in'));
+
+  document.getElementById('year').textContent = new Date().getFullYear();
+</script>
+</body>
+</html>
