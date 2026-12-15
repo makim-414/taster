@@ -4,7 +4,7 @@ name: Plain headline and eyebrow
 category: typography
 uses: [emphasize-text]
 surfaces: [landing]
-replaces: [AC-01, COL-04, TYP-03, TYP-05]
+replaces: [AC-01, CMP-15, COL-04, TYP-03, TYP-05]
 components: [content/section-heading]
 inspiration: []
 status: stable
@@ -39,6 +39,7 @@ It replaces three habits that now mark a page as generated: a gradient filled he
 - Do not tighten large headings to -0.04em or more, where letters begin to touch (TYP-05).
 - Do not set labels in uppercase with 0.1em or wider tracking (AC-01).
 - Do not add a pill badge around the eyebrow. See plain-honest-copy for what to write instead.
+- Do not follow the headline with an "at a glance" card (CMP-15). If a summary is needed, it is the lead sentence under the headline.
 
 ## Swap recipe
 

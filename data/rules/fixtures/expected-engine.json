@@ -159,5 +159,11 @@
   "clean-photo-hero.html": [],
   "clean-split-portrait.html": [],
   "clean-trust-strip.html": [],
-  "clean-footer-logos.html": []
+  "clean-footer-logos.html": [],
+  "slop-owner.html": [
+    "CMP-14",
+    "CMP-15",
+    "MOT-10"
+  ],
+  "clean-owner.html": []
 }

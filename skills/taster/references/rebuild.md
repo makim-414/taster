@@ -79,12 +79,34 @@ an owner calls dated.
 A strip of certification marks or client logos that the original showed on its first screen stays on the first screen
 (LAY-09): a full-width band directly under the hero with the original's own marks, not a section a few screens down.
 Korean manufacturers and firms put it there as a trust signal on purpose.
+Keep what the original makes visible at a glance. Every category or service area the original lists stays listed,
+and at least half of them show on the first screen at 1440 by 900 instead of hiding behind a slider or a menu. A short
+label the original sets apart on purpose (a filled or pill shaped mark such as a specialty or a years-of-practice badge)
+keeps its words. When the original has more than one page in its top menu, the rebuild keeps that menu tree and its
+pages; it does not fold a site into one long landing page unless the owner asks.
+Photos: look at every picture before it goes in and note in the report any that looks generated, any dated stock and
+any person cut at the side. A person is never cropped at the head or shoulder by `object-fit: cover`; give the picture
+a box near its own aspect ratio or set `object-position`. When the original serves a separate mobile picture (a
+`picture` source, a mobile-only image or an m. site), the rebuild uses it at 390 wide.
+Pick a hero from the original's own material. A caption chip pinned to a photo corner (CMP-14), an "at a glance" card
+(CMP-15), a card of facts over the photo (CMP-13) and an address line beside the headline are not heroes; they are the
+filler a generated hero repeats.
 
 Drop: decoration the detector flagged (blobs, glows, gradient text, tinted pills, icon tiles, tracking wide
 eyebrows), duplicate calls to action that go to the same place, placeholder copy.
 
 Ask before you change claims. Numbers without a source ("10x faster"), invented testimonials and logo walls are
 the owner's to keep or cut. Flag them in your report; do not silently rewrite or delete them.
+
+Two kinds of rebuild. Ask which one the owner wants when it is not clear. A faithful rebuild keeps the original's
+structure, menu tree, slides, marks and pictures and only removes the generated look. An improved rebuild may change
+the look as a whole. In both, compare the same spots of the original and the rebuild side by side before you report;
+if the only change is that the slop is gone and the page looks the same or plainer, say so plainly and propose one
+change that alters the look (a stronger hero with a registry effect part laid across it, a real product frame, a
+bolder type scale), not more small decoration.
+When you rebuild or build several sites or pages in one batch, do not give them the same first screen (eyebrow,
+headline, lead, a filled phone button, an outline button and one picture). Vary the hero by each site's own material,
+and before you report, put the first screens next to each other and change any two that read as the same template.
 
 ## 5. Map sections to uses
 

@@ -371,5 +371,21 @@ window.__tasterRules = {
  "LAY-09": {
   "name": "Trust strip pushed below the first screen",
   "severity": "medium"
+ },
+ "CMP-14": {
+  "name": "Caption chip pinned to a photo corner",
+  "severity": "low"
+ },
+ "CMP-15": {
+  "name": "At a glance summary card",
+  "severity": "low"
+ },
+ "LAY-10": {
+  "name": "Oversized logo or crowded menu in the site header",
+  "severity": "medium"
+ },
+ "MOT-10": {
+  "name": "Letter by letter entrance on a heading",
+  "severity": "low"
  }
 };

@@ -12,7 +12,7 @@ Full-width bands that make up a marketing or editorial page, each answering one 
 - [Curved image stream hero](curved-image-stream-hero.md) fixes BG-01, LAY-02
 - [Hero headline lockup](hero-headline-lockup.md) fixes AC-01, CMP-01, KO-15, TYP-04, TYP-05
 - [In-hero form flow](in-hero-form-flow.md) fixes AC-12, CMP-10
-- [Photo-led hero](photo-led-hero.md) fixes AC-19, BG-01, CMP-13, COL-03, LAY-01, LAY-08
+- [Photo-led hero](photo-led-hero.md) fixes AC-19, BG-01, CMP-13, CMP-14, COL-03, LAY-01, LAY-08
 - [Scroll-driven product hero](scroll-driven-product-hero.md) fixes BG-01, MOT-01
 
 ### Feature and content section
@@ -55,7 +55,7 @@ Parts whose job is moving a person between places of a site or app, or between v
 ### Navigation header
 
 - [App bars](app-bars.md) fixes CMP-05
-- [Site header](site-header.md) fixes AC-01, CMP-05, ICO-01, LAY-06
+- [Site header](site-header.md) fixes AC-01, CMP-05, ICO-01, LAY-06, LAY-10
 
 ### Footer
 
@@ -88,7 +88,7 @@ The shared materials every other part is built from: page frame, item containers
 - [Editorial paper sheet](editorial-paper-sheet.md) fixes CMP-04, COL-01
 - [Language playground in the site shell](language-playground.md)
 - [Master detail split](master-detail-split.md) fixes CMP-02, RSP-01
-- [Plain section surface](plain-section-surface.md) fixes BG-01, CMP-05, COL-03
+- [Plain section surface](plain-section-surface.md) fixes BG-01, CMP-05, CMP-15, COL-03
 - [Product-first section order](product-first-section-order.md) fixes LAY-04
 - [Readable at every width](readable-at-every-width.md) fixes RSP-01, RSP-02, RSP-03, RSP-04, RSP-05, RSP-07
 - [Spacing and dividers](spacing-and-dividers.md) fixes CMP-02, LAY-06
@@ -97,7 +97,7 @@ The shared materials every other part is built from: page frame, item containers
 
 - [Hairline card](hairline-card.md) fixes AC-14, CMP-04, CMP-05, COL-07
 - [List item row](list-item-row.md) fixes CMP-02
-- [Media tile card](media-tile-card.md) fixes AC-17, CMP-12, LAY-02
+- [Media tile card](media-tile-card.md) fixes AC-17, CMP-12, CMP-14, LAY-02
 - [Single surface section](single-surface-section.md) fixes CMP-02
 - [Spotlight border card](spotlight-border-card.md) fixes COL-07
 - [Status without side bar](status-without-side-bar.md) fixes AC-10
@@ -107,7 +107,7 @@ The shared materials every other part is built from: page frame, item containers
 - [Korean line breaking and alignment](korean-line-breaking.md) fixes KO-01, KO-10, KO-13
 - [Korean type setup](korean-type-setup.md) fixes KO-02, KO-03, KO-04, KO-05, KO-06, KO-08, KO-11, KO-12, KO-14, KO-15
 - [Long-form prose](long-form-prose.md) fixes KO-03, KO-11, LAY-07
-- [Plain headline and eyebrow](plain-headline-and-eyebrow.md) fixes AC-01, COL-04, TYP-03, TYP-05
+- [Plain headline and eyebrow](plain-headline-and-eyebrow.md) fixes AC-01, CMP-15, COL-04, TYP-03, TYP-05
 - [Split section header](split-section-header.md) fixes AC-01, LAY-01, TYP-03, TYP-04
 - [Tabular number text](tabular-number-text.md) fixes AC-09
 - [Type system](type-system.md) fixes AC-15, TYP-01, TYP-02, TYP-04
@@ -244,7 +244,7 @@ Effects that add movement or depth to content that is complete without them, and
 ### Motion effect and particles
 
 - [Ambient background](ambient-background.md) fixes BG-01, COL-01, COL-03
-- [Animated text](animated-text.md) fixes COL-04, MOT-01, TYP-03
+- [Animated text](animated-text.md) fixes COL-04, MOT-01, MOT-10, TYP-03
 - [Brand wire form](brand-wire-form.md) fixes BG-01, COL-01, COL-03
 - [Count-up number](count-up-number.md) fixes MOT-01
 - [Marquee band](marquee-band.md)

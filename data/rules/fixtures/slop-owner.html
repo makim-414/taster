@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A corner chip on a photo, an at a glance card and a staggered heading</title>
+<style>
+body { margin: 0; background: #fbfaf8; color: #1a1a1a; font-family: Georgia, serif; font-size: 16px; line-height: 1.6; }
+main { padding: 32px 24px; max-width: 720px; }
+h1 { font-size: 40px; line-height: 1.2; margin: 0 0 24px; font-weight: 600; }
+#stagger span { display: inline-block; animation: lift 4s linear both; }
+#stagger .w1 { animation-delay: .08s; } #stagger .w2 { animation-delay: .16s; } #stagger .w3 { animation-delay: .24s; } #stagger .w4 { animation-delay: .32s; } #stagger .w5 { animation-delay: .4s; }
+@keyframes lift { from { transform: translateY(2px); } to { transform: translateY(0); } }
+figure { position: relative; margin: 0 0 32px; }
+figure img { display: block; width: 100%; height: 320px; object-fit: cover; }
+#chip { position: absolute; left: 16px; top: 16px; margin: 0; padding: 6px 12px; background: #1a1a1a; color: #ffffff; font-size: 14px; line-height: 1.4; }
+#glance { box-sizing: border-box; padding: 20px; border: 1px solid #d8d4ce; }
+#glance h2 { font-size: 20px; margin: 0 0 8px; }
+#glance p { margin: 0; }
+</style>
+</head>
+<body>
+<main>
+  <h1 id="stagger"><span class="w0">Bearings</span> <span class="w1">for</span> <span class="w2">every</span> <span class="w3">line</span> <span class="w4">since</span> <span class="w5">1988</span></h1>
+  <figure>
+    <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAQAAAADCAIAAAA7ljmRAAAAEUlEQVR4nGM4ceIIHDHg5AAAIT0b8Xt9Vq0AAAAASUVORK5CYII=" alt="The machining floor" width="4" height="3">
+    <p id="chip">Since 1988</p>
+  </figure>
+  <section id="glance">
+    <h2>Our plant at a glance</h2>
+    <p>Founded in 1988, two plants, 12,000 parts in stock and delivery in two days.</p>
+    <p>Ball, roller and linear bearings, cut to order.</p>
+  </section>
+</main>
+</body>
+</html>

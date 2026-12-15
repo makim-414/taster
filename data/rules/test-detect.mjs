@@ -112,6 +112,9 @@ for (const f of Object.keys(expectedEngine)) {
 // LAY-09 is a desktop rule (1024px and up): its positive fixture is read at 1440, and at 390 it must stay quiet.
 const trust = {};
 for (const w of [1440, 390]) trust[w] = await scan('slop-trust-strip.html', w);
+// LAY-10 is a desktop rule too: the oversized logo and the crowded menu fire at 1440 and stay quiet at 390.
+const header = {};
+for (const w of [1440, 390]) header[w] = await scan('slop-header.html', w);
 const alone = {};
 for (const [id, needs] of Object.entries({ 'COL-05': ['COL-01', 'COL-03', 'COL-07'], 'LAY-04': ['LAY-02'] })) {
   alone[id] = { needs, result: await only('slop.html', [id]) };
@@ -130,6 +133,7 @@ const ids = (r) => Array.from(new Set(r.findings.map((x) => x.ruleId))).sort();
 }
 Object.assign(out, engineOut);
 for (const w of [1440, 390]) out[`slop-trust-strip.html@${w}`] = trust[w];
+for (const w of [1440, 390]) out[`slop-header.html@${w}`] = header[w];
 
 for (const [f, o] of Object.entries(out)) {
   const r = o.result;
@@ -158,7 +162,7 @@ console.log(`slop.html deterministic rules: ${slopDet.length}`);
 console.log('slop.html ids: ' + slopIds.join(' '));
 
 // Every measured rule needs a fixture that makes it fire; turning a rule off must fail this script.
-const union = new Set([render390, render1440, trust[1440], ...Object.values(engineOut)].flatMap((o) => ids(o.result)));
+const union = new Set([render390, render1440, trust[1440], header[1440], ...Object.values(engineOut)].flatMap((o) => ids(o.result)));
 const measured = rules.filter((r) => r.detect.level !== 'manual').map((r) => r.id);
 const uncovered = measured.filter((i) => !union.has(i));
 check(uncovered.length === 0, `measured rules without a positive fixture: ${uncovered.join(' ')}`);
@@ -213,6 +217,14 @@ for (const w of [1440, 390]) {
   check(hit.length === 1 && hit[0].evidence.topPx >= hit[0].evidence.viewportHeight && hit[0].evidence.marks === 14 && hit[0].evidence.rows <= 2, `slop-trust-strip.html at 1440: LAY-09 evidence ${JSON.stringify(hit[0] && hit[0].evidence)}`);
   const phone = trust[390].result.findings.filter((x) => x.ruleId === 'LAY-09');
   check(phone.length === 0, `slop-trust-strip.html at 390: LAY-09 should only run from 1024 up, got ${phone.length}`);
+}
+
+// LAY-10 reports the 64px logo in an 80px bar and the five menu links set 6px apart, at 1440 only.
+{
+  const hit = header[1440].result.findings.filter((x) => x.ruleId === 'LAY-10');
+  const sels = hit.map((x) => x.selector).sort().join(' ');
+  check(hit.length === 2 && hit.some((x) => x.evidence.logoHeightPx === 64) && hit.some((x) => x.evidence.links === 5 && x.evidence.medianWordGapPx < 20), `slop-header.html at 1440: LAY-10 on ${sels || 'nothing'} ${JSON.stringify(hit.map((x) => x.evidence))}`);
+  check(header[390].result.findings.filter((x) => x.ruleId === 'LAY-10').length === 0, 'slop-header.html at 390: LAY-10 should only run from 1024 up');
 }
 
 // A consent manager's banner is a third-party widget: its findings go to thirdParty, not to the site's counts.

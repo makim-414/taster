@@ -60,6 +60,9 @@ with `browse_components { category }`, one section at a time, and wait for the p
 
 Before and after captures side by side, the list of rules cleared, and anything left with a reason (for example
 "kept the gradient on the logo, it is part of the brand mark").
+If the after capture differs from the before only by what was removed, say so: "the tells are gone, the look did not
+change". Then offer one swap that changes the look as a whole, with a component the builder chooses, instead of
+calling the page fixed.
 
 ## More than one screen
 
