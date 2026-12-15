@@ -1,7 +1,7 @@
 // Turns any CSS color (a token such as var(--bg), oklch(), hex, rgb()) into an sRGB triple 0..1.
 // WebGL components need numbers, while the registry only hands out CSS variables. No dependency.
 // Copy this file with motion/glass-logo-reveal, motion/mesh-drift, motion/wireframe-form, motion/light-beams,
-// motion/band-shader, scene/noise-orb, scene/ridge-terrain and blocks/liquid-nav.
+// motion/band-shader, scene/noise-orb, scene/ridge-terrain, blocks/liquid-nav and commerce/scratch-reveal.
 
 export type Rgb = [number, number, number]
 
