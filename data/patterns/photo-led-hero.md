@@ -4,7 +4,7 @@ name: Photo-led hero
 category: hero
 uses: [introduce-the-product]
 surfaces: [landing, commerce, editorial]
-replaces: [AC-19, BG-01, CMP-13, COL-03, LAY-01, LAY-08]
+replaces: [AC-19, BG-01, CMP-13, CMP-14, COL-03, LAY-01, LAY-08]
 components: [blocks/button, marketing/photo-hero, blocks/banner-hero, marketing/topo-hero]
 inspiration: [https://21st.dev/@felipemenezes098/components/hero-04, https://21st.dev/@ravikatiyar162/components/modern-hero-section, https://21st.dev/@sensewood8/components/responsive-hero-banner, https://21st.dev/@shivendra9795kumar/components/halide-topo-hero]
 status: draft
@@ -47,6 +47,7 @@ Layers from back to front: photo, scrim (a linear gradient from transparent at 4
 - Do not lay a small card of facts over the photo (CMP-13). The facts go in the text block or in a plain row under the hero.
 - Do not shrink a wide photo into one half of a split hero with the text in the other half (LAY-08). A landscape photo runs across the whole hero, with the text on a solid card or a scrim over it. A split hero suits a portrait photo or a product screen. When the original site's photo ran full width, a rebuild keeps it full width.
 - Do not use a colored scrim. A purple or teal tint on the photo is the same gradient problem moved.
+- Do not pin a caption chip in a corner of the photo (CMP-14): a year, a place or a word of praise in a small filled box. Put the fact in the text or the caption under the picture.
 
 ## Swap recipe
 

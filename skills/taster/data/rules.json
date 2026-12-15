@@ -4258,6 +4258,137 @@
       ],
       "observation": "Written after a rebuild of a Korean engineering firm's site whose original showed a band of 14 certification marks (NEP, EP, procurement excellent product, ISO 9001 and 14001, KS, INNOBIZ, CE) on the first screen, and whose rebuild moved it to a section about 2,350px down. The owner's rule: a multi-logo strip of marks or clients on the original's first screen is a placed trust signal, and the rebuild keeps it there.",
       "refs": []
+    },
+    {
+      "id": "CMP-14",
+      "name": "Caption chip pinned to a photo corner",
+      "what": "A short filled label (a year, a place, a word of praise) placed absolutely in a corner of a photo.",
+      "why": "A generated hero or card puts a small chip in the corner of every picture so the photo looks annotated. It adds no fact the text does not already carry, hides part of the picture and makes every section look like the same template. The owner removed these chips from rebuild after rebuild and listed the corner chip among the parts a hero may not use.",
+      "detect": {
+        "level": "heuristic",
+        "signal": "An absolutely positioned element at most 44px high, with a fill of at least 50% opacity or a backdrop blur, holding 2 to 40 characters and no link, button or other control, that lies at least 80% inside an image, a video or a cover background picture of 240 by 160 or more, within 48px of a vertical and a horizontal edge of that picture, and inside the picture's own box or one of its four nearest ancestors. A carousel counter such as 3 / 8 is left alone.",
+        "selectors": [
+          "*"
+        ],
+        "css": {
+          "position": "absolute",
+          "height_max_px": 44,
+          "corner_distance_max_px": 48,
+          "photo_min_px": [
+            240,
+            160
+          ],
+          "chars": [
+            2,
+            40
+          ]
+        }
+      },
+      "fix": "Take the chip off the photo. Put what it said in the caption under the picture or in the text beside it, or drop it if the text already says it.",
+      "fix_patterns": [
+        "media-tile-card",
+        "photo-led-hero"
+      ],
+      "severity": "low",
+      "korean": false,
+      "basis": [
+        "taster-observation"
+      ],
+      "observation": "Written after the owner's reviews of hero rebuilds in December 2026: the floating card, the corner chip and the at-a-glance card were named as parts a hero may not use, and the chips were taken off every rebuilt page.",
+      "refs": []
+    },
+    {
+      "id": "CMP-15",
+      "name": "At a glance summary card",
+      "what": "A card titled \"at a glance\" (or the Korean word for it) that sums up the page in a box of short facts.",
+      "why": "The summary card repeats what the page already says in a boxed list, so the reader meets the same facts twice and the section above it loses its job. It is one of the parts a generated page adds by default, and the owner listed it among the parts a hero may not use.",
+      "detect": {
+        "level": "heuristic",
+        "signal": "An element of 40 characters or fewer whose own text contains \"at a glance\" or the Korean word for it, inside a box at least 200 by 100 with a surface of its own (a fill of 50% opacity or more, a border, a shadow or a backdrop blur), at most five levels up.",
+        "selectors": [
+          "*"
+        ],
+        "css": {
+          "box_min_px": [
+            200,
+            100
+          ]
+        }
+      },
+      "fix": "Drop the card and let the sections carry the facts. If a quick summary is needed, make it the lead sentence under the headline, not a box.",
+      "fix_patterns": [
+        "plain-headline-and-eyebrow",
+        "plain-section-surface"
+      ],
+      "severity": "low",
+      "korean": false,
+      "basis": [
+        "taster-observation"
+      ],
+      "observation": "Written after the owner's December 2026 hero reviews, where the at-a-glance card was one of four parts named as banned from a hero (with the floating card, the corner chip and the address line).",
+      "refs": []
+    },
+    {
+      "id": "LAY-10",
+      "name": "Oversized logo or crowded menu in the site header",
+      "what": "At desktop width the site header carries a logo taller than 56px or two thirds of the bar, or four or more menu links whose words stand less than 20px apart.",
+      "why": "A logo that fills the bar shouts over the page, and menu words packed together read as one line of text. Both make the header look unfinished, and both were among the corrections the owner asked for most often: a logo that is too big, menus that are too tight, and the logo and menu out of line.",
+      "detect": {
+        "level": "heuristic",
+        "signal": "At 1024px wide and up, the first header or banner element (not inside an article, section or aside) that starts within 10px of the top, is 40 to 200px high and at least 80% of the viewport wide. Its logo (an img or svg in a link to the root or named logo) is reported when it is taller than 56px or than 66% of the header's height. Its links outside the logo, four or more on one row, are reported when the median gap between the words themselves (the text boxes, not the padded links) is under 20px.",
+        "selectors": [
+          "header",
+          "[role=\"banner\"]"
+        ],
+        "css": {
+          "viewport_width_min_px": 1024,
+          "logo_height_max_px": 56,
+          "logo_share_of_bar_max": 0.66,
+          "menu_word_gap_min_px": 20,
+          "menu_links_min": 4
+        }
+      },
+      "fix": "Set the logo at about 24 to 40px high in a 56 to 72px bar and give menu words at least 24px between them, aligned on one center line with the logo.",
+      "fix_patterns": [
+        "site-header"
+      ],
+      "severity": "medium",
+      "korean": false,
+      "basis": [
+        "taster-observation"
+      ],
+      "observation": "The owner corrected the header in reviews from November and December 2026: the logo was too big, the menus too close together, the logo and the menu not centered on one line, and a clipped logo. These are the measurable parts of those notes.",
+      "refs": []
+    },
+    {
+      "id": "MOT-10",
+      "name": "Letter by letter entrance on a heading",
+      "what": "A heading split into six or more letters or words that each run the same entrance animation, one after another.",
+      "why": "The staggered letter fade is the default text effect of generated pages. It delays the one line the visitor came to read and looks dated on the second page that uses it. The owner called the one-by-one letter fade tacky and asked for it to be removed.",
+      "detect": {
+        "level": "heuristic",
+        "signal": "An h1 to h3 or text of 28px and up whose six or more leaf parts (span, div, i or em of 12 characters or fewer) all share one animation-name (or all have a transition), with an animation or transition delay that grows from part to part on at least 80% of the steps.",
+        "selectors": [
+          "h1",
+          "h2",
+          "h3"
+        ],
+        "css": {
+          "parts_min": 6,
+          "increasing_delay_share_min": 0.8
+        }
+      },
+      "fix": "Show the heading whole. If it must move, move it once as a block, short and with no stagger, and hold it still under reduced motion.",
+      "fix_patterns": [
+        "animated-text"
+      ],
+      "severity": "low",
+      "korean": false,
+      "basis": [
+        "taster-observation"
+      ],
+      "observation": "From the owner's review of the Taster promo in November 2026 (the one-letter-at-a-time fade was called tacky) and a December 2026 audit of agency drafts where the same staggered entrance repeated across pages.",
+      "refs": []
     }
   ]
 }

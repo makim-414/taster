@@ -50,6 +50,10 @@ sign-in page makes `brand_theme` fail with "not diagnosed"; say so, and never tr
 
 Then confirm with the owner in one message: the brand color, the typeface decision, and the logo file. Never redraw
 a logo or set it in a font; if the site only has a text logo, ask for the file.
+Settle both faces before any screen is shown: the Latin face and, on a Korean page, the Korean face. Then check that
+they actually load in the page (`document.fonts.check` for each family, and the first family the browser draws `h1`
+and body text in is not a generic `serif`, `sans-serif` or `system-ui`). Never show the owner a preview in a default
+or system font; fix the font first.
 
 ## New site: ask for it
 

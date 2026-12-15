@@ -4,7 +4,7 @@ name: Media tile card
 category: card
 uses: [browse-media, explain-features]
 surfaces: [landing, commerce, app, editorial]
-replaces: [AC-17, CMP-12, LAY-02]
+replaces: [AC-17, CMP-12, CMP-14, LAY-02]
 components: [blocks/card, blocks/badge, blocks/glass-folder, blocks/side-folder, blocks/orbit-illustration, marketing/case-study-card, commerce/product-card]
 inspiration: [https://21st.dev/@kedhareswer/components/glass-folder-cards]
 status: stable
@@ -40,6 +40,7 @@ Hub cards (links to sections of a site) and article cards follow the same shape.
 - Do not put a colored gradient in place of a missing photo.
 - Do not stack a title, a tag, a description, a chip row and a button under every image.
 - Do not crop faces or product edges with a fixed square when the source is portrait.
+- Do not pin a filled caption chip in a corner of the picture (CMP-14). The tile's title and meta line below the picture carry that text.
 
 ## Swap recipe
 
