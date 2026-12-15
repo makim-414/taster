@@ -126,6 +126,25 @@ for (const name of ['Email', 'Password']) {
 const dock = html(h(R.DockNav, { items: [{ id: 'a', label: 'Home', icon: 'i', href: '/', current: true }] }))
 expect(/aria-current="page"/.test(dock) && srOnly(dock).includes('Home'), 'blocks/dock-nav: the current place or the link name is missing')
 
+// The third batch: the story's tap zones and pause are named buttons and the position is in words, the squeezed
+// strips say whether they are open, the star keeps one name with its pressed state, the share bar is a picture of its
+// legend, the availability days are in words, the showcase is a real tab list and the menu words say what they open.
+const story = html(h(R.StoryViewer, { author: 'A', slides: [{ id: 'a', image: 'x.png', alt: 'One' }, { id: 'b', image: 'y.png', alt: 'Two' }] }))
+expect(/aria-label="Previous slide"/.test(story) && /aria-label="Next slide"/.test(story) && /aria-pressed="false" aria-label="Pause"/.test(story), 'media/story-viewer: the tap zones or the pause button have no name or state')
+expect(/aria-live="polite">1 of 2</.test(story), 'media/story-viewer: the position is not in words')
+const squeeze = html(h(R.SqueezeGallery, { items: [{ id: 'a', title: 'A', image: 'x.png' }, { id: 'b', title: 'B', image: 'y.png' }] }))
+expect((squeeze.match(/aria-expanded="true"/g) || []).length === 1 && /aria-expanded="false"/.test(squeeze), 'media/squeeze-gallery: the strips do not say which one is open')
+const star = html(h(R.StarToggle, { defaultPressed: true, pressedLabel: 'Starred', count: 3 }))
+expect(/aria-pressed="true"/.test(star) && srOnly(star).includes('Star'), 'blocks/star-toggle: the pressed state or the stable name is missing')
+const share = html(h(R.ShareBreakdown, { title: 'T', total: '1', shares: [{ id: 'a', name: 'A', value: 3 }, { id: 'b', name: 'B', value: 1 }], rows: [{ id: 'r', name: 'R', value: '1', change: -2 }] }))
+expect(/aria-hidden="true" class="mt-5 flex h-2/.test(share) && srOnly(share).some((t) => t.includes('down')), 'blocks/share-breakdown: the bar is read out, or a change is color alone')
+const avail = html(h(R.AvailabilityCard, { name: 'N', days: [{ id: 'd', label: 'Mo', name: 'Monday', booked: 8, capacity: 8 }, { id: 'e', label: 'Tu', booked: 2, capacity: 8 }] }))
+expect(srOnly(avail).some((t) => t.startsWith('Monday') && t.includes('Full')) && srOnly(avail).some((t) => t.includes('2 of 8')), 'blocks/availability-card: a day is not in words')
+const showcase = html(h(R.TabbedShowcase, { title: 'T', tabs: [{ id: 'a', label: 'A', image: 'x.png', alt: 'A' }, { id: 'b', label: 'B', image: 'y.png', alt: 'B' }] }))
+expect(/role="tablist"/.test(showcase) && (showcase.match(/role="tab"/g) || []).length === 2 && /role="tabpanel"/.test(showcase) && (showcase.match(/tabindex="0"/g) || []).length === 2, 'marketing/tabbed-showcase: not a tab list with one tab stop and a panel')
+const mega = html(h(R.MegaMenu, { items: [{ id: 'a', label: 'A', groups: [{ title: 'G', links: [{ label: 'L', href: '/' }] }] }] }))
+expect(/aria-expanded="false" aria-controls="[^"]+"/.test(mega) && /<nav[^>]*aria-label="Main"/.test(mega), 'marketing/mega-menu: the menu word does not say what it opens, or the nav has no name')
+
 const skeleton = html(h(R.Skeleton, { className: 'h-3' }))
 expect(/motion-safe:animate-pulse/.test(skeleton) && !/(^|[\s"])animate-pulse/.test(skeleton), 'blocks/skeleton: the pulse runs under reduced motion')
 

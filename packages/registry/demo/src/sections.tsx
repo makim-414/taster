@@ -74,6 +74,7 @@ import {
 import { AppSections } from './sections-app'
 import { DataSections } from './sections-data'
 import { PickSections } from './sections-picks'
+import { BookmarkSections } from './sections-bookmarks'
 import { ONLY } from './stage'
 
 
@@ -1044,6 +1045,7 @@ export function Sections() {
       <AppSections />
       <DataSections />
       <PickSections />
+      <BookmarkSections />
       <ContentFooters />
     </>
   )

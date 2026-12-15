@@ -160,6 +160,20 @@ const cases = {
   'content/hover-preview-list': (u) => h(R.HoverPreviewList, { items: [{ id: 'a', title: 'T', image: img, href: u }] }),
   'marketing/code-steps': (u) =>
     h(R.CodeSteps, { title: 'T', steps: [{ id: 'a', title: 'A', code: 'c' }], cta: { label: 'Go', href: u } }),
+  'media/squeeze-gallery': (u) => h(R.SqueezeGallery, { items: [{ id: 'a', title: 'T', image: img, link: { label: 'L', href: u } }] }),
+  'media/frame-grid': (u) => h(R.FrameGrid, { items: [{ id: 'a', title: 'T', image: img, href: u }] }),
+  'blocks/availability-card': (u) =>
+    h(R.AvailabilityCard, { name: 'N', days: [{ id: 'd', label: 'D', booked: 1, capacity: 2 }], action: { label: 'Go', href: u } }),
+  'marketing/tabbed-showcase': (u) =>
+    h(R.TabbedShowcase, { title: 'T', tabs: [{ id: 'a', label: 'A', image: img, alt: 'A' }], link: { label: 'L', href: u } }),
+  'marketing/metric-feature': (u) => h(R.MetricFeature, { metric: '1', claim: 'C', sourceLink: { label: 'S', href: u } }),
+  'marketing/mega-menu': (u) =>
+    h(R.MegaMenu, {
+      items: [
+        { id: 'a', label: 'A', groups: [{ title: 'G', links: [{ label: 'L', href: u }] }], feature: { label: 'F', href: u } },
+        { id: 'b', label: 'B', href: u },
+      ],
+    }),
 }
 
 for (const [name, render] of Object.entries(cases)) {
