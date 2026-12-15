@@ -5,8 +5,8 @@ category: nav-header
 uses: [navigate-the-site]
 surfaces: [landing, commerce, editorial, developer-docs]
 replaces: [AC-01, CMP-05, ICO-01, LAY-06, LAY-10]
-components: [blocks/dropdown, blocks/button, blocks/liquid-nav, marketing/site-header, marketing/breadcrumb]
-inspiration: [https://21st.dev/@gughigug/components/liquid-glass-navbar]
+components: [blocks/dropdown, blocks/button, blocks/liquid-nav, marketing/site-header, marketing/breadcrumb, marketing/mega-menu]
+inspiration: [https://21st.dev/@gughigug/components/liquid-glass-navbar, https://21st.dev/@ln-dev7/components/mega-menu]
 status: stable
 ---
 
@@ -108,6 +108,8 @@ export function SiteHeader() {
   )
 }
 ```
+
+For a site with many products, `MegaMenu` (`marketing/mega-menu`) opens one wide panel of grouped text links per menu word, closes on Escape back to its word, and folds into native details on phones.
 
 ## Tokens
 

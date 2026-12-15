@@ -5,8 +5,8 @@ category: chart-kpi
 uses: [show-one-number, prove-trust]
 surfaces: [landing, dashboard]
 replaces: [CMP-06, CMP-08, COL-01]
-components: [blocks/kpi, blocks/stat-strip]
-inspiration: []
+components: [blocks/kpi, blocks/stat-strip, marketing/metric-feature]
+inspiration: [https://21st.dev/@uilayout.contact/components/stats-bold]
 status: stable
 ---
 
@@ -71,6 +71,8 @@ const FIGURES = [
 ```
 
 `Stat` from `blocks/kpi` can replace the inner markup when the band sits inside an app and needs a delta.
+
+When one number carries a whole section, `MetricFeature` (`marketing/metric-feature`) sets it large with its claim and source beside a photo, and lists the supporting figures at body size with a source each.
 
 ## Tokens
 
