@@ -5,8 +5,8 @@ category: feature-section
 uses: [explain-features, show-relationships, prove-trust]
 surfaces: [landing, dashboard]
 replaces: [AC-11, ICO-01, LAY-02]
-components: []
-inspiration: [https://21st.dev/@efferd/components/integrations-4-2]
+components: [marketing/integration-wheel]
+inspiration: [https://21st.dev/@efferd/components/integrations-4-2, https://21st.dev/@louisstudios/components/tool-wheel]
 status: draft
 ---
 
@@ -90,6 +90,8 @@ export function Diagram({ onSelect }: { onSelect: (id: string) => void }) {
 ```
 
 For the logo grid: `grid grid-cols-3 md:grid-cols-6 gap-px bg-border`, each cell `bg-bg p-6 grid place-items-center text-text-muted` and a logo SVG using `fill="currentColor"`.
+
+`IntegrationWheel` (`marketing/integration-wheel`) is the turning variant: the tools as discs on one ring around your mark, a list of names as the readable version, and a wheel that stops on hover, focus, off screen and under reduced motion.
 
 ## Tokens
 

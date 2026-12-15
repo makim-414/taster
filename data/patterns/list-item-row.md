@@ -5,8 +5,8 @@ category: card
 uses: [browse-records]
 surfaces: [app, dashboard]
 replaces: [CMP-02]
-components: [blocks/card, blocks/session-list, blocks/description-list, blocks/item-list]
-inspiration: []
+components: [blocks/card, blocks/session-list, blocks/description-list, blocks/item-list, content/hover-preview-list]
+inspiration: [https://21st.dev/@hyperiux/components/interactive-list-preview]
 status: stable
 ---
 
@@ -76,6 +76,8 @@ import { Card } from './blocks/card'
   ))}
 </Card>
 ```
+
+`HoverPreviewList` (`content/hover-preview-list`) is an index of linked rows whose picture follows the mouse on a wide screen and sits in the row on touch.
 
 ## Tokens
 

@@ -5,8 +5,8 @@ category: form-input
 uses: [enter-data]
 surfaces: [app]
 replaces: []
-components: [blocks/toggle, blocks/radio-group, blocks/checkbox-group, blocks/switch-list]
-inspiration: [https://ui.shadcn.com/docs/components/checkbox, https://ui.shadcn.com/docs/components/switch]
+components: [blocks/toggle, blocks/radio-group, blocks/checkbox-group, blocks/switch-list, blocks/quick-toggles]
+inspiration: [https://ui.shadcn.com/docs/components/checkbox, https://ui.shadcn.com/docs/components/switch, https://21st.dev/@louisstudios/components/quick-panel]
 status: stable
 ---
 
@@ -67,6 +67,8 @@ import { Checkbox, Switch } from './blocks/toggle'
 ```
 
 Both render a hidden native input with `peer` styles, so `:focus-visible`, `:disabled` and form submission work. On state uses `bg-accent`, so a theme changes it by setting `--brand`.
+
+For a panel of settings flipped many times a day, `QuickToggles` (`blocks/quick-toggles`) draws them as round toggle buttons (`aria-pressed`) with the state in words, and native range sliders for levels.
 
 ## Tokens
 

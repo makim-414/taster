@@ -5,8 +5,8 @@ category: form-input
 uses: [sign-in-or-sign-up]
 surfaces: [auth-onboarding]
 replaces: []
-components: [blocks/input, blocks/button, blocks/field, blocks/otp-input, blocks/password-field]
-inspiration: []
+components: [blocks/input, blocks/button, blocks/field, blocks/otp-input, blocks/password-field, blocks/sign-in-card]
+inspiration: [https://21st.dev/@ruixen.ui/components/sign-in-form, https://21st.dev/@deltacomponents/components/auth-form]
 status: stable
 ---
 
@@ -73,6 +73,8 @@ import { Button } from './blocks/button'
   <Button type="submit" className="mt-6 w-full">Sign in</Button>
 </form>
 ```
+
+For the whole step in one card, `SignInCard` (`blocks/sign-in-card`) puts the providers first with the last used one marked in words, then email with a password or a one-time link, and one error line read out above the submit button.
 
 ## Tokens
 

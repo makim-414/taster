@@ -5,8 +5,8 @@ category: timeline-stepper
 uses: [show-progress, guide-through-steps]
 surfaces: [app, ai-chat]
 replaces: [AC-07]
-components: [blocks/progress, chat/plan-steps]
-inspiration: [https://21st.dev/@arunjdass/components/ai-planning]
+components: [blocks/progress, chat/plan-steps, blocks/log-stream]
+inspiration: [https://21st.dev/@arunjdass/components/ai-planning, https://21st.dev/@educalvolpz/components/data-stream]
 status: stable
 ---
 
@@ -81,6 +81,8 @@ function LiveStepList({ steps }: { steps: Step[] }) {
 `CheckIcon` is a 14px line check, `Spinner` is `<span className="block size-3.5 animate-spin rounded-full border-2 border-text-muted border-t-transparent" />`. Under `prefers-reduced-motion` swap the spinner for a static ring.
 
 For an assistant's plan in a chat thread, `PlanSteps` (`chat/plan-steps`) draws this list with the tool calls of the running step under it, a polite live region and an optional Stop button.
+
+For the raw output under the steps, `LogStream` (`blocks/log-stream`) is a bounded `role="log"` panel that follows the newest line, stops following when the reader scrolls up, pauses, and filters by level in words rather than colored dots.
 
 ## Tokens
 

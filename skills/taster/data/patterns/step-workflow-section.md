@@ -5,8 +5,8 @@ category: feature-section
 uses: [guide-through-steps, explain-features]
 surfaces: [landing]
 replaces: [AC-04, COL-07, LAY-03]
-components: [marketing/workflow-section, blocks/tabs, blocks/accordion, marketing/step-showcase]
-inspiration: [https://github.com/nolly-studio/cult-ui]
+components: [marketing/workflow-section, blocks/tabs, blocks/accordion, marketing/step-showcase, marketing/code-steps]
+inspiration: [https://github.com/nolly-studio/cult-ui, https://21st.dev/@mokshithgujjeti/components/dev-tool-landing-page]
 status: stable
 ---
 
@@ -68,6 +68,8 @@ import { WorkflowSection } from './marketing/workflow-section'
 ```
 
 On narrow screens render the same `tabs` array into `Accordion` / `AccordionItem` so there is one data source.
+
+For a developer tool, `CodeSteps` (`marketing/code-steps`) shows the steps as a vertical tab list beside each step's real code, with a Copy button and a line on what the step gives you.
 
 ## Tokens
 

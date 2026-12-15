@@ -5,8 +5,8 @@ category: nav-header
 uses: [navigate-the-app]
 surfaces: [app, dashboard]
 replaces: [CMP-05]
-components: [blocks/app-shell, blocks/tabs, marketing/breadcrumb]
-inspiration: []
+components: [blocks/app-shell, blocks/tabs, marketing/breadcrumb, blocks/dock-nav]
+inspiration: [https://21st.dev/@soralabs/components/dock-nav]
 status: stable
 ---
 
@@ -88,6 +88,8 @@ import { AppShell } from './blocks/app-shell'
   ))}
 </nav>
 ```
+
+For a tool with five to eight places, `DockNav` (`blocks/dock-nav`) is a dock of icon links whose names show on hover and focus; icons near a mouse grow by transform only, and never on touch or under reduced motion.
 
 ## Tokens
 

@@ -5,8 +5,8 @@ category: chart-kpi
 uses: [show-one-number, explain-on-demand]
 surfaces: [dashboard]
 replaces: [AC-11, CMP-06, COL-01, CPY-02]
-components: [blocks/kpi, blocks/trend, blocks/stat-strip, blocks/mini-bars, blocks/activity-card, blocks/linked-stat]
-inspiration: [https://21st.dev/@kavikatiyar/components/stats-card, https://21st.dev/@ephraimduncan/components/stats-cards-with-links, https://21st.dev/@jatin-yadav05/components/mini-chart]
+components: [blocks/kpi, blocks/trend, blocks/stat-strip, blocks/mini-bars, blocks/activity-card, blocks/linked-stat, blocks/scrub-stat]
+inspiration: [https://21st.dev/@kavikatiyar/components/stats-card, https://21st.dev/@ephraimduncan/components/stats-cards-with-links, https://21st.dev/@jatin-yadav05/components/mini-chart, https://21st.dev/@louisstudios/components/market-card, https://21st.dev/@louisstudios/components/peak-chart]
 status: stable
 ---
 
@@ -83,6 +83,8 @@ import { Sparkline } from './blocks/spark'
 If a tile has no comparison yet, leave `delta` out. A tile without a delta is honest; a delta of 0% on no baseline is not.
 
 For a tile with the bars of its period under the number, use `ActivityCard` (`blocks/activity-card`), or `MiniBars` (`blocks/mini-bars`) on its own inside your tile. For a tile with an area trend and a link to its report, use `LinkedStat` (`blocks/linked-stat`).
+
+When the reader needs the value on a given day, `ScrubStat` (`blocks/scrub-stat`) lets the headline follow a marker along the line by pointer, touch or arrow keys, and marks the peak.
 
 ## Tokens
 
