@@ -4,7 +4,7 @@ name: Animated text
 category: motion-particle
 uses: [emphasize-text]
 surfaces: [landing]
-replaces: [COL-04, MOT-01, TYP-03]
+replaces: [COL-04, MOT-01, MOT-10, TYP-03]
 components: [motion/text-reveal, motion/typewriter, motion/gooey-text, motion/text-scramble]
 inspiration: [https://21st.dev/@dillionverma/components/text-reveal, https://21st.dev/@kapishdima/components/marker-highlight, https://21st.dev/@victorwelander/components/gooey-text-morphing, https://motion-primitives.com/docs/text-scramble]
 status: draft
@@ -39,6 +39,7 @@ Do not use it on body copy, on every section heading, or on a page where the sam
 - Do not switch one word to another font or color to mark it as special (TYP-03). A word cycle keeps the same face and color.
 - Do not scramble, glitch or shimmer text the reader needs to read quickly, such as prices.
 - Do not loop a typewriter forever.
+- Do not split a heading into letters or words that fade in one after another (MOT-10). The visitor waits for the one line they came to read; show it whole, or move it once as a block with no stagger.
 
 ## Swap recipe
 

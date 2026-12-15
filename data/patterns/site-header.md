@@ -4,7 +4,7 @@ name: Site header
 category: nav-header
 uses: [navigate-the-site]
 surfaces: [landing, commerce, editorial, developer-docs]
-replaces: [AC-01, CMP-05, ICO-01, LAY-06]
+replaces: [AC-01, CMP-05, ICO-01, LAY-06, LAY-10]
 components: [blocks/dropdown, blocks/button, blocks/liquid-nav, marketing/site-header, marketing/breadcrumb]
 inspiration: [https://21st.dev/@gughigug/components/liquid-glass-navbar]
 status: stable
@@ -41,6 +41,7 @@ Do not use it for signed-in product screens. Those want an app bar plus a sideba
 - Don't put a Lucide bolt, shield or sparkle in front of every menu item. Use text. If an icon is needed, draw one that means something specific.
 - Don't use the same 32px gap everywhere. A header with one rhythm looks like a flex row with `gap-8` and nothing else.
 - Don't hide the main action in a hamburger on desktop.
+- Do not let the logo fill the bar or pack the menu words together (LAY-10). At desktop width keep the logo about 24 to 40px high in a 56 to 72px bar, at most two thirds of its height, with at least 24px between menu words and the logo and the menu on one center line.
 
 ## Swap recipe
 

@@ -2520,6 +2520,127 @@
       add('LAY-09', s.el, { topPx: Math.round(s.top), viewportHeight: vh, marks: s.marks.length, rows: s.rows, word: s.word });
     };
 
+    // ------------------------------------------------ owner corrections (CMP-14, CMP-15, LAY-10, MOT-10)
+    // Pictures a chip can sit on: an image, a video or a cover background at least 240 by 160.
+    function photoItems() {
+      return I.filter(function (it) {
+        if (it.r.w < 240 || it.r.h < 160) return false;
+        if (it.tag === 'img') return it.el.complete && it.el.naturalWidth > 0 && !/\.svg(\?|#|$)|^data:image\/svg/i.test(it.el.currentSrc || it.el.src);
+        if (it.tag === 'video') return true;
+        return /url\(/.test(it.cs.backgroundImage) && /cover/.test(it.cs.backgroundSize);
+      });
+    }
+    function surfaceOf(it) {
+      return bgOf(it).a >= 0.5 || (it.cs.backdropFilter && it.cs.backdropFilter !== 'none') || minBorder(it.cs) > 0 || it.cs.boxShadow !== 'none';
+    }
+
+    // A short filled label pinned near a corner of a photo ("Since 1998", "Best", a place name): the caption chip a
+    // generated hero or card adds to every picture. Absolute, at most 44px high, inside the photo and within 48px of
+    // two of its edges, two to forty characters, no control in it. A carousel counter (3 / 8) is left alone.
+    R['CMP-14'] = function () {
+      var photos = photoItems();
+      if (!photos.length) return;
+      I.forEach(function (it) {
+        if (it.tag === 'figcaption' || it.cs.position !== 'absolute' || it.r.h > 44 || it.r.h < 14 || it.r.w < 24) return;
+        if (bgOf(it).a < 0.5 && !(it.cs.backdropFilter && it.cs.backdropFilter !== 'none')) return;
+        if (it.el.matches(TARGET_SEL) || it.el.querySelector(TARGET_SEL) || it.el.closest('nav,[role="navigation"],[role="dialog"],dialog,' + CONSENT_SEL)) return;
+        var t = norm(it.el.innerText || '');
+        if (t.length < 2 || t.length > 40 || /^\d+\s*\/\s*\d+$/.test(t)) return;
+        var host = photos.filter(function (p) {
+          if (p.el === it.el || it.el.contains(p.el) || it.r.w > Math.min(320, p.r.w * 0.45)) return false;
+          var w = Math.max(0, Math.min(it.r.rt, p.r.rt) - Math.max(it.r.l, p.r.l));
+          var h = Math.max(0, Math.min(it.r.b, p.r.b) - Math.max(it.r.t, p.r.t));
+          if (w * h < it.r.w * it.r.h * 0.8) return false;
+          var near = 0;
+          for (var a = p.el, up = 0; a && a !== document.body && up < 4; a = a.parentElement, up++) if (a.contains(it.el)) near = 1;
+          if (!near) return false;
+          var dx = Math.min(Math.abs(it.r.l - p.r.l), Math.abs(p.r.rt - it.r.rt));
+          var dy = Math.min(Math.abs(it.r.t - p.r.t), Math.abs(p.r.b - it.r.b));
+          return dx <= 48 && dy <= 48;
+        })[0];
+        if (host) add('CMP-14', it.el, { chipPx: Math.round(it.r.w) + 'x' + Math.round(it.r.h), on: sel(host.el) });
+      });
+    };
+
+    // A box titled "at a glance" (or the Korean word for it) that repeats the page in a summary card.
+    var GLANCE = /at a glance|한눈에/i;
+    R['CMP-15'] = function () {
+      var done = new Set();
+      I.forEach(function (it) {
+        if (!/^(h[1-6]|p|span|strong|div|dt|legend|caption)$/.test(it.tag)) return;
+        var t = ownText(it.el);
+        if (!t || t.length > 40 || !GLANCE.test(t)) return;
+        for (var a = it.el.parentElement, up = 0; a && a !== document.body && up < 5; a = a.parentElement, up++) {
+          var box = M.get(a);
+          if (!box || box.r.w < 200 || box.r.h < 100) continue;
+          if (!surfaceOf(box)) continue;
+          if (done.has(a)) return;
+          done.add(a);
+          add('CMP-15', a, { title: t.slice(0, 40) });
+          return;
+        }
+      });
+    };
+
+    // The site header at desktop width: a logo taller than 56px or two thirds of the bar, or four or more menu links
+    // whose words stand less than 20px apart.
+    function textBox(el) {
+      var rg = document.createRange();
+      rg.selectNodeContents(el);
+      var r = rg.getBoundingClientRect();
+      return r.width > 0 ? r : el.getBoundingClientRect();
+    }
+    R['LAY-10'] = function () {
+      if (vw < 1024) return;
+      var bar = I.filter(function (it) {
+        return it.el.matches('header,[role="banner"]') && !it.el.closest('article,section,aside') && it.r.t < 10 && it.r.h >= 40 && it.r.h <= 200 && it.r.w >= vw * 0.8;
+      })[0];
+      if (!bar) return;
+      var logo = bar.el.querySelector('a[href="/"] img,a[href="/"] svg,[class*="logo" i] img,[class*="logo" i] svg,img[class*="logo" i],svg[class*="logo" i],img[alt*="logo" i]');
+      var lg = logo && M.get(logo);
+      if (lg && (lg.r.h > 56 || lg.r.h > bar.r.h * 0.66)) add('LAY-10', logo, { logoHeightPx: Math.round(lg.r.h), barHeightPx: Math.round(bar.r.h) });
+      var links = Array.prototype.filter.call(bar.el.querySelectorAll('a[href]'), function (a) {
+        return M.has(a) && norm(a.innerText || '') && !(logo && a.contains(logo)) && !a.closest('[class*="logo" i]');
+      }).map(function (a) { return { a: a, r: textBox(a) }; });
+      if (links.length < 4) return;
+      var row = links.filter(function (o) { return Math.abs((o.r.top + o.r.bottom) / 2 - (links[0].r.top + links[0].r.bottom) / 2) < 8; });
+      if (row.length < 4) return;
+      row.sort(function (x, y) { return x.r.left - y.r.left; });
+      var gaps = [];
+      for (var i = 1; i < row.length; i++) gaps.push(row[i].r.left - row[i - 1].r.right);
+      gaps.sort(function (x, y) { return x - y; });
+      var mid = gaps[Math.floor(gaps.length / 2)];
+      var nav = row[0].a.closest('nav,ul') || bar.el;
+      if (mid >= 0 && mid < 20) add('LAY-10', nav, { links: row.length, medianWordGapPx: Math.round(mid) });
+    };
+
+    // A heading split into six or more letters or words that each run the same entrance animation one after another.
+    function firstSec(v) {
+      var s = String(v || '').split(',')[0].trim();
+      return /ms$/.test(s) ? parseFloat(s) / 1000 : parseFloat(s) || 0;
+    }
+    R['MOT-10'] = function () {
+      I.forEach(function (it) {
+        if (!/^h[1-3]$/.test(it.tag) && px(it.cs.fontSize) < 28) return;
+        if (!/^h[1-6]$/.test(it.tag) && !ownText(it.el) && it.el.children.length < 6) return;
+        var parts = Array.prototype.filter.call(it.el.querySelectorAll('span,div,i,em'), function (s) {
+          var t = norm(s.textContent);
+          return t && t.length <= 12 && !s.querySelector('span,div');
+        });
+        if (parts.length < 6) return;
+        var css = parts.map(function (s) { return getComputedStyle(s); });
+        var name = css[0].animationName;
+        var same = name && name !== 'none' && css.every(function (c) { return c.animationName === name; });
+        var delays = css.map(function (c) { return same ? firstSec(c.animationDelay) : firstSec(c.transitionDelay); });
+        if (!same && !css.every(function (c) { return c.transitionProperty !== 'none' && firstSec(c.transitionDuration) > 0; })) return;
+        var steps = 0;
+        for (var i = 1; i < delays.length; i++) if (delays[i] > delays[i - 1] + 0.005) steps++;
+        if (steps < Math.min(5, delays.length - 1) || steps < (delays.length - 1) * 0.8) return;
+        if (it.el.parentElement && it.el.parentElement.closest('h1,h2,h3') ) return;
+        add('MOT-10', it.el, { parts: parts.length, animation: same ? name : 'transition', lastDelayS: rn(delays[delays.length - 1], 2) });
+      });
+    };
+
     // Identifiers shown to the reader: SCREAMING_SNAKE codes, snake_case keys and camelCase field names outside code.
     var MACHINE = /(^|[^\w/.@-])([A-Z][A-Z0-9]{1,}(?:_[A-Z0-9]+)+|[a-z]{2,}(?:_[a-z0-9]+)+|[a-z]{2,}[A-Z][a-z]+(?:[A-Z][a-z]+)*)(?=$|[^\w/.@-])/;
     R['CPY-03'] = function () {
@@ -2540,7 +2661,7 @@
       'LAY-06', 'CMP-01', 'CMP-02', 'CMP-03', 'CMP-04', 'CMP-05', 'CMP-06', 'CMP-07', 'CMP-09', 'CMP-10', 'CMP-11',
       'BG-01', 'ICO-01', 'ICO-02', 'ICO-03', 'ICO-04', 'MOT-01', 'MOT-02', 'MOT-03', 'MOT-04', 'MOT-05', 'MOT-06', 'MOT-07', 'MOT-08', 'MOT-09', 'CPY-01', 'KO-01', 'KO-02', 'KO-03', 'KO-04', 'KO-05', 'KO-06', 'KO-07',
       'KO-08', 'KO-09', 'KO-10', 'KO-11',
-      'RSP-01', 'RSP-02', 'RSP-03', 'RSP-04', 'RSP-05', 'RSP-06', 'RSP-07', 'COL-08', 'CPY-02', 'CPY-03', 'CMP-12', 'LAY-07', 'KO-12', 'KO-13', 'CMP-13', 'KO-14', 'KO-15', 'LAY-08', 'LAY-09'
+      'RSP-01', 'RSP-02', 'RSP-03', 'RSP-04', 'RSP-05', 'RSP-06', 'RSP-07', 'COL-08', 'CPY-02', 'CPY-03', 'CMP-12', 'LAY-07', 'KO-12', 'KO-13', 'CMP-13', 'KO-14', 'KO-15', 'LAY-08', 'LAY-09', 'CMP-14', 'CMP-15', 'LAY-10', 'MOT-10'
     ];
     var want = options.rules;
     if (want) {

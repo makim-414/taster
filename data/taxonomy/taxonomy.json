@@ -4093,6 +4093,34 @@
         "testimonial"
       ],
       "axis": null
+    },
+    "CMP-14": {
+      "categories": [
+        "hero",
+        "media-gallery",
+        "card"
+      ],
+      "axis": null
+    },
+    "CMP-15": {
+      "categories": [
+        "card",
+        "hero"
+      ],
+      "axis": null
+    },
+    "LAY-10": {
+      "categories": [
+        "nav-header"
+      ],
+      "axis": null
+    },
+    "MOT-10": {
+      "categories": [
+        "typography",
+        "motion-particle"
+      ],
+      "axis": "motion"
     }
   },
   "gaps": [],

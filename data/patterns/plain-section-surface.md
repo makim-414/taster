@@ -4,7 +4,7 @@ name: Plain section surface
 category: layout-shell
 uses: [organize-the-page]
 surfaces: [landing]
-replaces: [BG-01, CMP-05, COL-03]
+replaces: [BG-01, CMP-05, CMP-15, COL-03]
 components: []
 inspiration: []
 status: stable
@@ -39,6 +39,7 @@ Add atmosphere only after the layout works without it, and only in one place (a 
 - Do not put a near-black background under a glowing accent to make a section feel premium (COL-03).
 - Do not animate background blobs. They run the GPU for nothing.
 - Do not add a noise or grid overlay to hide a weak layout.
+- Do not add an "at a glance" summary card that repeats the page in a box (CMP-15). The sections carry the facts.
 
 ## Swap recipe
 

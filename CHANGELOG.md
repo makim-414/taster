@@ -8,6 +8,17 @@ All notable changes to Taster are recorded here. The format follows
 
 ### Added
 
+- Four rules from the owner's corrections across Taster rebuilds and builds in November and December 2026: CMP-14
+  finds a short filled caption chip pinned to a photo corner, CMP-15 an "at a glance" summary card, LAY-10 a header
+  logo taller than 56px or two thirds of the bar and menu words less than 20px apart at desktop width, and MOT-10 a
+  heading split into six or more parts that fade in one after another. The patterns `photo-led-hero`,
+  `media-tile-card`, `plain-section-surface`, `plain-headline-and-eyebrow`, `site-header` and `animated-text` carry
+  the fixes.
+- The skill checks that the chosen faces loaded before the first preview, says so when a swap or rebuild only removed
+  tells without changing the look, asks for a faithful or an improved rebuild, keeps every category and the original's
+  menu tree and marks in a faithful one, notes generated, dated or cropped photos, and does not give a batch of sites
+  the same first screen.
+
 - `extract_content` reads carousels: each section lists the sliders in it (slider library classes such as swiper,
   slick, owl, bxslider, flexslider, splide, glide and keen-slider, ARIA carousels, slider ids and classes, and three or
   more pictures stacked in one place) with the slide count and every slide's picture and words, the hidden slides
