@@ -5,7 +5,7 @@ category: timeline-stepper
 uses: [guide-through-steps, label-a-state]
 surfaces: [dashboard, app, auth-onboarding]
 replaces: [AC-08]
-components: [blocks/progress, blocks/stepper]
+components: [blocks/progress, blocks/stepper, blocks/setup-checklist]
 inspiration: []
 status: stable
 ---
