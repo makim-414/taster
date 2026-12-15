@@ -5,8 +5,8 @@ category: copy
 uses: [start-an-action]
 surfaces: [landing, app]
 replaces: [CPY-01, KO-09]
-components: [blocks/button]
-inspiration: []
+components: [blocks/button, blocks/star-toggle]
+inspiration: [https://21st.dev/@muhammad-binsalman/components/star-button]
 status: stable
 ---
 
@@ -62,6 +62,8 @@ import { Button } from './blocks/button'
 ```
 
 If your `Button` has no `asChild`, put the button inside the anchor or style the anchor with the same classes. The point is the text: one verb, one object, the page language, and a line under it that says what happens next.
+
+For a save or favourite action, `StarToggle` (`blocks/star-toggle`) keeps the name "Star" with `aria-pressed`, may show "Starred" on screen and carries an optional count.
 
 ## Tokens
 

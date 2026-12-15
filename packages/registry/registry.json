@@ -2087,6 +2087,107 @@
       "deps": [],
       "license": "MIT",
       "credit": "Written for this registry; idea from Dev Tool Landing Page by mokshithgujjeti on 21st.dev, https://21st.dev/@mokshithgujjeti/components/dev-tool-landing-page, MIT as listed, no source repository to trace (no code taken)"
+    },
+    {
+      "id": "media/story-viewer",
+      "file": "src/media/story-viewer.tsx",
+      "category": "media-gallery",
+      "patterns": [
+        "focus-card-carousel"
+      ],
+      "deps": [],
+      "license": "MIT",
+      "credit": "Written for this registry; idea from story-viewer by osiris-balonga on 21st.dev, https://21st.dev/@osiris-balonga/components/story-viewer, license unknown (no code taken)"
+    },
+    {
+      "id": "media/squeeze-gallery",
+      "file": "src/media/squeeze-gallery.tsx",
+      "category": "media-gallery",
+      "patterns": [
+        "focus-card-carousel"
+      ],
+      "deps": [],
+      "license": "MIT",
+      "credit": "Written for this registry; idea from Squeeze Carousel by yura on 21st.dev, https://21st.dev/@yura/components/carousel-squeeze, MIT as listed, no source repository to trace (no code taken)"
+    },
+    {
+      "id": "media/frame-grid",
+      "file": "src/media/frame-grid.tsx",
+      "category": "media-gallery",
+      "patterns": [
+        "media-tile-card"
+      ],
+      "deps": [],
+      "license": "MIT",
+      "credit": "Written for this registry; idea from Dynamic Frame Layout by oeneco on 21st.dev, https://21st.dev/@oeneco/components/dynamic-frame-layout, MIT as listed, no source repository to trace (no code taken)"
+    },
+    {
+      "id": "blocks/star-toggle",
+      "file": "src/blocks/star-toggle.tsx",
+      "category": "button",
+      "patterns": [
+        "action-label-button",
+        "checkbox-and-switch"
+      ],
+      "deps": [],
+      "license": "MIT",
+      "credit": "Written for this registry; idea from Star Button by muhammad-binsalman on 21st.dev, https://21st.dev/@muhammad-binsalman/components/star-button, license unknown (no code taken)"
+    },
+    {
+      "id": "blocks/share-breakdown",
+      "file": "src/blocks/share-breakdown.tsx",
+      "category": "chart-kpi",
+      "patterns": [
+        "kpi-stat-tile",
+        "ranked-bar-chart"
+      ],
+      "deps": [],
+      "license": "MIT",
+      "credit": "Written for this registry; idea from Stats Card by ravikatiyar162 on 21st.dev, https://21st.dev/@ravikatiyar162/components/stats-card-2, license unknown (no code taken)"
+    },
+    {
+      "id": "blocks/availability-card",
+      "file": "src/blocks/availability-card.tsx",
+      "category": "chart-kpi",
+      "patterns": [
+        "kpi-stat-tile"
+      ],
+      "deps": [],
+      "license": "MIT",
+      "credit": "Written for this registry; idea from Freelancer Stats Card by ravikatiyar162 on 21st.dev, https://21st.dev/@ravikatiyar162/components/stats-card, license unknown (no code taken)"
+    },
+    {
+      "id": "marketing/tabbed-showcase",
+      "file": "src/marketing/tabbed-showcase.tsx",
+      "category": "feature-section",
+      "patterns": [
+        "tabbed-product-showcase"
+      ],
+      "deps": [],
+      "license": "MIT",
+      "credit": "Written for this registry; idea from Bento Card by 0xUrvish on 21st.dev, https://21st.dev/@0xUrvish/components/bento-card, MIT as listed, no source repository to trace (no code taken)"
+    },
+    {
+      "id": "marketing/metric-feature",
+      "file": "src/marketing/metric-feature.tsx",
+      "category": "feature-section",
+      "patterns": [
+        "sourced-metric-band"
+      ],
+      "deps": [],
+      "license": "MIT",
+      "credit": "Written for this registry; idea from Bold Stats by uilayout.contact on 21st.dev, https://21st.dev/@uilayout.contact/components/stats-bold, MIT as listed, no source repository to trace (no code taken)"
+    },
+    {
+      "id": "marketing/mega-menu",
+      "file": "src/marketing/mega-menu.tsx",
+      "category": "nav-header",
+      "patterns": [
+        "site-header"
+      ],
+      "deps": [],
+      "license": "MIT",
+      "credit": "Written for this registry; idea from Mega Menu by ln-dev7 on 21st.dev, https://21st.dev/@ln-dev7/components/mega-menu, license unknown (no code taken)"
     }
   ]
 }

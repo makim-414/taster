@@ -134,7 +134,7 @@ export function IntegrationWheel({ title, lead, center, tools, interval = 2800, 
       </div>
 
       <figure aria-hidden="true" className="mx-auto w-full max-w-sm">
-        <div className="relative aspect-square w-full">
+        <div className="relative aspect-square w-full overflow-hidden">
           <div className="absolute inset-[12%] rounded-pill border border-border" />
           <div className="absolute left-1/2 top-[12%] h-[38%] w-px -translate-x-1/2 bg-text-subtle" />
           <div className="absolute left-1/2 top-1/2 flex size-20 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-pill border border-border bg-bg-elev text-text">

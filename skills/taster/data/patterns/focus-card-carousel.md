@@ -5,8 +5,8 @@ category: media-gallery
 uses: [browse-media, explain-features]
 surfaces: [landing]
 replaces: [LAY-02]
-components: [blocks/card, blocks/coverflow-carousel, media/snap-carousel]
-inspiration: [https://21st.dev/@cult-ui/components/feature-carousel, https://21st.dev/@aayush-duhan/components/card-fan-carousel, https://21st.dev/@troyjlorents-gh/components/glassy-coverflow-carousel, https://21st.dev/@educalvolpz/components/coverflow-carousel]
+components: [blocks/card, blocks/coverflow-carousel, media/snap-carousel, media/story-viewer, media/squeeze-gallery]
+inspiration: [https://21st.dev/@cult-ui/components/feature-carousel, https://21st.dev/@aayush-duhan/components/card-fan-carousel, https://21st.dev/@troyjlorents-gh/components/glassy-coverflow-carousel, https://21st.dev/@educalvolpz/components/coverflow-carousel, https://21st.dev/@osiris-balonga/components/story-viewer, https://21st.dev/@yura/components/carousel-squeeze]
 status: draft
 ---
 
@@ -89,6 +89,8 @@ export function FocusCarousel({ slides }: { slides: { src: string; title: string
 ```
 
 Add the two 44px arrow buttons and the "3 of 6" readout outside the track. Under `prefers-reduced-motion`, the token durations collapse to 1ms, so the jump becomes a cut.
+
+`StoryViewer` (`media/story-viewer`) plays one person's slides in a tall frame with a segment per slide, named back and next zones and a Pause button, and advances nothing on its own under reduced motion; `SqueezeGallery` (`media/squeeze-gallery`) keeps one picture open wide and the rest as named strips that open on choice, with no autoplay.
 
 ## Tokens
 

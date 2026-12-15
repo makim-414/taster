@@ -5,8 +5,8 @@ category: card
 uses: [browse-media, explain-features]
 surfaces: [landing, commerce, app, editorial]
 replaces: [AC-17, CMP-12, CMP-14, LAY-02]
-components: [blocks/card, blocks/badge, blocks/glass-folder, blocks/side-folder, blocks/orbit-illustration, marketing/case-study-card, commerce/product-card]
-inspiration: [https://21st.dev/@kedhareswer/components/glass-folder-cards]
+components: [blocks/card, blocks/badge, blocks/glass-folder, blocks/side-folder, blocks/orbit-illustration, marketing/case-study-card, commerce/product-card, media/frame-grid]
+inspiration: [https://21st.dev/@kedhareswer/components/glass-folder-cards, https://21st.dev/@oeneco/components/dynamic-frame-layout]
 status: stable
 ---
 
@@ -78,6 +78,8 @@ import { Card } from './blocks/card'
   ))}
 </ul>
 ```
+
+`FrameGrid` (`media/frame-grid`) is a wall of tiles where the one under the pointer or focus takes more room and shows its caption, and every caption shows on touch.
 
 ## Tokens
 

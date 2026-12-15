@@ -122,6 +122,21 @@ All notable changes to Taster are recorded here. The format follows
   Copy button). The patterns they serve list them: sign-in-form, kpi-stat-tile, line-area-chart,
   checkbox-and-switch, cart-and-checkout, connection-diagram (its first component), outcome-quote-card, app-bars,
   list-item-row, media-thumb-strip, live-step-list, step-workflow-section and language-playground.
+- 9 components for media, dashboards and product pages, for 181 in the registry, written new after a third set of
+  the owner's 21st.dev bookmarks with no code taken: `media/story-viewer` (a tall story frame with a segment per slide,
+  named back and next zones, a Pause button and press and hold, stopped off screen, in a hidden tab and under reduced
+  motion), `media/squeeze-gallery` (one picture open wide and the rest as named `aria-expanded` strips, a column on
+  phones, no autoplay), `media/frame-grid` (a wall of pictures where the tile under the pointer or focus takes more
+  room and shows its caption), `blocks/star-toggle` (an `aria-pressed` star with a stable name and an optional count),
+  `blocks/share-breakdown` (a total over one stacked bar of its parts, a legend in words and the parts with their
+  change), `blocks/availability-card` (open hours first, then a still column per day read out in words),
+  `marketing/tabbed-showcase` (a vertical tab list beside the product screen in one card), `marketing/metric-feature`
+  (one sourced number large beside a photo, supporting figures at body size) and `marketing/mega-menu` (grouped text
+  links in one wide panel per menu word, native details on phones). The patterns they serve list them:
+  focus-card-carousel, media-tile-card, action-label-button, checkbox-and-switch, kpi-stat-tile, ranked-bar-chart,
+  tabbed-product-showcase, sourced-metric-band and site-header.
+- The `marketing/integration-wheel` preview shows the wheel beside the text at the 720 pixel stage width, and the
+  turning wheel no longer makes a narrow page scroll sideways.
 - The site has a `/demo` page: the worked rebuild in `examples/rebuild/` rebuilt by a swarm of agents. A diagnose crew
   flies out at once to what the detector finds on the original (at 1300 and 390 wide), outlines each element and pins
   its rules while the count climbs to 18. A rebuild crew of 6 to 24 agents then builds the rebuilt page layer by layer

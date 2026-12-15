@@ -5,8 +5,8 @@ category: feature-section
 uses: [explain-features, switch-views]
 surfaces: [landing]
 replaces: [LAY-02, LAY-03]
-components: [blocks/tabs]
-inspiration: []
+components: [blocks/tabs, marketing/tabbed-showcase]
+inspiration: [https://21st.dev/@0xUrvish/components/bento-card]
 status: stable
 ---
 
@@ -86,6 +86,8 @@ export function Showcase() {
 ```
 
 For the left-list variant, keep the same stage and replace `Tabs` with a `ul` of buttons; the active one gets `text-text` and the others `text-text-muted`.
+
+`TabbedShowcase` (`marketing/tabbed-showcase`) is this pattern in one framed card: a vertical tab list with a line under each tab beside the product screen, a band that slides to the chosen tab and a fade between screens.
 
 ## Tokens
 

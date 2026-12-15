@@ -205,6 +205,7 @@ export function PickSections() {
       </Section>
       <Section id="marketing/integration-wheel" title="Integration wheel">
         <IntegrationWheel
+          className="sm:grid-cols-2 sm:gap-8"
           title="Works with the tools you have"
           lead="Connect the services your team already uses. Each one takes a minute and a single sign in."
           center={<Glyph d={G.grid} />}
