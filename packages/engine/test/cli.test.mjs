@@ -207,3 +207,15 @@ test('--system writes the design system and --tune moves a weight in place', { t
     rmSync(out, { recursive: true, force: true });
   }
 });
+
+test('--compare names the carousel slides a rebuild dropped and exits 1; a rebuild that kept them exits 0', { timeout: 120000 }, () => {
+  const carousel = (name) => fileURLToPath(new URL(`./fixtures/carousel/${name}`, import.meta.url));
+  const dropped = run(carousel('source.html'), '--compare', carousel('rebuild-static.html'));
+  assert.equal(dropped.status, 1, dropped.stderr);
+  assert.match(dropped.stdout, /carousels: 1 in the original, 5 slides, 4 dropped/);
+  assert.match(dropped.stdout, /4 of 5 slides dropped from the carousel in the first section \(swiper\)[^\n]*slide-2\.svg, slide-3\.svg, slide-4\.svg, slide-5\.svg/);
+  const kept = run(carousel('source.html'), '--compare', carousel('rebuild-carousel.html'), '--json');
+  assert.equal(kept.status, 0, kept.stderr);
+  const body = JSON.parse(kept.stdout);
+  assert.deepEqual([body.carousels.slides, body.carousels.dropped, body.content.missing.length], [5, 0, 0]);
+});

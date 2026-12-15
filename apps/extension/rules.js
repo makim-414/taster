@@ -351,5 +351,25 @@ window.__tasterRules = {
  "CPY-03": {
   "name": "Machine codes on screen",
   "severity": "low"
+ },
+ "CMP-13": {
+  "name": "Small fact card floating over the hero photo",
+  "severity": "medium"
+ },
+ "KO-14": {
+  "name": "Korean headline set in a serif face",
+  "severity": "medium"
+ },
+ "KO-15": {
+  "name": "Oversized Korean hero headline",
+  "severity": "medium"
+ },
+ "LAY-08": {
+  "name": "Wide photo shrunk into half of a split hero",
+  "severity": "medium"
+ },
+ "LAY-09": {
+  "name": "Trust strip pushed below the first screen",
+  "severity": "medium"
  }
 };

@@ -83,8 +83,10 @@ checked and the plan stops at the first screen. Do not fake the counts; record t
 
 - Ask the builder first, show them the finding and why it cannot be fixed here, and record their answer in `by`, the
   same way `approve` records theirs in `note`. Both `reason` and `by` are required.
-- `rule` is a detector rule id (`AC-03`), or a consistency finding named `drift:<role>:<property>` or
-  `off-system:<role>:<property>` (`off-system:link:font-family`). The refused check lists what is left in exactly
+- `rule` is a detector rule id (`AC-03`), a consistency finding named `drift:<role>:<property>` or
+  `off-system:<role>:<property>` (`off-system:link:font-family`), or `content:slides` on the rebuild route, where the
+  check compares the screen with its source and counts the carousel slides it dropped (accept it only when the owner
+  asked for fewer slides). The refused check lists what is left in exactly
   these names (`check.unaccepted`). One accept covers that rule on that screen, at both widths.
 - Accept is recorded on the screen (not on a part), while the screen is proposed, approved or built. It does not
   change the status.

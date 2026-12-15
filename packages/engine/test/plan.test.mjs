@@ -7,7 +7,7 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
-import { applyStep, nextStep, planFromExtract, validatePlan } from '../plan.mjs';
+import { applyStep, checkScreen, nextStep, planFromExtract, validatePlan } from '../plan.mjs';
 
 const screen = (name) => fileURLToPath(new URL(`./fixtures/screens/${name}`, import.meta.url));
 const cli = fileURLToPath(new URL('../cli.mjs', import.meta.url));
@@ -190,6 +190,24 @@ test('validatePlan refuses a hand-edited plan that skips ahead', () => {
   assert.throws(() => validatePlan(plan), /products\): is approved while an earlier screen \(home\) is not checked/);
   assert.throws(() => validatePlan({ ...fresh(), route: 'redo' }), /route must be one of/);
   assert.throws(() => nextStep({ ...fresh(), screens: [] }), /screens must be a non-empty list/);
+});
+
+test('a rebuild check counts the carousel slides the output dropped, and content:slides can only pass as an accepted exception', { timeout: 180000 }, async () => {
+  const carousel = (name) => fileURLToPath(new URL(`./fixtures/carousel/${name}`, import.meta.url));
+  const plan = validatePlan({ version: 1, route: 'rebuild', system: null, screens: [{ id: 'home', source: carousel('source.html'), output: carousel('rebuild-static.html'), purpose: 'Home', parts: [], status: 'built', notes: '' }] });
+  const check = await checkScreen(plan, 'home');
+  assert.equal(check.lost, 4);
+  assert.ok(check.remaining.includes('content:slides'));
+  assert.match(check.content.carousels.findings[0].message, /4 of 5 slides dropped/);
+  assert.throws(() => applyStep(plan, { type: 'check', screen: 'home', findings: 0, drift: 0, lost: 4 }), /4 carousel slides of the original dropped/);
+  const accepted = applyStep(plan, { type: 'accept', screen: 'home', rule: 'content:slides', reason: 'The owner wants one still hero', by: 'Use the first photo only' });
+  const passed = applyStep(accepted, { type: 'check', screen: 'home', findings: 0, drift: 0, lost: 4, remaining: ['content:slides'] });
+  assert.equal(passed.screens[0].status, 'checked');
+  // The output that keeps all five slides passes on its own.
+  const kept = { ...plan, screens: [{ ...plan.screens[0], output: carousel('rebuild-carousel.html') }] };
+  const clean = await checkScreen(kept, 'home');
+  assert.equal(clean.lost, 0);
+  assert.ok(!clean.remaining.includes('content:slides'));
 });
 
 test('CLI --plan writes taster.plan.json from the start page and its nav', { timeout: 60000 }, () => {

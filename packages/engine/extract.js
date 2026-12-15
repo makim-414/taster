@@ -521,6 +521,146 @@ window.tasterExtract = function tasterExtract() {
     return [...tally.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] || null;
   }
 
+  // ---- carousels ----
+  // A slider shows one slide at a time, so the walk below (which reads what a visitor can see) meets only the slide
+  // on screen. The others are the owner's content all the same: their photos and words are read here from the DOM,
+  // hidden or not, so a rebuild can carry every slide. Copies a slider makes for an endless loop (swiper-slide-duplicate,
+  // slick-cloned and the like) are left out, and two slides with the same picture and words count once. A slide's
+  // words are page data like everything else; shown says whether the slide was on screen when the page was read.
+  const SLIDE = [
+    '.swiper-slide', '.slick-slide', '.owl-item', '.splide__slide', '.glide__slide', '.keen-slider__slide', '.carousel-item',
+    '.flexslider .slides > li', '.flex-viewport .slides > li', '.bxslider > li', '.bx-viewport > * > *',
+    '[aria-roledescription="slide" i]', '.slide', '.slides > li', '[class*="slide-item" i]', '[class*="slider-item" i]',
+  ].join(',');
+  const SLIDER_ROOT = /(^|[\s_-])(swiper|swiper-container|slick-slider|owl-carousel|bxslider|bx-wrapper|flexslider|splide|glide|keen-slider|carousel|slider|slideshow|slides|visual-slide|main-slide|rolling)([\s_-]|$)/i;
+  const CLONE = /(^|\s)(swiper-slide-duplicate|slick-cloned|cloned|bx-clone|glide__slide--clone|splide__slide--clone|clone)(\s|$)/i;
+  const MAX_SLIDES = 24;
+  const kindOf = (el) => {
+    for (let e = el, i = 0; e && e !== document.body && i < 4; e = e.parentElement, i++) {
+      const c = `${typeof e.className === 'string' ? e.className : ''} ${e.id || ''}`;
+      const m = c.match(/swiper|slick|owl|bx-|bxslider|flexslider|splide|glide|keen-slider/i);
+      if (m) return m[0].toLowerCase().replace(/-$/, '').replace(/^bx$/, 'bxslider');
+      if (/carousel-item|(^|\s)carousel(\s|$)/.test(c)) return 'carousel';
+      if (/carousel/i.test(e.getAttribute('aria-roledescription') || '')) return 'aria';
+    }
+    return null;
+  };
+  // A slide's picture: an <img> (its loaded source, else a lazy loader's data attribute), a <picture> source, else a
+  // CSS background image on the slide or inside it.
+  function slideImage(slide) {
+    const img = slide.tagName === 'IMG' ? slide : slide.querySelector('img');
+    if (img) {
+      const lazy = ['data-src', 'data-lazy', 'data-original', 'data-lazy-src', 'data-bg'].map((a) => img.getAttribute(a)).find(Boolean);
+      const set = (img.getAttribute('srcset') || img.getAttribute('data-srcset') || '').trim().split(/\s+/)[0];
+      const src = img.currentSrc || img.getAttribute('src') || lazy || set;
+      if (src && !/^data:image\/(gif|svg)/i.test(src)) return { src: abs(src), alt: clean(img.getAttribute('alt')) };
+      if (lazy) return { src: abs(lazy), alt: clean(img.getAttribute('alt')) };
+    }
+    const source = slide.querySelector('picture source[srcset]');
+    if (source) return { src: abs(source.getAttribute('srcset').trim().split(/\s+/)[0]), alt: '' };
+    for (const e of [slide, ...slide.querySelectorAll('*')].slice(0, 40)) {
+      const bg = getComputedStyle(e).backgroundImage;
+      const m = bg && bg.match(/url\(["']?([^"')]+)["']?\)/);
+      if (m && !/^data:image\/(gif|svg)/i.test(m[1])) return { src: abs(m[1]), alt: clean(e.getAttribute('aria-label')) };
+      const attr = e.getAttribute('data-bg') || e.getAttribute('data-background');
+      if (attr) return { src: abs(attr), alt: '' };
+    }
+    return null;
+  }
+  // The words in a slide as written, read from the DOM (a hidden slide has no drawn text to read).
+  function slideText(slide) {
+    const parts = [];
+    const walk = document.createTreeWalker(slide, NodeFilter.SHOW_TEXT);
+    for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+      if (n.parentElement && n.parentElement.closest('script,style,noscript,template,svg')) continue;
+      parts.push(n.data);
+    }
+    const t = words(parts.join(' '));
+    return t.length > 300 ? `${t.slice(0, 300)}...` : t;
+  }
+  const hasMedia = (el) => !!slideImage(el);
+  // A cheap first look for the unmarked case: an image inside, or a background image on the box itself.
+  const quickMedia = (el) => !!el.querySelector('img,picture') || getComputedStyle(el).backgroundImage !== 'none';
+  // Three or more boxes in one place with at most one of them shown: slides stacked for a fade. Two are not enough,
+  // since a desktop and a phone version of one picture, one of them hidden, look the same.
+  function stacked(kids) {
+    if (kids.length < 3) return false;
+    if (kids.filter((k) => visible(k)).length <= 1) return true;
+    const rects = kids.map((k) => k.getBoundingClientRect());
+    if (rects.some((r) => r.width <= 0 || r.height <= 0)) return false;
+    const same = rects.every((r) => Math.abs(r.left - rects[0].left) < 4 && Math.abs(r.top - rects[0].top) < 4);
+    return same && kids.every((k) => /absolute|fixed/.test(getComputedStyle(k).position));
+  }
+  // The box that holds the slides inside a slider root: the shallowest one with two or more children that carry a
+  // picture.
+  function slideHolder(root) {
+    const queue = [root];
+    for (let i = 0; i < queue.length && i < 400; i++) {
+      const el = queue[i];
+      const kids = [...el.children].filter((k) => !/^(SCRIPT|STYLE|TEMPLATE|BUTTON)$/.test(k.tagName));
+      if (kids.filter(hasMedia).length >= 2) return el;
+      queue.push(...kids);
+    }
+    return null;
+  }
+  const holders = new Map();
+  const addHolder = (holder, slides, kind) => {
+    if (!holder || holders.has(holder)) return;
+    holders.set(holder, { slides, kind });
+  };
+  // 1. Slides a slider library or an ARIA carousel marks, grouped by the box that holds them.
+  const marked = new Map();
+  for (const s of document.querySelectorAll(SLIDE)) {
+    if (!s.parentElement || s.closest('script,style,noscript,template,svg,canvas,iframe')) continue;
+    if (!marked.has(s.parentElement)) marked.set(s.parentElement, []);
+    marked.get(s.parentElement).push(s);
+  }
+  for (const [holder, slides] of marked) {
+    const real = slides.filter((s) => !CLONE.test(typeof s.className === 'string' ? s.className : ''));
+    const known = kindOf(holder);
+    // A bare .slide or .slides > li counts only with pictures; a library's own slide class counts with words alone.
+    if (real.length >= 2 && (known || real.filter(hasMedia).length >= 2)) addHolder(holder, slides, known || 'class');
+  }
+  // 2. A slider root (a library's class, an ARIA carousel, or an id or class that says slider) whose slides carry no
+  // marker of their own.
+  for (const root of document.body.querySelectorAll('[class],[id],[aria-roledescription]')) {
+    const name = `${typeof root.className === 'string' ? root.className : ''} ${root.id || ''}`;
+    if (!SLIDER_ROOT.test(name) && !/carousel/i.test(root.getAttribute('aria-roledescription') || '')) continue;
+    if ([...holders.keys()].some((h) => root.contains(h) || h.contains(root))) continue;
+    const holder = slideHolder(root);
+    if (holder) addHolder(holder, [...holder.children], kindOf(root) || 'class');
+  }
+  // 3. No marker at all: two or more pictured boxes stacked in one place with at most one shown.
+  for (const el of document.body.querySelectorAll('div,ul,ol,section,figure')) {
+    if (el.children.length < 2 || el.children.length > MAX_SLIDES * 2) continue;
+    if ([...holders.keys()].some((h) => h === el || h.contains(el) || el.contains(h))) continue;
+    const pictured = [...el.children].filter(quickMedia);
+    if (!stacked(pictured)) continue;
+    addHolder(el, pictured, 'stacked');
+  }
+  // Every carousel, keyed by the box holding its slides, which the walk below meets in reading order.
+  const carouselAt = new Map();
+  for (const [holder, { slides, kind }] of holders) {
+    if ([...holders.keys()].some((h) => h !== holder && h.contains(holder) && [...holders.get(h).slides].some((s) => s.contains(holder)))) continue;
+    const seen = new Set();
+    const items = [];
+    for (const s of slides) {
+      if (CLONE.test(typeof s.className === 'string' ? s.className : '')) continue;
+      const pic = slideImage(s);
+      const text = slideText(s);
+      if (!pic && !text) continue;
+      const key = `${pic ? pic.src : ''}\n${text}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      const r = s.getBoundingClientRect();
+      // On screen: drawn, and not slid off to one side of the window.
+      const shownNow = visible(s) && r.right > 1 && r.left < innerWidth - 1;
+      items.push({ image: pic ? pic.src : null, alt: pic ? pic.alt : '', text, shown: shownNow });
+      if (items.length >= MAX_SLIDES) break;
+    }
+    if (items.length >= 2) carouselAt.set(holder, { kind, count: items.length, slides: items });
+  }
+
   const header = document.querySelector('header, [role="banner"]');
   const footer = [...document.querySelectorAll('footer, [role="contentinfo"]')].pop() || null;
   const navs = [...document.querySelectorAll('nav, [role="navigation"]')].filter((n) => !footer || !footer.contains(n));
@@ -544,7 +684,7 @@ window.tasterExtract = function tasterExtract() {
   const sections = [];
   let current = null;
   const start = (heading) => {
-    current = { heading, text: [], subheadings: [], lists: [], actions: [], links: [], images: [], quotes: [], forms: [] };
+    current = { heading, text: [], subheadings: [], lists: [], actions: [], links: [], images: [], quotes: [], forms: [], carousels: [] };
     sections.push(current);
   };
   start(null);
@@ -554,6 +694,8 @@ window.tasterExtract = function tasterExtract() {
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_ELEMENT);
   const actionEls = [];
   for (let el = walker.currentNode; el; el = walker.nextNode()) {
+    // A carousel belongs to the section it sits in, whether or not the box holding its slides is drawn.
+    if (carouselAt.has(el) && !inChrome(el)) current.carousels.push(carouselAt.get(el));
     if (el === document.body || inChrome(el) || !visible(el)) continue;
     const tag = el.tagName;
     if (/^H[1-6]$/.test(tag)) {
@@ -617,7 +759,7 @@ window.tasterExtract = function tasterExtract() {
     current.text.push(cut(text));
   }
 
-  const kept = sections.filter((s) => s.heading || s.text.length || s.actions.length || s.links.length || s.images.length || s.lists.length || s.forms.length);
+  const kept = sections.filter((s) => s.heading || s.text.length || s.actions.length || s.links.length || s.images.length || s.lists.length || s.forms.length || s.carousels.length);
   const logoAt = logoNode(header);
   // Where the logo's colors are read: the logo's own link, else the first link in the header outside its nav (the
   // home link, which holds the mark even when it is drawn in SVG with no logo class).

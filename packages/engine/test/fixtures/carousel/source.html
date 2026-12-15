@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Harbor Bearings</title>
+<style>
+  body { margin: 0; font: 16px/1.5 Georgia, serif; color: #1a1a1a; background: #fff; }
+  header { display: flex; justify-content: space-between; padding: 16px 24px; }
+  .swiper { position: relative; height: 480px; overflow: hidden; }
+  .swiper-wrapper { position: relative; height: 100%; }
+  /* A fade slider: every slide stacked in one place, only the active one shown. */
+  .swiper-slide { position: absolute; inset: 0; opacity: 0; background-size: cover; background-position: center; }
+  .swiper-slide-active { opacity: 1; }
+  .swiper-slide img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .swiper-slide .caption { position: absolute; left: 48px; bottom: 48px; color: #fff; font-size: 28px; }
+  .s4 { background-image: url(slide-4.svg); }
+  .s5 { background-image: url(slide-5.svg); }
+  main section { padding: 48px 24px; }
+</style>
+</head>
+<body>
+<header><a href="/" class="logo">Harbor Bearings</a><nav><a href="/products">Products</a> <a href="/contact">Contact</a></nav></header>
+<div class="swiper">
+  <div class="swiper-wrapper">
+    <div class="swiper-slide swiper-slide-duplicate" aria-hidden="true"><img src="slide-5.svg" alt=""><p class="caption">Every size in stock</p></div>
+    <div class="swiper-slide swiper-slide-active"><img src="slide-1.svg" alt="Bearings on a workbench"><p class="caption">Bearings for every line since 1988</p></div>
+    <div class="swiper-slide" aria-hidden="true"><img src="slide-2.svg" alt="A robot arm holding a roller bearing"><p class="caption">Parts for automated plants</p></div>
+    <div class="swiper-slide" aria-hidden="true"><img src="slide-3.svg" alt="Calipers on a drawing"><p class="caption">Measured before it ships</p></div>
+    <div class="swiper-slide s4" aria-hidden="true"><p class="caption">Official dealer for six makers</p></div>
+    <div class="swiper-slide s5" aria-hidden="true"><p class="caption">Every size in stock</p></div>
+    <div class="swiper-slide swiper-slide-duplicate" aria-hidden="true"><img src="slide-1.svg" alt="Bearings on a workbench"><p class="caption">Bearings for every line since 1988</p></div>
+  </div>
+</div>
+<main>
+  <section><h2>What we carry</h2><p>Ball, roller and linear bearings from stock, cut to order when needed.</p><a href="/products">See the range</a></section>
+  <section><h2>Visit the warehouse</h2><p>Open weekdays from eight to six.</p></section>
+</main>
+<footer><a href="/contact">Contact</a></footer>
+</body>
+</html>
