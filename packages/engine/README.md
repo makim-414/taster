@@ -22,6 +22,7 @@ node packages/engine/cli.mjs https://example.com --out out    # report.json, ann
 node packages/engine/cli.mjs ./page.html --json --widths 1440 # one width, JSON to stdout
 node packages/engine/cli.mjs https://example.com --widths responsive  # 360 to 1440 in nine steps, for the RSP rules
 node packages/engine/cli.mjs https://example.com --extract    # content JSON for a rebuild (content.json with --out)
+node packages/engine/cli.mjs https://example.com --compare rebuild.html  # what the rebuild dropped: headings, actions, carousel slides
 node packages/engine/cli.mjs https://example.com --brand      # brand theme CSS and notes (theme.css with --out, JSON with --json)
 node packages/engine/cli.mjs --system https://example.com --ref ./liked.html --out sys  # design system: taster.system.json, theme.css
 node packages/engine/cli.mjs --tune sys/taster.system.json density=0.75  # move a weight, rebalance, say what moved

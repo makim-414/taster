@@ -4,9 +4,11 @@ import { createServer } from 'node:http';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { brandTheme, contrast, hexToOklch } from '../brand.mjs';
-import { contentParity, extract } from '../diagnose.mjs';
+import { carouselParity, contentParity, extract } from '../diagnose.mjs';
 
 const before = fileURLToPath(new URL('../../../examples/rebuild/before.html', import.meta.url));
+const carousel = (name) => fileURLToPath(new URL(`./fixtures/carousel/${name}`, import.meta.url));
+const file = (src) => (src || '').split('/').pop();
 
 // Serves one page over http for the length of a test, so the page sits next to what it checks.
 async function served(html, run) {
@@ -159,6 +161,54 @@ test('content parity reports what a rebuild dropped', () => {
   // Negative control: drop one heading and one action, case and punctuation differences do not count as drops.
   const rebuilt = page(['close your books.', 'Fast'], ['Get started!'], ['Pricing']);
   assert.deepEqual(contentParity(original, rebuilt).missing, ['Secure', 'Book a demo']);
+});
+
+test('extract reads every slide of a carousel, hidden ones too, without the loop copies', { timeout: 90000 }, async () => {
+  const c = await extract(carousel('source.html'));
+  const hero = c.sections[0];
+  assert.equal(hero.heading, null);
+  assert.equal(hero.carousels.length, 1);
+  const [k] = hero.carousels;
+  assert.equal(k.kind, 'swiper');
+  assert.equal(k.count, 5, 'two swiper-slide-duplicate copies are not slides');
+  // Pictures from <img> and from a CSS background, words from the hidden slides as well as the shown one.
+  assert.deepEqual(k.slides.map((s) => file(s.image)), ['slide-1.svg', 'slide-2.svg', 'slide-3.svg', 'slide-4.svg', 'slide-5.svg']);
+  assert.deepEqual(k.slides.map((s) => s.text), ['Bearings for every line since 1988', 'Parts for automated plants', 'Measured before it ships', 'Official dealer for six makers', 'Every size in stock']);
+  assert.deepEqual(k.slides.map((s) => s.shown), [true, false, false, false, false]);
+  assert.ok(c.sections.slice(1).every((s) => s.carousels.length === 0));
+
+  const loop = await extract(carousel('bxslider.html'));
+  const [bx] = loop.sections[0].carousels;
+  assert.equal(bx.kind, 'bxslider');
+  assert.deepEqual(bx.slides.map((s) => file(s.image)), ['slide-1.svg', 'slide-2.svg', 'slide-3.svg', 'slide-4.svg', 'slide-5.svg'], 'bx-clone copies are left out');
+  const fader = loop.sections.find((s) => s.heading?.text === 'Three pictures in one place');
+  assert.deepEqual(fader.carousels.map((k) => [k.kind, k.count]), [['stacked', 3]], 'three pictures stacked in one place with one shown');
+  // Negative control: a desktop picture next to a hidden phone version of it is not a carousel.
+  const pair = loop.sections.find((s) => s.heading?.text === 'A phone and a desktop picture are not a carousel');
+  assert.deepEqual(pair.carousels, []);
+});
+
+test('carousel parity names the slides a rebuild dropped, and passes one that kept them all', { timeout: 120000 }, async () => {
+  const [source, still, kept] = await Promise.all(['source.html', 'rebuild-static.html', 'rebuild-carousel.html'].map((f) => extract(carousel(f))));
+  const dropped = carouselParity(source, still);
+  assert.equal(dropped.carousels, 1);
+  assert.equal(dropped.dropped, 4);
+  const [f] = dropped.findings;
+  assert.equal([f.expected, f.kept, f.dropped].join(), '5,1,4');
+  assert.deepEqual(f.images.map(file), ['slide-2.svg', 'slide-3.svg', 'slide-4.svg', 'slide-5.svg']);
+  assert.match(f.message, /^4 of 5 slides dropped from the carousel in the first section \(swiper\)/);
+  // The rebuild that keeps all five (copied into its own folder, so only the file names match) has no finding.
+  assert.deepEqual(carouselParity(source, kept), { carousels: 1, slides: 5, dropped: 0, findings: [] });
+  // Renamed files still pass when the rebuild's own carousel in that section has as many slides.
+  const renamed = JSON.parse(JSON.stringify(kept).replaceAll('/slide-', '/hero-'));
+  assert.equal(carouselParity(source, renamed).dropped, 0);
+  const [hero] = renamed.sections;
+  hero.carousels[0].slides.splice(2);
+  hero.carousels[0].count = 2;
+  hero.images.splice(2);
+  assert.equal(carouselParity(source, renamed).dropped, 3);
+  // The slides' words count as content the rebuild keeps.
+  assert.deepEqual(contentParity(source, kept).missing, []);
 });
 
 test('pages with a strict Content-Security-Policy can still be diagnosed and read', { timeout: 60000 }, async () => {

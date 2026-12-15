@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A split hero with a portrait photo beside the text</title>
+<style>
+body { margin: 0; background: #fbfaf8; color: #1a1a1a; font-family: Georgia, serif; font-size: 16px; line-height: 1.6; }
+.hero { display: flex; flex-wrap: nowrap; align-items: center; gap: 16px; padding: 32px 16px; }
+.copy { flex: 1 1 0; min-width: 0; }
+.copy h1 { font-size: 22px; line-height: 1.25; margin: 0 0 8px; font-weight: 600; }
+.copy p { margin: 0; }
+.photo { flex: 0 0 44%; margin: 0; }
+.photo img { display: block; width: 100%; height: 200px; object-fit: cover; }
+@media (min-width: 768px) { .hero { padding: 64px 48px; gap: 48px; } .copy h1 { font-size: 40px; } .photo { flex-basis: 40%; } .photo img { height: 520px; } }
+</style>
+</head>
+<body>
+<section class="hero">
+  <div class="copy">
+    <h1>Harbor repairs and surveys since 1974</h1>
+    <p>Two crews, one yard, every job inspected twice.</p>
+  </div>
+  <figure class="photo"><img alt="The yard foreman at the slipway" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAMAAAAECAIAAADETxJQAAAAEElEQVR4nGOICvGDIAa8LADs+AvRqrLyvwAAAABJRU5ErkJggg=="></figure>
+</section>
+</body>
+</html>

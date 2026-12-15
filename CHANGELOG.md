@@ -8,6 +8,30 @@ All notable changes to Taster are recorded here. The format follows
 
 ### Added
 
+- `extract_content` reads carousels: each section lists the sliders in it (slider library classes such as swiper,
+  slick, owl, bxslider, flexslider, splide, glide and keen-slider, ARIA carousels, slider ids and classes, and three or
+  more pictures stacked in one place) with the slide count and every slide's picture and words, the hidden slides
+  included and the loop copies left out. Before, only the slide on screen was read, and a rebuilt five slide hero came
+  back as one still picture with the other four photos and their words gone.
+- `taster <original> --compare <rebuild>` says what a rebuild dropped: the headings, actions and nav items, and the
+  slides of every carousel ("4 of 5 slides dropped from the carousel in the first section"), and exits 1 when anything
+  is missing. On the rebuild route `plan_update`'s check compares the screen with its source and refuses it while
+  slides are missing (`content:slides`), unless the builder accepted it.
+- CMP-13 finds a small card of short facts (opening hours, a founding year, a count) laid over the hero photo, the
+  floating info card generated heroes add to a picture.
+- KO-14 finds a Korean headline of 28px or more set in a serif face (Myeongjo, Batang, Noto Serif KR, the generic
+  serif) over sans body text, which reads dated and heavy on a business page. KO-15 finds a Korean hero h1 above 48px,
+  or above 10.5% of the viewport width on a phone. LAY-08 finds the page's largest picture, a wide photo, drawn at
+  under 55% of the hero's width beside the headline: a full-width photo shrunk into half of a split hero. The patterns
+  `korean-type-setup`, `hero-headline-lockup` and `photo-led-hero` carry the fixes, and the Rebuild guide keeps a wide
+  photo across the whole hero.
+- LAY-09 finds a strip of certification marks or client and partner logos (four or more small marks in one or two rows,
+  named as a trust band) that starts below the first screen of a desktop page. A rebuild keeps a strip the original
+  showed on its first screen as a full-width band directly under the hero; the pattern `monochrome-logo-strip` and the
+  Rebuild guide carry the fix.
+- The Rebuild guide keeps every carousel slide as content, keeps a carousel a carousel unless the owner says
+  otherwise, and follows the original's sections and pictures instead of inventing a new hero.
+
 - `add` fits the components to an app that has its own Tailwind theme (a v4 `@theme` in its CSS, or a v3
   `tailwind.config`), so the app looks the same after it (`packages/engine/fit.mjs`). Before, the copy brought
   `tokens.css` and the v3 preset, which redefine names such an app has already (`--accent`, `--border`, `--radius`,

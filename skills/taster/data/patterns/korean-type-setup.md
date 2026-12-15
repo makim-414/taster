@@ -4,7 +4,7 @@ name: Korean type setup
 category: typography
 uses: [read-long-text]
 surfaces: [landing, editorial, app]
-replaces: [KO-02, KO-03, KO-04, KO-05, KO-06, KO-08, KO-11, KO-12]
+replaces: [KO-02, KO-03, KO-04, KO-05, KO-06, KO-08, KO-11, KO-12, KO-14, KO-15]
 components: [content/prose]
 inspiration: []
 status: stable
@@ -29,6 +29,8 @@ Put these rules in once, at the root, and every component inherits them.
 
 ## Do
 
+- Set Korean headings in a Korean sans (Pretendard, SUIT, Noto Sans KR) and let weight carry the emphasis: 600 to 700 for a hero headline (KO-14). A Myeongjo or Batang headline at display size reads dated and heavy on a business page; keep a serif for a quotation, or for a literary page that is set in serif throughout.
+- Keep the hero headline at 32 to 44px on a desktop and 26 to 32px on a phone, with `clamp()` (KO-15). A Hangul syllable fills a whole em square, so a Korean headline at a Latin display size is about twice as wide and heavy.
 - Give large Korean headings a line height of 1.2 to 1.35 (KO-12). The tight Latin display value (0.9 to 1.0) makes the final consonants of one line touch the next.
 - When Latin and Hangul share a line, set them as a pair: Latin tracking slightly positive and Hangul slightly negative, Latin leading near 120% and Hangul near 150%, Hangul one weight step heavier than the Latin beside it, and a CJK size adjustment (about 120/100/90% for display, body, caption) when the two families' x-heights differ. Raise the Korean UI steps once in the theme, not screen by screen, and leave display headlines at their size. Body 16px (17px per KRDS), paragraphs up to 640px, content up to 1280px on a 12, 8 and 4 column grid.
 - Declare the Latin face first and the Hangul face right after, so Latin glyphs keep the brand design: `'Brand Sans', 'Pretendard', system-ui, sans-serif`.
@@ -43,6 +45,7 @@ Put these rules in once, at the root, and every component inherits them.
 - Do not use Latin line heights of 1.2 to 1.4 for Hangul body (KO-03).
 - Do not apply `text-transform: uppercase` to Korean labels (KO-04).
 - Do not carry `letter-spacing: 0.1em` or `-0.04em` from Latin headings onto Hangul (KO-05).
+- Do not set a Korean headline of 28px or more in Noto Serif KR, Nanum Myeongjo or the generic `serif` on a page whose body is sans (KO-14), and do not set a Korean hero h1 above 48px, or above 10.5vw on a phone (KO-15).
 - Do not use `font-style: italic` on Hangul (KO-06), do not omit `lang` or leave it as `en` (KO-08), do not set body text at 12px or less (KO-11).
 
 ## Swap recipe

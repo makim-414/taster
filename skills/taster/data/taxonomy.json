@@ -3820,6 +3820,13 @@
       ],
       "axis": null
     },
+    "CMP-13": {
+      "categories": [
+        "card",
+        "hero"
+      ],
+      "axis": null
+    },
     "BG-01": {
       "categories": [
         "layout-shell",
@@ -4057,6 +4064,33 @@
       "categories": [
         "layout-shell",
         "button"
+      ],
+      "axis": null
+    },
+    "KO-14": {
+      "categories": [
+        "typography",
+        "hero"
+      ],
+      "axis": null
+    },
+    "KO-15": {
+      "categories": [
+        "typography",
+        "hero"
+      ],
+      "axis": null
+    },
+    "LAY-08": {
+      "categories": [
+        "hero"
+      ],
+      "axis": null
+    },
+    "LAY-09": {
+      "categories": [
+        "hero",
+        "testimonial"
       ],
       "axis": null
     }
