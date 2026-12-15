@@ -1972,6 +1972,121 @@
       "deps": [],
       "license": "MIT",
       "credit": "Written for this registry; idea from Onboard Card by amanshakya307 on 21st.dev, https://21st.dev/@amanshakya307/components/onboard-card, license not confirmed (no code taken)"
+    },
+    {
+      "id": "blocks/sign-in-card",
+      "file": "src/blocks/sign-in-card.tsx",
+      "category": "form-input",
+      "patterns": [
+        "sign-in-form"
+      ],
+      "deps": [],
+      "license": "MIT",
+      "credit": "Written for this registry; idea from Sign In Form by ruixen.ui, https://21st.dev/@ruixen.ui/components/sign-in-form, license unknown, and Auth Form by deltacomponents, https://21st.dev/@deltacomponents/components/auth-form, no license stated, on 21st.dev (no code taken)"
+    },
+    {
+      "id": "blocks/scrub-stat",
+      "file": "src/blocks/scrub-stat.tsx",
+      "category": "chart-kpi",
+      "patterns": [
+        "kpi-stat-tile",
+        "line-area-chart"
+      ],
+      "deps": [
+        "blocks/kpi"
+      ],
+      "license": "MIT",
+      "credit": "Written for this registry; idea from Market Card and Peak Chart by louisstudios on 21st.dev, https://21st.dev/@louisstudios/components/market-card and https://21st.dev/@louisstudios/components/peak-chart, MIT as listed, no source repository to trace (no code taken)"
+    },
+    {
+      "id": "blocks/quick-toggles",
+      "file": "src/blocks/quick-toggles.tsx",
+      "category": "form-input",
+      "patterns": [
+        "checkbox-and-switch"
+      ],
+      "deps": [],
+      "license": "MIT",
+      "credit": "Written for this registry; idea from Quick Panel by louisstudios on 21st.dev, https://21st.dev/@louisstudios/components/quick-panel, MIT as listed, no source repository to trace (no code taken)"
+    },
+    {
+      "id": "commerce/scratch-reveal",
+      "file": "src/commerce/scratch-reveal.tsx",
+      "category": "commerce",
+      "patterns": [
+        "cart-and-checkout"
+      ],
+      "deps": [],
+      "license": "MIT",
+      "credit": "Written for this registry; idea from Scratch Card by louisstudios on 21st.dev, https://21st.dev/@louisstudios/components/scratch-card, MIT as listed, no source repository to trace (no code taken)"
+    },
+    {
+      "id": "marketing/integration-wheel",
+      "file": "src/marketing/integration-wheel.tsx",
+      "category": "feature-section",
+      "patterns": [
+        "connection-diagram"
+      ],
+      "deps": [],
+      "license": "MIT",
+      "credit": "Written for this registry; idea from Tool Wheel by louisstudios on 21st.dev, https://21st.dev/@louisstudios/components/tool-wheel, MIT as listed, no source repository to trace (no code taken)"
+    },
+    {
+      "id": "marketing/quote-orbit",
+      "file": "src/marketing/quote-orbit.tsx",
+      "category": "testimonial",
+      "patterns": [
+        "outcome-quote-card"
+      ],
+      "deps": [],
+      "license": "MIT",
+      "credit": "Written for this registry; idea from Quote Orbit by louisstudios on 21st.dev, https://21st.dev/@louisstudios/components/quote-orbit, MIT as listed, no source repository to trace (no code taken)"
+    },
+    {
+      "id": "blocks/dock-nav",
+      "file": "src/blocks/dock-nav.tsx",
+      "category": "nav-header",
+      "patterns": [
+        "app-bars"
+      ],
+      "deps": [],
+      "license": "MIT",
+      "credit": "Written for this registry; idea from Dock Nav by soralabs on 21st.dev, https://21st.dev/@soralabs/components/dock-nav, MIT as listed, no source repository to trace (no code taken)"
+    },
+    {
+      "id": "content/hover-preview-list",
+      "file": "src/content/hover-preview-list.tsx",
+      "category": "media-gallery",
+      "patterns": [
+        "list-item-row",
+        "media-thumb-strip"
+      ],
+      "deps": [],
+      "license": "MIT",
+      "credit": "Written for this registry; idea from Interactive List Preview by hyperiux on 21st.dev, https://21st.dev/@hyperiux/components/interactive-list-preview, MIT as listed, no source repository to trace (no code taken)"
+    },
+    {
+      "id": "blocks/log-stream",
+      "file": "src/blocks/log-stream.tsx",
+      "category": "timeline-stepper",
+      "patterns": [
+        "live-step-list"
+      ],
+      "deps": [],
+      "license": "MIT",
+      "credit": "Written for this registry; idea from Data Stream by educalvolpz on 21st.dev, https://21st.dev/@educalvolpz/components/data-stream, no license stated (no code taken)"
+    },
+    {
+      "id": "marketing/code-steps",
+      "file": "src/marketing/code-steps.tsx",
+      "category": "feature-section",
+      "patterns": [
+        "language-playground",
+        "step-workflow-section"
+      ],
+      "deps": [],
+      "license": "MIT",
+      "credit": "Written for this registry; idea from Dev Tool Landing Page by mokshithgujjeti on 21st.dev, https://21st.dev/@mokshithgujjeti/components/dev-tool-landing-page, MIT as listed, no source repository to trace (no code taken)"
     }
   ]
 }
