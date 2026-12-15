@@ -5,8 +5,8 @@ category: commerce
 uses: [sell-a-product]
 surfaces: [commerce]
 replaces: []
-components: [commerce/buy-box, commerce/cart]
-inspiration: []
+components: [commerce/buy-box, commerce/cart, commerce/scratch-reveal]
+inspiration: [https://21st.dev/@louisstudios/components/scratch-card]
 status: draft
 ---
 
@@ -83,6 +83,8 @@ export function OrderSummary({ subtotal, shipping, tax, total, freeShippingGap, 
 ```
 
 The urgency line, the glowing bar and the gradient button correspond to COL-07 and COL-01. The bar track and fill now use two neutral tokens.
+
+A promo or gift code can sit under a foil with `ScratchReveal` (`commerce/scratch-reveal`); its Reveal code button gives the same code to anyone who does not rub, and a Copy button follows.
 
 ## Tokens
 

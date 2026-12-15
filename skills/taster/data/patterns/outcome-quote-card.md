@@ -5,8 +5,8 @@ category: testimonial
 uses: [prove-trust]
 surfaces: [landing]
 replaces: [AC-17, CMP-08]
-components: [blocks/card, marketing/customer-quote, marketing/case-study-card, marketing/index-testimonial]
-inspiration: [https://21st.dev/@uilayout.contact/components/testimonial-1, https://21st.dev/@jatin-yadav05/components/design-testimonial]
+components: [blocks/card, marketing/customer-quote, marketing/case-study-card, marketing/index-testimonial, marketing/quote-orbit]
+inspiration: [https://21st.dev/@uilayout.contact/components/testimonial-1, https://21st.dev/@jatin-yadav05/components/design-testimonial, https://21st.dev/@louisstudios/components/quote-orbit]
 status: stable
 ---
 
@@ -89,6 +89,8 @@ export function OutcomeQuote({ q }: { q: {
 ```
 
 Use it only with data you hold written consent for, for example `result: "-41%"`, `label: "tickets reopened in 8 weeks"`. If you cannot fill every field truthfully, do not render the card.
+
+`QuoteOrbit` (`marketing/quote-orbit`) puts a few portraits on a slowly turning ring and the picked person's quote in a plain card under it; the ring stops under the pointer and focus.
 
 ## Tokens
 

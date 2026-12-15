@@ -152,6 +152,14 @@ const cases = {
   'blocks/roadmap-timeline': (u) => h(R.RoadmapTimeline, { periods: [{ id: 'p', label: 'Q1', status: 'now', items: [{ id: 'a', title: 'T', href: u }] }] }),
   'blocks/setup-checklist': (u) =>
     h(R.SetupChecklist, { title: 'T', tasks: [{ id: 'a', title: 'A', done: false, action: { label: 'Go', href: u } }] }),
+  'blocks/sign-in-card': (u) =>
+    h(R.SignInCard, { providers: [{ id: 'p', label: 'P', href: u }], action: u, forgot: { label: 'F', href: u } }),
+  'blocks/dock-nav': (u) => h(R.DockNav, { items: [{ id: 'a', label: 'A', icon: 'i', href: u }] }),
+  'marketing/integration-wheel': (u) =>
+    h(R.IntegrationWheel, { title: 'T', center: 'C', tools: [{ id: 'a', name: 'A', icon: 'i', href: u }], more: { label: 'M', href: u } }),
+  'content/hover-preview-list': (u) => h(R.HoverPreviewList, { items: [{ id: 'a', title: 'T', image: img, href: u }] }),
+  'marketing/code-steps': (u) =>
+    h(R.CodeSteps, { title: 'T', steps: [{ id: 'a', title: 'A', code: 'c' }], cta: { label: 'Go', href: u } }),
 }
 
 for (const [name, render] of Object.entries(cases)) {

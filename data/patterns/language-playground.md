@@ -5,7 +5,7 @@ category: layout-shell
 uses: [start-an-action, organize-the-page, navigate-the-site]
 surfaces: [developer-docs]
 replaces: []
-components: [blocks/button, blocks/dropdown, blocks/tabs]
+components: [blocks/button, blocks/dropdown, blocks/tabs, marketing/code-steps]
 inspiration: []
 status: stable
 ---

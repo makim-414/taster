@@ -108,6 +108,20 @@ All notable changes to Taster are recorded here. The format follows
   compose it. The patterns they serve list them: kpi-stat-tile, ranked-bar-chart, line-area-chart, gauge-and-meter,
   dashboard-zones, relationship-charts (its first component), live-step-list, vertical-event-timeline,
   onboarding-wizard and stage-dot-progress.
+- 10 components for sign in, settings, live data and developer pages, for 172 in the registry, written new after a
+  second set of the owner's 21st.dev bookmarks with no code taken: `blocks/sign-in-card` (providers with the last
+  used one marked in words, then email with a password or a one-time link), `blocks/scrub-stat` (a KPI whose headline
+  follows a marker along the line by pointer, touch or arrow keys, with the peak marked), `blocks/quick-toggles`
+  (round `aria-pressed` toggles with the state in words, and range sliders), `commerce/scratch-reveal` (a code under a
+  canvas foil, with a Reveal code button for anyone who does not rub), `marketing/integration-wheel` (tools on a ring
+  around your mark that turns one slot at a time and stops on hover, focus, off screen and under reduced motion),
+  `marketing/quote-orbit` (portraits on a slowly turning ring, the picked quote in a plain card), `blocks/dock-nav`
+  (icon links that grow by transform near a mouse only), `content/hover-preview-list` (linked rows whose picture
+  follows the mouse, inline on touch), `blocks/log-stream` (a `role="log"` panel that follows the newest line, pauses
+  and filters by level in words) and `marketing/code-steps` (steps as a vertical tab list beside real code with a
+  Copy button). The patterns they serve list them: sign-in-form, kpi-stat-tile, line-area-chart,
+  checkbox-and-switch, cart-and-checkout, connection-diagram (its first component), outcome-quote-card, app-bars,
+  list-item-row, media-thumb-strip, live-step-list, step-workflow-section and language-playground.
 - The site has a `/demo` page: the worked rebuild in `examples/rebuild/` rebuilt by a swarm of agents. A diagnose crew
   flies out at once to what the detector finds on the original (at 1300 and 390 wide), outlines each element and pins
   its rules while the count climbs to 18. A rebuild crew of 6 to 24 agents then builds the rebuilt page layer by layer

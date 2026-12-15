@@ -5,7 +5,7 @@ category: media-gallery
 uses: [browse-media]
 surfaces: [app, editorial]
 replaces: []
-components: [blocks/skeleton, media/gallery-lightbox, media/snap-carousel]
+components: [blocks/skeleton, media/gallery-lightbox, media/snap-carousel, content/hover-preview-list]
 inspiration: []
 status: stable
 ---

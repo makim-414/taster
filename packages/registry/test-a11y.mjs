@@ -110,6 +110,22 @@ expect((heat.match(/tabindex="0"/g) || []).length === 1, 'blocks/contribution-he
 const plan = html(h(R.PlanSteps, { steps: [{ id: 'a', title: 'Read', status: 'done' }, { id: 'b', title: 'Write', status: 'running' }] }))
 expect(srOnly(plan).some((s) => s.includes('done')) && /aria-current="step"/.test(plan), 'chat/plan-steps: step states are not in words, or the running step is not current')
 
+// The second batch: the scrub chart is a named slider with the point in words, toggles keep their name and say their
+// state, the log is a log, the sign in fields have labels and the dock names its links.
+const scrub = html(h(R.ScrubStat, { label: 'Balance', data: [{ label: '1 Feb', value: 10 }, { label: '2 Feb', value: 12 }] }))
+expect(/role="slider" tabindex="0"[^>]*aria-labelledby="[^"]+"/.test(scrub) && /aria-valuetext="2 Feb, 12, peak"/.test(scrub), 'blocks/scrub-stat: the chart is not a named slider with its point in words')
+const quick = html(h(R.QuickToggles, { label: 'Quick', toggles: [{ id: 'w', label: 'Wi-Fi', icon: 'i', on: true }], onToggle: () => {} }))
+expect(/aria-pressed="true"/.test(quick) && srOnly(quick).includes('Wi-Fi'), 'blocks/quick-toggles: a toggle has no pressed state or no name')
+const log = html(h(R.LogStream, { label: 'Deploy', lines: [{ id: 'a', time: '1', level: 'error', message: 'm' }] }))
+expect(/role="log"[^>]*aria-labelledby/.test(log) && log.includes('>Error<'), 'blocks/log-stream: not a named log, or the level is not in words')
+const signIn = html(h(R.SignInCard, { methods: ['password'] }))
+for (const name of ['Email', 'Password']) {
+  const id = (signIn.match(new RegExp(`<label for="([^"]+)"[^>]*>${name}<`)) || [])[1]
+  expect(id && signIn.includes(`id="${id}"`), `blocks/sign-in-card: the ${name} field has no label`)
+}
+const dock = html(h(R.DockNav, { items: [{ id: 'a', label: 'Home', icon: 'i', href: '/', current: true }] }))
+expect(/aria-current="page"/.test(dock) && srOnly(dock).includes('Home'), 'blocks/dock-nav: the current place or the link name is missing')
+
 const skeleton = html(h(R.Skeleton, { className: 'h-3' }))
 expect(/motion-safe:animate-pulse/.test(skeleton) && !/(^|[\s"])animate-pulse/.test(skeleton), 'blocks/skeleton: the pulse runs under reduced motion')
 
