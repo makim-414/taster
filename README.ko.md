@@ -7,7 +7,7 @@
 프론트엔드에서 AI 티가 나는 곳(슬롭)을 찾고, 그 자리를 같은 일을 더 잘하는 패턴으로 갈아 끼우거나, 처음부터 슬롭 없이
 화면을 짓습니다.
 
-<img alt="지어낸 랜딩 페이지 Acme Ledger 위에서 일하는 Taster: 진단 에이전트가 고치기 전 페이지의 슬롭 자리마다 테두리를 치고, 컴포넌트와 재구성 에이전트가 고친 페이지를 레이어 순서대로 쌓고, 마지막에 두 페이지를 Before 와 After 로 나란히 보여 줌" src=".github/assets/demo.webp" width="100%">
+<img alt="여섯 칸의 채팅 입력창에 한 줄짜리 프롬프트가 쳐지고, 저마다 한 번에 만든 랜딩 페이지가 됨. Metricly 페이지가 화면을 채웠다가 빨간 글자 slop 아래로 가라앉음. 이어서 선 위에 good design, 그리고 pretty 라고 적힌 Metricly 원샷 옆에 Taster 로 다시 지은 같은 페이지가 no slop 이라는 이름표를 달고 앞으로 나옴" src=".github/assets/demo.webp" width="100%">
 
 [규칙](data/rules/RULES.md) | [패턴](data/patterns/README.md) | [안내서](docs/guide.ko.md) | [변경 기록](CHANGELOG.md)
 
@@ -77,14 +77,16 @@ npx skills add https://github.com/makim-414/taster --skill taster
 
 | 고치기 전 | 고친 뒤 |
 |---|---|
-| ![고치기 전의 Acme Ledger: 보라색 그라데이션 히어로와 흐린 분홍 빛 번짐, 이모지를 단 알약 배지, 넓은 자간의 대문자 머리글, 제목 속 그라데이션 단어와 기울인 세리프 단어, 글 속 이모지, 색을 옅게 깐 알약 배지를 단 똑같은 아이콘 카드 세 장. 걸린 곳마다 Taster 가 테두리를 쳤음](apps/web/public/compare/before-780.jpg) | ![고친 뒤의 Acme Ledger: 어두운 바탕의 두 단 히어로에 같은 제목, 글, 버튼. 문장형 라벨, 뒷구절을 회색으로 둔 제목, 강조색 버튼 하나와 글자 링크, 옆에는 아이콘 카드 세 장 대신 기능을 행으로 담고 무채색 상태 라벨을 단 얇은 테두리 패널 하나](apps/web/public/compare/after-780.jpg) |
+| ![고치기 전의 Metricly: 옅은 보랏빛 번짐 아래 밝은 바탕의 가운데 정렬 히어로, AI 주간 인사이트를 알리는 색 점 달린 알약, 끝 단어들을 보라로 칠한 제목, 버튼 둘, 그 아래 브라우저 틀 안에 그린 대시보드와 그 안의 숫자 카드 네 장. 걸린 곳마다 Taster 가 테두리를 쳤음](.github/assets/metricly-before.jpg) | ![고친 뒤의 Metricly: 짙은 잉크색 무대에 큰 세리프 제목 Know what your users do, 오른쪽에 짧은 문단과 밝은 버튼 하나, 그 아래 흰 바탕의 제품 대시보드. 사이드바, 회색 층 그래프 위 주간 활성 사용자 12,480, 캡슐 모양 활성화 퍼널, 41.6% 활성화율 게이지, 4주 차 리텐션과 매출, 왼쪽 아래 모서리를 덮은 Weekly insights 메모](.github/assets/metricly-after.jpg) |
 
-고치기 전: 지어낸 랜딩 페이지 Acme Ledger(18개 규칙에 걸림). 걸린 곳마다 Taster 가 테두리를 쳤습니다. 고친 뒤: 같은 내용을 규칙에 맞게 다시 지어 1440 과 390 폭 모두 0건입니다. 두 페이지와 이를 증명하는 검사는 [`examples/rebuild/`](examples/rebuild/) 에 있습니다.
+고치기 전: Metricly. 아무 맥락 없는 Claude Code 세션이 한 줄 프롬프트로 만든 랜딩 페이지입니다. Taster 가 16개 규칙에서 걸린 곳을 찾아 하나하나 테두리를 쳤습니다. 고친 뒤: 같은 말과 숫자를 규칙에 맞게 다시 지어 1440 과 390 폭 모두 0건입니다. 두 페이지와 확인 방법은 [`examples/metricly/`](examples/metricly/) 에 있습니다.
 
-`examples/rebuild/` 에 위 그림의 다시 짓기 예시가 있습니다. AI 티 나는 랜딩을 다시 지어 두 폭 모두 0건,
-제목·버튼·메뉴는 하나도 빠지지 않고 브랜드 색도 그대로입니다. 같은 부품으로 지은 두 번째 화면도 있고, 첫 화면과
-어긋나지 않고 시스템 안에 있는지 확인합니다. `node packages/engine/scripts/check-rebuild-example.mjs` 가 그림 아래 적은 규칙
-수까지 모두 확인합니다.
+`examples/metricly/` 에 위 그림의 두 페이지, 첫 페이지를 만든 프롬프트와 세션, 둘을 확인하는 명령 하나가 있습니다.
+
+`examples/rebuild/` 에는 시스템과 계획 파일까지 갖춘 다시 짓기 예시가 있습니다. 지어낸 랜딩 페이지 Acme Ledger(18개 규칙에 걸림)를
+다시 지어 두 폭 모두 0건, 제목·버튼·메뉴는 하나도 빠지지 않고 브랜드 색도 그대로입니다. 같은 부품으로 지은 두 번째 화면도
+있고, 첫 화면과 어긋나지 않고 시스템 안에 있는지 확인합니다. `node packages/engine/scripts/check-rebuild-example.mjs` 가 이
+문단에 적은 규칙 수까지 모두 확인합니다.
 
 `examples/icon-slots/` 에는 아이콘 자리(조작, 설명용, 식별 마크, 데이터 표식, 아이콘 없음)마다 변형 5개씩, `taxonomy.json` 에
 적힌 25개가 그대로 있습니다. `node packages/engine/scripts/check-icon-slots-example.mjs` 가 분류 체계와 맞는지, 두 폭 모두 0건인지

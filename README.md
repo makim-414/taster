@@ -7,7 +7,7 @@ English | [한국어](README.ko.md)
 Find the AI slop in a frontend, swap each spot for a pattern that does the same job better, or build a new screen
 without it.
 
-<img alt="Taster at work on Acme Ledger, a made-up landing page: diagnose agents outline every slop spot on the before page, component and rebuild agents build the after page layer by layer, and the clip ends on the two pages side by side, labeled Before and After" src=".github/assets/demo.webp" width="100%">
+<img alt="Six one-line prompts are typed into six chat boxes, and each becomes a landing page made in one shot. The Metricly page fills the screen and sinks under the red word slop. Then the words good design over a line, and the Metricly one-shot, labeled pretty, beside the same page rebuilt with Taster, which comes forward labeled no slop" src=".github/assets/demo.webp" width="100%">
 
 [Rules](data/rules/RULES.md) | [Patterns](data/patterns/README.md) | [Guide](docs/guide.md) | [Changelog](CHANGELOG.md)
 
@@ -78,14 +78,17 @@ system's tokens. `taster.plan.json` keeps the order and refuses steps out of it
 
 | Before | After |
 |---|---|
-| ![Acme Ledger before: a purple gradient hero with a blurred pink glow, a pill badge with an emoji, an all caps eyebrow with wide letter spacing, a gradient word and an italic serif word in the headline, emoji in the text, and three identical icon cards with tinted pill badges, each finding outlined by Taster](apps/web/public/compare/before-780.jpg) | ![Acme Ledger after: the same headline, text and actions in a two column hero on a dark page, a sentence case label, a headline whose second phrase is set in gray, one accent button next to a text link, and beside them one bordered panel that lists the features as rows with neutral status labels instead of three icon cards](apps/web/public/compare/after-780.jpg) |
+| ![Metricly before: a centered hero on a pale page under a soft violet glow, a pill with a colored dot announcing AI-written weekly insights, a headline whose last words are set in violet, two buttons, and below them a drawn dashboard in a browser frame with four number cards inside it, each finding outlined by Taster](.github/assets/metricly-before.jpg) | ![Metricly after: a dark ink stage with a large serif headline, Know what your users do, a short paragraph and one light button on the right, and below it the product dashboard on white: a sidebar, weekly active users of 12,480 over a gray stacked chart, an activation funnel drawn as capsules, a 41.6% activation gauge, week 4 retention and revenue, and a Weekly insights note over its lower left corner](.github/assets/metricly-after.jpg) |
 
-Before: Acme Ledger, a made-up landing page that breaks 18 of the rules, each finding outlined by Taster. After: the same content rebuilt to the rules, with 0 findings at 1440 and 390 pixels wide. Both pages and the check that proves it are in [`examples/rebuild/`](examples/rebuild/).
+Before: Metricly, a landing page a clean Claude Code session built from a one-line prompt; Taster finds 16 of the rules, each outlined. After: the same words and numbers rebuilt to the rules, with 0 findings at 1440 and 390 pixels wide. Both pages and the check are in [`examples/metricly/`](examples/metricly/).
 
-`examples/rebuild/` is the worked Rebuild in the pictures above: the generated looking landing page and its
-rebuild (0 at both widths, every heading, action and nav item kept, brand color kept), plus a second screen built from
-the same components, checked consistent with the first and on the system.
-`node packages/engine/scripts/check-rebuild-example.mjs` proves all of it, the rule count under the pictures included.
+`examples/metricly/` holds the two pages in the pictures above, the prompt and session the first one came from, and
+the one command that checks both.
+
+`examples/rebuild/` is a worked Rebuild down to its system and plan files: Acme Ledger, a made-up landing page that
+breaks 18 of the rules, and its rebuild (0 at both widths, every heading, action and nav item kept, brand color kept),
+plus a second screen built from the same components, checked consistent with the first and on the system.
+`node packages/engine/scripts/check-rebuild-example.mjs` proves all of it, the rule count in this paragraph included.
 
 `examples/icon-slots/` shows five worked variations for each icon slot (control, explanatory, identity, data marker,
 no icon), the same 25 that `taxonomy.json` lists. `node packages/engine/scripts/check-icon-slots-example.mjs` checks that the page
